@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import { preconnect } from "react-dom";
 import { env } from "@/lib/env";
+import { Providers } from "./providers";
 import "./globals.css";
 
 const plexSans = IBM_Plex_Sans({
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="en" className={`${plexSans.variable} h-full`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

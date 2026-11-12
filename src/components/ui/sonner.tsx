@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon } from "lucide-react";
 import { Spinner } from "@/components/feedback/spinner";
@@ -7,10 +8,29 @@ import { Spinner } from "@/components/feedback/spinner";
 // Unstyled on purpose: toasts are `raised` with a 1 px `line` border, no
 // colored backgrounds (design system 11). The theme follows the `.dark` class
 // through the tokens, so this does not read a theme itself.
+const NARROW_QUERY = "(max-width: 767px)";
+
+function subscribeNarrow(onChange: () => void) {
+  const media = window.matchMedia(NARROW_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+// Bottom right, 16 px from the edges; bottom center under 768 px (design system 11).
+function useToastPosition(): ToasterProps["position"] {
+  const narrow = useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+  return narrow ? "bottom-center" : "bottom-right";
+}
+
 function Toaster(props: ToasterProps) {
+  const position = useToastPosition();
   return (
     <Sonner
-      position="bottom-right"
+      position={position}
       offset={16}
       mobileOffset={16}
       icons={{

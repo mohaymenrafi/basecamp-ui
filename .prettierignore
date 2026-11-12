@@ -14,3 +14,6 @@ README.md
 PRD-frontend.md
 skills-lock.json
 src/app/globals.css
+# Generated contract output: never edited by hand (PRD 13.5).
+src/api/generated
+openapi/openapi.json
