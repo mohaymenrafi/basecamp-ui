@@ -38,6 +38,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated contract output (PRD 13.5): never edited by hand.
+    "src/api/generated/**",
   ]),
 ]);
 
