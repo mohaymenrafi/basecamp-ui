@@ -1,32 +1,73 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+# Project context. Shown to AI when creating artifacts.
+context: |
+  Product: Project Camp Web, the browser client for the Project Camp API (Express + MongoDB,
+  sibling repo ../project-camp). Users create projects, add members with roles, and manage
+  tasks and subtasks on a Kanban board with real-time updates.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Source of truth: PRD-frontend.md (v1.4.0) in the repo root for behavior and copy, and
+  docs/design-system.md (v1.0.0) for visual design. Every requirement ID used in changes (FR-*,
+  RT-*, NFR-*, PERF-*, BE-*, E2E-*) comes from the PRD. UI copy must be taken word for word from
+  the PRD; missing copy follows PRD section 17.3. An ellipsis is one character (…).
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Stack (PRD section 6, do not add other libraries without a stated reason):
+  Next.js 16.4 App Router (read node_modules/next/dist/docs before using an API; middleware is
+  now "proxy", request APIs and params are async, `next lint` is removed), React 19.3,
+  TypeScript strict, Tailwind CSS v4, shadcn/ui (Radix), TanStack Query v5, React Hook Form +
+  Zod, dnd-kit, socket.io-client v4, sonner, lucide-react (per-icon imports), nuqs, hey-api
+  (@hey-api/openapi-ts), Vitest + RTL + MSW, Playwright, Sentry (@sentry/nextjs), Vercel
+  Speed Insights, Lighthouse CI, pnpm.
+
+  Layout: application code lives in src/ (src/app, src/features/<feature>, src/lib,
+  src/components, src/api/generated, src/types, src/test). Route groups: src/app/(auth) for
+  public auth pages, src/app/(app) for authenticated pages. Page files are thin and render one
+  feature component.
+
+  API contract: the backend OpenAPI spec (openapi/openapi.json, pulled with `pnpm api:pull`)
+  matches PRD sections 7.4 and 13.4 at backend commit ef713d7. Lists come back as
+  { <resource>: T[], pagination } and are turned into Page<T> = { items, pagination } (D-18).
+  Unverified users cannot log in (D-16). Do not send X-Request-Id or X-Socket-Id until BE-15
+  ships. PRD section 21 lists each backend item with its status; check it before a change.
+
+  Data rules: all API calls run in the browser (client components + TanStack Query). No
+  Server Components, Server Actions, Route Handlers, or proxy for API data or auth.
+  Components call hooks; hooks call feature api.ts; api.ts calls the generated SDK and unwraps
+  the envelope. Permission decisions go through can() in src/lib/permissions.ts.
+
+  Design direction ("Trailhead", docs/design-system.md): a calm, familiar workspace (sidebar +
+  topbar + content, Kanban lanes, right-side drawer) with a field-guide point of view:
+  spruce-tinted neutrals, one pine for action and live state, blazes (small vertical bars) for
+  status and project identity, dashed outlines for empty slots. The bold moment is the board and
+  a teammate's change arriving (glide, glow, actor avatar). Read the design system before any UI
+  task. Use its tokens only: no raw colors, font sizes, font weights or easings in components.
+  Pine is shadcn's `primary`; shadcn's `accent` is the neutral hover surface, never pine. Only
+  weights 400 and 600 exist. Never show state by changing font weight. Run `pnpm check:contrast`
+  after any token change. Every UI change ends with the design QA checklist (design system
+  section 15).
+
+  Skills to follow during implementation: frontend-design (visual direction, copy),
+  emil-design-eng and animation-vocabulary (motion and interaction polish), review-animations
+  (read .agents/skills/review-animations/STANDARDS.md for exact motion values; the owner runs
+  /review-animations on motion-heavy PRs), vercel-react-best-practices (waterfalls, bundle,
+  re-renders), vercel-composition-patterns (compound components, no boolean-prop proliferation,
+  React 19 APIs), web-design-guidelines (accessibility and UI review before a change is marked
+  done).
+
+  Delivery: one change = one PR. Conventional commits. Each PR lists the PRD IDs it covers
+  and the IDs it skips with a reason. Definition of done: PRD section 22.3.
+
+rules:
+  proposal:
+    - List the PRD requirement IDs the change covers, and the backend (BE-) items it depends on.
+    - Name the changes that must be applied before this one.
+  specs:
+    - Use PRD wording for UI copy and limits. Do not invent endpoints, fields, or events.
+  design:
+    - Reference docs/design-system.md sections and token names instead of redefining values. Only add values the design system does not cover, and say why.
+    - Name the skills that apply to the work and the specific rules from them.
+  tasks:
+    - Keep each task small enough for one focused session.
+    - Every task states how to verify it (test, command, or observable behavior).
+    - End with a verification group that runs lint, typecheck, tests, and a manual check of loading, empty, error, forbidden, keyboard, and reduced-motion behavior where relevant.
+    - UI changes also run the design QA checklist from docs/design-system.md section 15 and attach before/after screenshots to the PR.

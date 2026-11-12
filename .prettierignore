@@ -1,0 +1,16 @@
+.next
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+public
+# Planning and reference docs, and the verbatim token file (design system 16).
+.agents
+.claude
+docs
+openspec
+scripts
+AGENTS.md
+README.md
+PRD-frontend.md
+skills-lock.json
+src/app/globals.css
