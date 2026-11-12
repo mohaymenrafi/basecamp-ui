@@ -5,6 +5,32 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // User text always renders as text (NFR-13).
+      "react/no-danger": "error",
+      // Import icons one by one: `import { Plus } from "lucide-react"` (PERF-42).
+      // No namespace import, no `icons` map, no dist or dynamic entry points.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "lucide-react",
+              importNames: ["icons", "default"],
+              message: "Import icons one by one from lucide-react (PERF-42).",
+            },
+          ],
+          patterns: [
+            {
+              group: ["lucide-react/dist/*", "lucide-react/dynamic*"],
+              message: "Import icons one by one from lucide-react (PERF-42).",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
