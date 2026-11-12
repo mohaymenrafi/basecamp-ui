@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import { preconnect } from "react-dom";
 import { env } from "@/lib/env";
@@ -11,10 +11,23 @@ const plexSans = IBM_Plex_Sans({
   display: "swap",
 });
 
+// No title template: pages set full titles ("Log in · Project Camp"), so a
+// template would double the suffix. `opengraph-image.tsx` fills og:image and twitter:image.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://camp.mhabdullah.com"),
   title: "Project Camp",
   description:
     "A Kanban board for small teams. Changes from teammates appear live.",
+  openGraph: { type: "website", siteName: "Project Camp", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+};
+
+// The canvas colors, so mobile browser chrome blends with the page.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F7F8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1417" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
