@@ -2,6 +2,12 @@ schema: spec-driven
 
 # Project context. Shown to AI when creating artifacts.
 context: |
+  TESTS ARE PAUSED (owner decision, 2026-11-13): do not write, update or run tests of any kind
+  (unit, component, integration, MSW, E2E, Playwright, Lighthouse), even when a task asks for
+  them. Skip test-only tasks and mark them "(skipped: tests are paused)". For tasks that mix
+  code and a test, build the code and skip the test. Verify with pnpm lint, pnpm typecheck and
+  pnpm build only. Keep existing test files. See CLAUDE.md. Only the owner can lift this.
+
   Product: Project Camp Web, the browser client for the Project Camp API (Express + MongoDB,
   sibling repo ../project-camp). Users create projects, add members with roles, and manage
   tasks and subtasks on a Kanban board with real-time updates.
