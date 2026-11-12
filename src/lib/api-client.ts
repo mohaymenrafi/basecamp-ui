@@ -3,6 +3,7 @@
  * the single-flight session refresh, tracing headers and error normalization.
  * Feature `api.ts` files call the generated SDK and unwrap with `unwrap`/`toPage`.
  */
+import { addBreadcrumb } from "@sentry/nextjs";
 import { client } from "@/api/generated/client.gen";
 import { emitEmailNotVerified, emitSessionEnded } from "@/lib/auth-events";
 import { toApiError } from "@/lib/api-error";
@@ -108,7 +109,37 @@ client.setConfig({
 
 client.interceptors.request.use((request) => addTracingHeaders(request));
 
-client.interceptors.error.use((error, response) => {
+/**
+ * One Sentry breadcrumb per API request: method, path and status, plus the
+ * `X-Request-Id` when the tracing headers are on (NFR-19). It runs after the
+ * response, off the critical path (PERF-24).
+ */
+function recordRequest(request: Request | undefined, status: number): void {
+  if (!request) return;
+  queueMicrotask(() => {
+    const requestId = request.headers.get("X-Request-Id");
+    addBreadcrumb({
+      category: "api",
+      type: "http",
+      level: status === 0 || status >= 400 ? "warning" : "info",
+      data: {
+        method: request.method,
+        path: new URL(request.url).pathname,
+        status,
+        ...(requestId ? { requestId } : {}),
+      },
+    });
+  });
+}
+
+client.interceptors.response.use((response, request) => {
+  recordRequest(request, response.status);
+  return response;
+});
+
+client.interceptors.error.use((error, response, request) => {
+  // A response means the response interceptor already recorded it.
+  if (!response) recordRequest(request, 0);
   const apiError = toApiError(error, response?.status);
   if (apiError.status === 403 && apiError.code === "EMAIL_NOT_VERIFIED") {
     emitEmailNotVerified();

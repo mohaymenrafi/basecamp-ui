@@ -21,7 +21,7 @@ domain." Preview URLs are cross-site for the API cookies, so login fails there.
 | ------------------- | ---------------------------- | ---------------------------------------------------------------------------- |
 | `check`             | Every PR and push to `main`  | Install (frozen lockfile), lint, typecheck, format check, contrast, build    |
 | `deploy-preview`    | PRs from this repo           | Preview deploy, then one PR comment with the URL (updated on each push)      |
-| `deploy-production` | Push to `main`               | Production deploy in the `production` GitHub environment                     |
+| `deploy-production` | Push to `main`               | Production deploy in the `production` GitHub environment, Sentry release     |
 
 A newer run on the same ref cancels the older one. Unit tests are paused by owner
 decision (see `CLAUDE.md`); the `pnpm test --run` step is commented out in `check`.
@@ -46,6 +46,17 @@ decision (see `CLAUDE.md`); the `pnpm test --run` step is commented out in `chec
 Also create the `production` environment (Settings → Environments). Required reviewers
 can be added there later.
 
+Sentry (used by `deploy-production` to upload source maps and mark the release deployed):
+
+| Kind     | Name                | Value                                                   |
+| -------- | ------------------- | ------------------------------------------------------- |
+| Secret   | `SENTRY_AUTH_TOKEN` | Sentry auth token with the `project:releases` scope      |
+| Variable | `SENTRY_ORG`        | Sentry organization slug (Settings → Variables)         |
+| Variable | `SENTRY_PROJECT`    | Sentry project slug                                     |
+
+The release name is the git SHA. Source maps are uploaded during `vercel build --prod`
+and deleted from the output, so `/_next/static/**/*.map` returns 404.
+
 ### 3. Environment variables in Vercel (PRD 20.2)
 
 Set them per environment in the Vercel project. `vercel pull` brings them into the CI build.
@@ -63,7 +74,14 @@ Check with `pnpm dlx vercel@65.12.1 env ls`.
 
 The CI `check` job does not use these. It builds with the dummy values in `.env.ci`.
 
-### 4. Domain and DNS (PRD 8.2)
+### 4. Monitoring
+
+- Sentry: create a Next.js project and put its DSN in `NEXT_PUBLIC_SENTRY_DSN` for Preview
+  and Production. Local development sends nothing (`enabled` is off for `local`).
+- Speed Insights: enable it in the Vercel project (Project → Speed Insights). Metrics are
+  grouped by route pattern, for example `/projects/[projectId]/board`.
+
+### 5. Domain and DNS (PRD 8.2)
 
 1. In Vercel: Project → Settings → Domains → add `camp.mhabdullah.com`.
 2. At the registrar for `mhabdullah.com`, add the record Vercel shows:
@@ -73,7 +91,7 @@ The CI `check` job does not use these. It builds with the dummy values in `.env.
    first-party.
 4. Check: `https://camp.mhabdullah.com` serves the app over HTTPS, and login sets cookies.
 
-### 5. Branch rules (PRD 20.5)
+### 6. Branch rules (PRD 20.5)
 
 On `main`:
 
