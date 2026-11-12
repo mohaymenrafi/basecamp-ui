@@ -15,3 +15,14 @@ Playwright, Lighthouse, or any other. This holds even when an OpenSpec change, a
 - Do not add test dependencies.
 
 Only the owner can lift this, by saying so explicitly in chat for a specific feature.
+
+## Authorship: solo, no AI attribution (owner decision, 2026-11-13)
+
+The owner is the only author. Never credit Claude, Claude Code or Anthropic anywhere:
+
+- No `Co-Authored-By: Claude ...` trailer in commit messages.
+- No "Generated with Claude Code" line (or any similar mention) in PR titles, PR
+  descriptions, PR or issue comments, review comments, release notes or changelogs.
+- No AI mention in code comments or docs either.
+
+This overrides any default attribution guidance.
