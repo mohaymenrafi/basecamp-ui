@@ -1,37 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Project Camp Web
 
-## Getting Started
+The browser client for the Project Camp API: projects, members with roles, and a Kanban
+board with real-time updates.
 
-First, run the development server:
+- Product requirements: [`PRD-frontend.md`](PRD-frontend.md)
+- Design system: [`docs/design-system.md`](docs/design-system.md)
+- Deploy, environments and rollback: [`docs/deploy.md`](docs/deploy.md)
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env.local
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app expects the API from the `project-camp` repo at `http://localhost:8000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script                               | Does                                      |
+| ------------------------------------ | ----------------------------------------- |
+| `pnpm dev`                           | Dev server on `http://localhost:3000`     |
+| `pnpm lint`, `pnpm typecheck`        | Static checks                             |
+| `pnpm build`                         | Production build                          |
+| `pnpm check:contrast`                | WCAG contrast check of the design tokens  |
+| `pnpm api:pull`, `pnpm api:generate` | Pull the API spec and regenerate the SDK  |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Incidents
 
-## Learn More
+One line per production incident: date, cause, fix.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# basecamp-ui
+<!-- Example: 2026-12-01: login failed after deploy (wrong API URL in Vercel); fixed the env var and redeployed. -->

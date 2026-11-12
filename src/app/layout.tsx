@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import { preconnect } from "react-dom";
+import { PreviewBanner } from "@/components/layout/preview-banner";
 import { env } from "@/lib/env";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -38,7 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     <html lang="en" className={`${plexSans.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
+      {/* A 100dvh flex column: page areas below the banner fill the rest with
+          `flex-1 min-h-0`, so the banner never adds a page scrollbar (design system 7.2). */}
+      <body className="flex h-dvh flex-col">
+        <PreviewBanner />
         <Providers>{children}</Providers>
       </body>
     </html>
