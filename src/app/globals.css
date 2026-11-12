@@ -222,6 +222,16 @@
    written as utilities. */
 @theme {
   --animate-shimmer: shimmer 1.6s linear infinite;
+  /* Skeletons stay invisible for 200 ms (PRD 17.2) but keep their space (PERF-30). */
+  --animate-delayed-appear: delayed-appear 1ms linear 200ms both;
+  @keyframes delayed-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
   @keyframes shimmer {
     from {
       transform: translateX(-100%);

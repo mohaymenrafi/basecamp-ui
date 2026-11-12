@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Avatar as AvatarPrimitive } from "radix-ui";
+import { type Identity } from "@/lib/identity";
 import { cn } from "@/lib/utils";
 
 const avatarVariants = cva(
@@ -20,16 +21,6 @@ const avatarVariants = cva(
     defaultVariants: { size: 24 },
   },
 );
-
-const identities = [
-  "clay",
-  "ochre",
-  "moss",
-  "lake",
-  "dusk",
-  "heather",
-] as const;
-type Identity = (typeof identities)[number];
 
 function Avatar({
   className,
@@ -113,5 +104,10 @@ function AvatarUnassigned({
   );
 }
 
-export { Avatar, AvatarImage, AvatarFallback, AvatarUnassigned, identities };
-export type { Identity };
+export {
+  Avatar,
+  AvatarImage,
+  AvatarFallback,
+  AvatarUnassigned,
+  avatarVariants,
+};
