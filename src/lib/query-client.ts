@@ -4,6 +4,10 @@ import { notify } from "@/lib/notify";
 
 declare module "@tanstack/react-query" {
   interface Register {
+    queryMeta: {
+      /** A session probe: a failed refresh does not emit "session ended". */
+      silentAuth?: boolean;
+    };
     mutationMeta: {
       /** The mutation shows its own error UI; skip the global toast. */
       handlesErrors?: boolean;
