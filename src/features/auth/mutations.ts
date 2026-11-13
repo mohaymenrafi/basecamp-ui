@@ -96,6 +96,17 @@ export function registerLogoutCleanup(cleanup: Cleanup): () => void {
   };
 }
 
+/** Runs every registered cleanup. One failing cleanup does not stop the rest. */
+export function runLogoutCleanups(): void {
+  for (const cleanup of logoutCleanups) {
+    try {
+      cleanup();
+    } catch {
+      // One failing cleanup must not keep the user logged in locally.
+    }
+  }
+}
+
 export interface LogoutOptions {
   /** Where to go after logout. Default: `/login`. */
   to?: Route;
@@ -112,13 +123,7 @@ export function useLogout() {
   return useCallback(
     async ({ to = "/login" }: LogoutOptions = {}) => {
       await logout().catch(() => {});
-      for (const cleanup of logoutCleanups) {
-        try {
-          cleanup();
-        } catch {
-          // One failing cleanup must not keep the user logged in locally.
-        }
-      }
+      runLogoutCleanups();
       queryClient.clear();
       router.replace(to);
     },

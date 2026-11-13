@@ -41,6 +41,11 @@ export function QueryBoundary<T>({
 
   if (query.status === "error") {
     const status = isApiError(query.error) ? query.error.status : undefined;
+    // The route guard owns a lost session and is about to go to /login, so
+    // keep the skeleton instead of flashing an error state.
+    if (status === 401) {
+      return <DelayedSkeleton>{skeleton}</DelayedSkeleton>;
+    }
     if (status === 403) {
       return forbidden === "not-found" ? (
         <NotFoundState title={notFoundTitle} />

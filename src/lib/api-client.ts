@@ -54,26 +54,44 @@ function skipsRefresh(url: string): boolean {
   return NO_REFRESH_PATHS.some((path) => pathname.endsWith(path));
 }
 
+declare module "@/api/generated/core/types.gen" {
+  interface ClientMeta {
+    /**
+     * A session probe (for example on a public page): a failed refresh does
+     * not emit "session ended", because the visitor may never have had a session.
+     */
+    silentAuth?: boolean;
+  }
+}
+
+/** Requests sent with `meta.silentAuth`, marked by the request interceptor. */
+const silentRequests = new WeakSet<Request>();
+
 let refreshPromise: Promise<boolean> | null = null;
+/** True when a caller of the running refresh wants "session ended" on failure. */
+let refreshSignals = false;
 
 /**
  * Runs at most one refresh at a time; parallel callers share it (FR-AUTH-04).
- * Emits "session ended" once per failed refresh. A network error during the
- * refresh does not end the session: the server was not reached.
+ * Emits "session ended" once per failed refresh, unless every caller was
+ * silent. A network error during the refresh does not end the session: the
+ * server was not reached.
  */
-function refreshOnce(): Promise<boolean> {
+function refreshOnce(silent: boolean): Promise<boolean> {
+  if (!silent) refreshSignals = true;
   refreshPromise ??= (async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/users/refresh-token`, {
         method: "POST",
         credentials: "include",
       });
-      if (!res.ok) emitSessionEnded();
+      if (!res.ok && refreshSignals) emitSessionEnded();
       return res.ok;
     } catch {
       return false;
     } finally {
       refreshPromise = null;
+      refreshSignals = false;
     }
   })();
   return refreshPromise;
@@ -96,7 +114,7 @@ export async function refreshingFetch(
   const response = await fetch(request);
   if (response.status !== 401 || skipsRefresh(request.url)) return response;
 
-  const refreshed = await refreshOnce();
+  const refreshed = await refreshOnce(silentRequests.has(request));
   return refreshed ? fetch(retry) : response;
 }
 
@@ -107,7 +125,13 @@ client.setConfig({
   throwOnError: true,
 });
 
-client.interceptors.request.use((request) => addTracingHeaders(request));
+client.interceptors.request.use((request, options) => {
+  // The SDK spreads per-call options, `meta` included, into `options`. The
+  // same `Request` object then goes to `refreshingFetch`.
+  const { meta } = options as { meta?: { silentAuth?: boolean } };
+  if (meta?.silentAuth) silentRequests.add(request);
+  return addTracingHeaders(request);
+});
 
 /**
  * One Sentry breadcrumb per API request: method, path and status, plus the
