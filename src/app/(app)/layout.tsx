@@ -1,8 +1,15 @@
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { AuthGate } from "@/features/auth/components/auth-gate";
+import { SessionEndListener } from "@/features/auth/components/session-end-listener";
 
 // The nuqs adapter lives here, not in the root `<Providers>`, so the `(auth)`
 // pages do not load it (PERF-10). It holds no state, so crossing route groups
 // loses nothing.
 export default function AppLayout({ children }: LayoutProps<"/">) {
-  return <NuqsAdapter>{children}</NuqsAdapter>;
+  return (
+    <NuqsAdapter>
+      <SessionEndListener />
+      <AuthGate>{children}</AuthGate>
+    </NuqsAdapter>
+  );
 }
