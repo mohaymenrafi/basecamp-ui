@@ -3,11 +3,11 @@
  * the single-flight session refresh, tracing headers and error normalization.
  * Feature `api.ts` files call the generated SDK and unwrap with `unwrap`/`toPage`.
  */
-import { addBreadcrumb } from "@sentry/nextjs";
 import { client } from "@/api/generated/client.gen";
 import { emitEmailNotVerified, emitSessionEnded } from "@/lib/auth-events";
 import { toApiError } from "@/lib/api-error";
-import { env } from "@/lib/env";
+import { addBreadcrumb } from "@/lib/monitoring";
+import { publicEnv as env } from "@/lib/public-env";
 import type { Page, Pagination } from "@/types/api";
 
 export const API_BASE_URL = `${env.NEXT_PUBLIC_API_URL}/api/v1`;

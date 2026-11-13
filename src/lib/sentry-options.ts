@@ -1,5 +1,5 @@
 import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
-import { env } from "@/lib/env";
+import { publicEnv as env } from "@/lib/public-env";
 
 const SENSITIVE_KEY = /password/i;
 
