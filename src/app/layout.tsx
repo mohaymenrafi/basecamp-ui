@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans } from "next/font/google";
 import { preconnect } from "react-dom";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { PreviewBanner } from "@/components/layout/preview-banner";
 import { env } from "@/lib/env";
+import { WebVitals } from "@/lib/web-vitals";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -44,6 +46,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex h-dvh flex-col">
         <PreviewBanner />
         <Providers>{children}</Providers>
+        {/* Real-user Web Vitals per route pattern (PERF-01), from the deployed
+            builds only: on Vercel the script and endpoint are same-origin, so
+            the CSP allows them. Development logs to the console instead. */}
+        {process.env.NODE_ENV === "production" ? <SpeedInsights /> : null}
+        {process.env.NODE_ENV === "development" ? <WebVitals /> : null}
       </body>
     </html>
   );
