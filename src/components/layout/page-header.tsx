@@ -1,0 +1,37 @@
+import { cn } from "@/lib/utils";
+
+interface PageHeaderProps {
+  title: string;
+  /** An optional switcher next to the title (for example a view switch). */
+  switcher?: React.ReactNode;
+  /** `md` buttons on the right. */
+  actions?: React.ReactNode;
+  className?: string;
+}
+
+/** The page title row: 20 px top, 12 px bottom, 24 px sides (design decision 3). */
+export function PageHeader({
+  title,
+  switcher,
+  actions,
+  className,
+}: PageHeaderProps) {
+  return (
+    <div
+      className={cn(
+        "flex min-h-14 items-center gap-4 px-6 pt-5 pb-3",
+        className,
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <h1 className="truncate text-title font-semibold text-ink">{title}</h1>
+        {switcher}
+      </div>
+      {actions ? (
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {actions}
+        </div>
+      ) : null}
+    </div>
+  );
+}
