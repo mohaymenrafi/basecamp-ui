@@ -8,6 +8,6 @@ export const authKeys = {
 /** The current user. It changes only through auth actions, so it never goes stale. */
 export const meQueryOptions = queryOptions({
   queryKey: authKeys.me,
-  queryFn: fetchMe,
+  queryFn: ({ meta }) => fetchMe({ silentAuth: meta?.silentAuth }),
   staleTime: Infinity,
 });

@@ -43,6 +43,9 @@ export async function logout(): Promise<void> {
   await logoutUser();
 }
 
-export async function fetchMe(): Promise<CurrentUser> {
-  return unwrap(await getCurrentUser());
+/** `silentAuth`: a probe that must not emit "session ended" on a failed refresh. */
+export async function fetchMe({
+  silentAuth = false,
+}: { silentAuth?: boolean } = {}): Promise<CurrentUser> {
+  return unwrap(await getCurrentUser({ meta: { silentAuth } }));
 }
