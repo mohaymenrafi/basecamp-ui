@@ -165,7 +165,13 @@ client.interceptors.error.use((error, response, request) => {
   // A response means the response interceptor already recorded it.
   if (!response) recordRequest(request, 0);
   const apiError = toApiError(error, response?.status);
-  if (apiError.status === 403 && apiError.code === "EMAIL_NOT_VERIFIED") {
+  // The login form handles its own 403 (it goes to /verify-email with the
+  // identifier), so a login response never emits the defensive signal.
+  if (
+    apiError.status === 403 &&
+    apiError.code === "EMAIL_NOT_VERIFIED" &&
+    !(request && new URL(request.url).pathname.endsWith("/users/login"))
+  ) {
     emitEmailNotVerified();
   }
   return apiError;
