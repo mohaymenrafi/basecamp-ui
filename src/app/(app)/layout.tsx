@@ -1,5 +1,6 @@
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { AuthGate } from "@/features/auth/components/auth-gate";
+import { EmailNotVerifiedListener } from "@/features/auth/components/email-not-verified-listener";
 import { SessionEndListener } from "@/features/auth/components/session-end-listener";
 
 // The nuqs adapter lives here, not in the root `<Providers>`, so the `(auth)`
@@ -9,6 +10,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <NuqsAdapter>
       <SessionEndListener />
+      <EmailNotVerifiedListener />
       <AuthGate>{children}</AuthGate>
     </NuqsAdapter>
   );
