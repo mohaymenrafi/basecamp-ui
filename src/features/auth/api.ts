@@ -3,6 +3,8 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  resendEmailVerification,
+  verifyEmail as verifyEmailRequest,
 } from "@/api/generated/sdk.gen";
 import { unwrap } from "@/lib/api-client";
 import type { CurrentUser } from "@/types/api";
@@ -41,6 +43,20 @@ export async function register(input: RegisterInput): Promise<CurrentUser> {
 
 export async function logout(): Promise<void> {
   await logoutUser();
+}
+
+/** Verifies an email with the token from the link (PRD 11.5). */
+export async function verifyEmail(token: string): Promise<void> {
+  await verifyEmailRequest({ path: { verificationToken: token } });
+}
+
+/**
+ * Asks for a new verification link (PRD 11.15). Unused until BE-25: the
+ * generated body type is still `never`, so the body is cast until
+ * `pnpm api:generate` picks up `{ email }`.
+ */
+export async function resendVerification(email: string): Promise<void> {
+  await resendEmailVerification({ body: { email } as never });
 }
 
 /** `silentAuth`: a probe that must not emit "session ended" on a failed refresh. */
