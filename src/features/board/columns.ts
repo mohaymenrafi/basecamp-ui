@@ -1,4 +1,9 @@
 import type { Page, TaskListItem, TaskStatus } from "@/types/api";
+import {
+  createTaskMatcher,
+  isFiltering,
+  type TaskFilters,
+} from "./filter-tasks";
 
 /** The columns, left to right (FR-BOARD-01). */
 export const BOARD_STATUSES = [
@@ -20,9 +25,16 @@ function byUpdatedAtDesc(a: TaskListItem, b: TaskListItem): number {
   return Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
 }
 
-function makeColumnSelector(status: TaskStatus) {
-  return (page: Page<TaskListItem>): TaskListItem[] =>
-    page.items.filter((task) => task.status === status).sort(byUpdatedAtDesc);
+type ColumnSelector = (page: Page<TaskListItem>) => TaskListItem[];
+
+function makeColumnSelector(
+  status: TaskStatus,
+  match?: (task: TaskListItem) => boolean,
+): ColumnSelector {
+  return (page) =>
+    page.items
+      .filter((task) => task.status === status && (!match || match(task)))
+      .sort(byUpdatedAtDesc);
 }
 
 /**
@@ -31,10 +43,7 @@ function makeColumnSelector(status: TaskStatus) {
  * result (and its re-render) unchanged unless its own tasks change
  * (design decision 2, PERF-21).
  */
-export const selectColumn: Record<
-  TaskStatus,
-  (page: Page<TaskListItem>) => TaskListItem[]
-> = {
+export const selectColumn: Record<TaskStatus, ColumnSelector> = {
   backlog: makeColumnSelector("backlog"),
   todo: makeColumnSelector("todo"),
   "in-progress": makeColumnSelector("in-progress"),
@@ -51,4 +60,33 @@ export interface BoardSummary {
 /** What the board itself needs, so it does not re-render on a card change. */
 export function selectBoardSummary(page: Page<TaskListItem>): BoardSummary {
   return { total: page.pagination.total, empty: page.items.length === 0 };
+}
+
+/**
+ * The column selector for the current filters. Without a filter it is the
+ * stable module-level one. With a filter, the caller memoizes it on the
+ * filters, so it changes only when a filter changes; structural sharing still
+ * keeps a column unchanged when another column's task changes (board-filters
+ * design decision 2).
+ */
+export function columnSelector(
+  status: TaskStatus,
+  filters: TaskFilters,
+): ColumnSelector {
+  return isFiltering(filters)
+    ? makeColumnSelector(status, createTaskMatcher(filters))
+    : selectColumn[status];
+}
+
+/** How many tasks pass the filters, for the empty-by-filter state. */
+export function visibleCountSelector(
+  filters: TaskFilters,
+): (page: Page<TaskListItem>) => number {
+  if (!isFiltering(filters)) return selectLoadedCount;
+  const match = createTaskMatcher(filters);
+  return (page) => page.items.filter(match).length;
+}
+
+function selectLoadedCount(page: Page<TaskListItem>): number {
+  return page.items.length;
 }
