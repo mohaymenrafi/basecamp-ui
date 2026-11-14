@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
 
-// `/projects` gets its real page in `projects-list-create`.
 const PROJECTS = "/projects" as Route;
 
 /**
