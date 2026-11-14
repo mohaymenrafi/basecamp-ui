@@ -100,6 +100,8 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # `secrets` cannot be read in a step `if`, so expose whether Sentry is set up.
+      HAS_SENTRY: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -118,6 +120,7 @@ jobs:
           SENTRY_RELEASE: ${{ github.sha }}
       - run: pnpm dlx ${{ env.VERCEL_CLI }} deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
       - name: Mark the Sentry release as deployed
+        if: env.HAS_SENTRY == 'true'
         run: pnpm dlx @sentry/cli@3.8.2 releases deploys "${{ github.sha }}" new -e production
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
