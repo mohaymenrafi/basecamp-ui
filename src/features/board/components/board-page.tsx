@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, SearchXIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useQueryState } from "nuqs";
-import { useCallback } from "react";
+import { useQueryState, useQueryStates } from "nuqs";
+import { useCallback, useDeferredValue, useMemo } from "react";
 import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
+import { EmptyState } from "@/components/feedback/empty-state";
 import { PROJECT_NOT_FOUND_TITLE } from "@/components/feedback/not-found-state";
 import { QueryBoundary } from "@/components/feedback/query-boundary";
 import { DocumentTitle } from "@/components/layout/document-title";
@@ -15,18 +16,23 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { meQueryOptions } from "@/features/auth/queries";
 import { membersOptions } from "@/features/members/queries";
 import { projectQueryOptions } from "@/features/projects/queries";
 import { BOARD_TASK_LIMIT } from "@/features/tasks/api";
 import { boardTasksOptions } from "@/features/tasks/queries";
 import { useHydrated } from "@/lib/use-hydrated";
-import type { ID } from "@/types/api";
+import { cn } from "@/lib/utils";
+import type { CurrentUser, ID } from "@/types/api";
 import {
   BOARD_STATUSES,
   type BoardSummary,
   selectBoardSummary,
+  visibleCountSelector,
 } from "../columns";
-import { boardSearchParams } from "../search-params";
+import { isFiltering, type TaskFilters } from "../filter-tasks";
+import { boardFilterParams, boardSearchParams } from "../search-params";
+import { BoardFilters } from "./board-filters";
 import { BoardSkeleton } from "./board-skeleton";
 import { Column } from "./column";
 import { LANE_GRID } from "./lane";
@@ -75,6 +81,7 @@ export function BoardPage() {
           <>
             <DocumentTitle page="Board" project={project.name} />
             <PageHeader title={project.name} actions={<NewTaskButton />} />
+            <BoardFilters projectId={projectId} />
             <BoardArea>
               <QueryBoundary
                 query={summaryQuery}
@@ -105,6 +112,10 @@ function BoardArea({ children }: { children: React.ReactNode }) {
   );
 }
 
+function selectUserId(user: CurrentUser): ID {
+  return user.id;
+}
+
 function Board({
   projectId,
   summary,
@@ -117,6 +128,30 @@ function Board({
     (taskId: ID) => void setTask(taskId, { history: "push" }),
     [setTask],
   );
+
+  // The search box updates `q` on every key press. The lanes filter on a
+  // deferred copy, a low-priority render that typing interrupts (PERF-22).
+  const [{ q, assignee }, setFilters] = useQueryStates(boardFilterParams);
+  const deferredQ = useDeferredValue(q);
+  const deferredAssignee = useDeferredValue(assignee);
+  const stale = q !== deferredQ || assignee !== deferredAssignee;
+  const { data: meId } = useQuery({
+    ...meQueryOptions,
+    select: selectUserId,
+  });
+  // One object per filter change, so the memoized columns skip the urgent
+  // render and rebuild their selectors only in the deferred one.
+  const filters = useMemo<TaskFilters>(
+    () => ({ q: deferredQ, assignee: deferredAssignee, meId }),
+    [deferredQ, deferredAssignee, meId],
+  );
+  const filtering = isFiltering(filters);
+  const countSelect = useMemo(() => visibleCountSelector(filters), [filters]);
+  const { data: visibleCount } = useQuery({
+    ...boardTasksOptions(projectId),
+    select: countSelect,
+  });
+  const noMatch = filtering && !summary.empty && visibleCount === 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -132,17 +167,37 @@ function Board({
           to see all tasks.
         </Notice>
       ) : null}
-      <div className={LANE_GRID}>
-        {BOARD_STATUSES.map((status) => (
-          <Column
-            key={status}
-            projectId={projectId}
-            status={status}
-            emptyProject={summary.empty}
-            onOpenTask={openTask}
-          />
-        ))}
-      </div>
+      {noMatch ? (
+        <EmptyState
+          icon={SearchXIcon}
+          title="No tasks match the filters."
+          action={
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => void setFilters({ q: null, assignee: null })}
+            >
+              Clear filters
+            </Button>
+          }
+          className={cn("pt-6", stale && "opacity-70")}
+        />
+      ) : (
+        // Dimmed while the deferred filter catches up, with no transition:
+        // it lasts a frame or two (design decision 4).
+        <div className={cn(LANE_GRID, stale && "opacity-70")}>
+          {BOARD_STATUSES.map((status) => (
+            <Column
+              key={status}
+              projectId={projectId}
+              status={status}
+              emptyProject={summary.empty}
+              filters={filters}
+              onOpenTask={openTask}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -163,6 +218,10 @@ function BoardPageSkeleton() {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-14 items-center px-6 pt-5 pb-3">
         <Skeleton className="h-6 w-48" />
+      </div>
+      <div className="flex items-center gap-2 px-6 pb-3">
+        <Skeleton className="h-8 w-60 pointer-coarse:h-10" />
+        <Skeleton className="h-8 w-36 pointer-coarse:h-10" />
       </div>
       <BoardArea>
         <BoardSkeleton />

@@ -1,11 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { boardTasksOptions } from "@/features/tasks/queries";
 import { cn } from "@/lib/utils";
 import type { ID, TaskStatus } from "@/types/api";
-import { selectColumn } from "../columns";
+import { columnSelector } from "../columns";
+import type { TaskFilters } from "../filter-tasks";
 import { Lane } from "./lane";
 import { TASK_CARD_CLASS, TaskCard } from "./task-card";
 
@@ -14,6 +15,8 @@ type ColumnProps = {
   status: TaskStatus;
   /** The project has no task at all: Backlog shows the empty slot. */
   emptyProject: boolean;
+  /** The deferred filters, memoized by the board. */
+  filters: TaskFilters;
   onOpenTask: (taskId: ID) => void;
 };
 
@@ -25,11 +28,18 @@ export const Column = memo(function Column({
   projectId,
   status,
   emptyProject,
+  filters,
   onOpenTask,
 }: ColumnProps) {
+  // A new selector only when a filter changes, so a task change still
+  // re-renders only its own column (board-filters design decision 2).
+  const select = useMemo(
+    () => columnSelector(status, filters),
+    [status, filters],
+  );
   const { data: tasks = [] } = useQuery({
     ...boardTasksOptions(projectId),
-    select: selectColumn[status],
+    select,
   });
 
   return (
