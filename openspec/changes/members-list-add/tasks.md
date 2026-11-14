@@ -16,4 +16,4 @@
 
 - [ ] 3.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm test --run`, `pnpm build`; all pass
 - [ ] 3.2 Manual E2E-03: the owner adds a registered user; that user logs in and sees the project; try an unknown email and a duplicate; check keyboard use of the dialog
-- [ ] 3.3 P0 release check: run the whole P0 flow on production (`camp.mhabdullah.com`) with two accounts, including the real-time board test
+- [ ] 3.3 P0 release check: run the whole P0 flow on production (`camp.mhrafi.dev`) with two accounts, including the real-time board test

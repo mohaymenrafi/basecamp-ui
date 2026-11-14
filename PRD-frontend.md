@@ -2,7 +2,7 @@
 
 | Field          | Value                                                                                        |
 | -------------- | -------------------------------------------------------------------------------------------- |
-| Version        | 1.4.0                                                                                        |
+| Version        | 1.4.2                                                                                        |
 | Date           | 2026-11-04                                                                                   |
 | Status         | Approved for build                                                                           |
 | Owner          | Rafi                                                                                         |
@@ -142,16 +142,16 @@ Roles are per project. One user can be an owner in project A and a member in pro
 
 ```mermaid
 flowchart LR
-  U["User browser"] -->|"HTTPS pages: camp.mhabdullah.com"| W["Web app (Vercel)"]
-  U -->|"HTTPS REST: api.camp.mhabdullah.com/api/v1"| A["API: Express (Render)"]
-  U <-->|"WebSocket: api.camp.mhabdullah.com/socket.io"| A
+  U["User browser"] -->|"HTTPS pages: camp.mhrafi.dev"| W["Web app (Vercel)"]
+  U -->|"HTTPS REST: api.camp.mhrafi.dev/api/v1"| A["API: Express (Render)"]
+  U <-->|"WebSocket: api.camp.mhrafi.dev/socket.io"| A
   A --> DB[("MongoDB Atlas")]
   A --> M["SMTP (Mailtrap)"]
   W -. "browser errors" .-> S["Sentry"]
   A -. "server errors" .-> S
 ```
 
-The web app and the API are subdomains of the portfolio domain `mhabdullah.com`. Section 8.2 explains why one shared domain is a P0 requirement.
+The web app and the API are subdomains of the portfolio domain `mhrafi.dev`. Section 8.2 explains why one shared domain is a P0 requirement.
 
 ### 5.2 Rules for the data path
 
@@ -449,24 +449,24 @@ The web app and the API must share one registrable domain:
 | Environment    | Web origin                    | API origin                        | Same site?                         |
 | -------------- | ----------------------------- | --------------------------------- | ---------------------------------- |
 | Local          | `http://localhost:3000`       | `http://localhost:8000`           | Yes (ports do not change the site) |
-| Production     | `https://camp.mhabdullah.com` | `https://api.camp.mhabdullah.com` | Yes                                |
-| Vercel preview | `https://<hash>.vercel.app`   | `https://api.camp.mhabdullah.com` | No                                 |
+| Production     | `https://camp.mhrafi.dev` | `https://api.camp.mhrafi.dev` | Yes                                |
+| Vercel preview | `https://<hash>.vercel.app`   | `https://api.camp.mhrafi.dev` | No                                 |
 
 **Reason.** If the domains differ (for example `vercel.app` and `onrender.com`), the cookies become third-party cookies. Safari blocks them, and other browsers restrict them. Login then fails for many users.
 
-**Hosts on `mhabdullah.com`**
+**Hosts on `mhrafi.dev`**
 
 | Host                      | Serves                                  | DNS record                             |
 | ------------------------- | --------------------------------------- | -------------------------------------- |
-| `mhabdullah.com`          | Portfolio site (exists)                 | No change                              |
-| `camp.mhabdullah.com`     | Project Camp web app (Vercel)           | `CNAME` to the value that Vercel shows |
-| `api.camp.mhabdullah.com` | Project Camp API and Socket.IO (Render) | `CNAME` to the value that Render shows |
+| `mhrafi.dev`          | Portfolio site (exists)                 | No change                              |
+| `camp.mhrafi.dev`     | Project Camp web app (Vercel)           | `CNAME` to the value that Vercel shows |
+| `api.camp.mhrafi.dev` | Project Camp API and Socket.IO (Render) | `CNAME` to the value that Render shows |
 
 Rules:
 
-1. The API must not set the cookie `Domain` attribute. The cookies then belong only to `api.camp.mhabdullah.com`. The portfolio site and other projects never receive them.
-2. Future projects use the same pattern: `<project>.mhabdullah.com` for the web app and `api.<project>.mhabdullah.com` for the API.
-3. The portfolio site links to `camp.mhabdullah.com`.
+1. The API must not set the cookie `Domain` attribute. The cookies then belong only to `api.camp.mhrafi.dev`. The portfolio site and other projects never receive them.
+2. Future projects use the same pattern: `<project>.mhrafi.dev` for the web app and `api.<project>.mhrafi.dev` for the API.
+3. The portfolio site links to `camp.mhrafi.dev`.
 
 **Cookie settings that the API must use (BE-01):**
 
@@ -1162,7 +1162,7 @@ function can(
 
 ### 13.1 Base
 
-- Base URL: `${API_URL}/api/v1`. Example: `https://api.camp.mhabdullah.com/api/v1`.
+- Base URL: `${API_URL}/api/v1`. Example: `https://api.camp.mhrafi.dev/api/v1`.
 - Request body: JSON. Header `Content-Type: application/json`.
 - Every request sends `credentials: "include"`.
 - Every mutation sends the header `X-Socket-Id: <socket.id>` when the socket is connected (RT-08, BE-15).
@@ -1906,14 +1906,14 @@ E2E-04 is the main portfolio proof for real-time updates. Record a short video o
 | ----------- | ----------------------------- | --------------------------------- | ------------------------------- | ----------- |
 | Local       | `http://localhost:3000`       | `http://localhost:8000`           | `pnpm dev`                      | Yes         |
 | Preview     | `https://<hash>.vercel.app`   | Production API                    | Every PR                        | No (8.2)    |
-| Production  | `https://camp.mhabdullah.com` | `https://api.camp.mhabdullah.com` | Merge to `main` after CI passes | Yes         |
+| Production  | `https://camp.mhrafi.dev` | `https://api.camp.mhrafi.dev` | Merge to `main` after CI passes | Yes         |
 
 ### 20.2 Environment variables
 
 | Name                                                 | Example                                               | Where               |
 | ---------------------------------------------------- | ----------------------------------------------------- | ------------------- |
-| `NEXT_PUBLIC_API_URL`                                | `https://api.camp.mhabdullah.com`                     | Client              |
-| `NEXT_PUBLIC_SOCKET_URL`                             | `https://api.camp.mhabdullah.com`                     | Client              |
+| `NEXT_PUBLIC_API_URL`                                | `https://api.camp.mhrafi.dev`                     | Client              |
+| `NEXT_PUBLIC_SOCKET_URL`                             | `https://api.camp.mhrafi.dev`                     | Client              |
 | `NEXT_PUBLIC_APP_ENV`                                | `local`, `preview`, `production`                      | Client              |
 | `NEXT_PUBLIC_SENTRY_DSN`                             | Sentry DSN                                            | Client              |
 | `NEXT_PUBLIC_DEMO_USERNAME`                          | `alice` (a seed user, P1)                             | Client              |
@@ -1921,7 +1921,7 @@ E2E-04 is the main portfolio proof for real-time updates. Record a short video o
 | `SENTRY_AUTH_TOKEN`                                  | secret                                                | CI only             |
 | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | secret                                                | CI only             |
 | `E2E_USER`, `E2E_PASSWORD`                           | secret                                                | CI only             |
-| `API_SPEC_URL`                                       | `https://api.camp.mhabdullah.com/api/v1/openapi.json` | Scripts and CI only |
+| `API_SPEC_URL`                                       | `https://api.camp.mhrafi.dev/api/v1/openapi.json` | Scripts and CI only |
 | `LHCI_GITHUB_APP_TOKEN`                              | secret (Lighthouse CI GitHub app, P1)                 | CI only             |
 
 - `lib/env.ts` must parse the client variables with Zod at start. If a variable is missing, the build must fail.
@@ -2026,7 +2026,7 @@ jobs:
 
   smoke: # P1
     needs: deploy-production
-    # pnpm e2e:smoke with BASE_URL=https://camp.mhabdullah.com
+    # pnpm e2e:smoke with BASE_URL=https://camp.mhrafi.dev
 ```
 
 ### 20.5 Repository rules
@@ -2042,7 +2042,7 @@ jobs:
 
 ### 20.6 Optional staging (P2)
 
-Add a `staging` branch, with its own API at `api.staging.camp.mhabdullah.com`, and the web app at `staging.camp.mhabdullah.com`. Login then works before production. Cost: one more API instance and one more database.
+Add a `staging` branch, with its own API at `api.staging.camp.mhrafi.dev`, and the web app at `staging.camp.mhrafi.dev`. Login then works before production. Cost: one more API instance and one more database.
 
 ### 20.7 Rollback
 
@@ -2054,7 +2054,7 @@ Add a `staging` branch, with its own API at `api.staging.camp.mhabdullah.com`, a
 
 | Item                  | Plan                                                                                     | Approximate cost |
 | --------------------- | ---------------------------------------------------------------------------------------- | ---------------- |
-| Domain                | `mhabdullah.com` (already owned). Subdomains cost nothing.                               | 0 USD extra      |
+| Domain                | `mhrafi.dev` (already owned). Subdomains cost nothing.                               | 0 USD extra      |
 | Vercel Speed Insights | Hobby includes a small free quota of data points. Enough for a portfolio.                | 0 USD            |
 | GHCR                  | Free for public images                                                                   | 0 USD            |
 | Vercel                | Hobby (free) is enough for a portfolio. Pro is 20 USD a month if you need team features. | 0 USD            |
@@ -2175,7 +2175,7 @@ flowchart LR
 | D-06 | Comments are out of scope for v1.                                                                                                                                        | Low portfolio value for the time cost.                                                                    | 2026-10-07 |
 | D-07 | Separate repo for the frontend.                                                                                                                                          | Simple CI and deploys.                                                                                    | 2026-10-07 |
 | D-08 | The framework is Next.js with the App Router.                                                                                                                            | Strong skill, job demand, Vercel AI SDK for the AI phase.                                                 | 2026-10-07 |
-| D-09 | Domains: web at `camp.mhabdullah.com`, API at `api.camp.mhabdullah.com`. One subdomain pair for each portfolio project.                                                  | Same-site cookies (D-02). No new domain to buy. Links the project to the portfolio.                       | 2026-10-07 |
+| D-09 | Domains: web at `camp.mhrafi.dev`, API at `api.camp.mhrafi.dev`. One subdomain pair for each portfolio project.                                                  | Same-site cookies (D-02). No new domain to buy. Links the project to the portfolio.                       | 2026-10-07 |
 | D-10 | The owner fixes the backend gaps in section 21.                                                                                                                          | Owner decision.                                                                                           | 2026-10-07 |
 | D-11 | A user with an unverified email cannot do anything except verify, resend the email, and log out. The backend enforces it (BE-21). Superseded by D-16.                                        | Owner decision.                                                                                           | 2026-10-07 |
 | D-12 | The OpenAPI spec is the contract. The backend makes it from Zod. The frontend makes types and SDK functions with hey-api, without the TanStack Query plugin.             | One source of truth. Works for the Python backend too. Section 13.5.                                      | 2026-10-07 |
@@ -2239,3 +2239,4 @@ Move to a pnpm workspace with `apps/api` and `apps/web`. The OpenAPI pipeline (1
 | 1.3.0   | 2026-10-08 | Visual design moved to `docs/design-system.md` (D-14, 17.5). Dark mode moved to M5 (D-15). Brand identity in M0. PERF-35 (remote moves without layout shift). Copy rule for the ellipsis character. Fixed: register flow in 9.2, `X-Frame-Options` header name (NFR-14). Merged with 1.2.1 in 1.4.0.                                                                                                                                                                                                                                                                                                      |
 | 1.4.0   | 2026-11-04 | Aligned with the backend at `ef713d7`. Types in 7.4 now match the OpenAPI spec (`assignedTo`, `createdBy` object, avatar object, `TaskListItem`, `TaskDetail`, `Note`, `Pagination`, `Page<T>`). Endpoint table rewritten with `operationId`s and notes endpoints (13.4). Verification gate is now a logged-out flow (D-16, 8.6, 11.2, 11.5, 11.15). Notes screen (D-17, 11.17, 12.2, 14.2). Task list sort control and `assignedTo=unassigned` (11.9). Drawer reads subtasks from the task detail (D-19). Members before real-time (D-20, 22). Section 21 has a status column. New items BE-25 to BE-29. |
 | 1.4.1   | 2026-11-13 | Backend re-checked at `343cc9e` (adds tests and logging; the API contract is unchanged). BE-26 is done (non-member gets 404). BE-15 is partial (`X-Request-Id` allowed, `X-Socket-Id` still open). 12.1 rule 5, 13.1 and section 21 updated. |
+| 1.4.2   | 2026-11-14 | Domain moved to `mhrafi.dev`: web at `camp.mhrafi.dev`, API at `api.camp.mhrafi.dev` (D-09, 8.2, 20.2). |

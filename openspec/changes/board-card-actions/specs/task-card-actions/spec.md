@@ -33,7 +33,7 @@ Each board card SHALL have a "more" button that opens a menu with "Move to", "Co
 
 #### Scenario: Copy from the drawer
 - **WHEN** the user selects the link button in the drawer of task `xyz`
-- **THEN** the clipboard holds `https://camp.mhabdullah.com/projects/<id>/board?task=xyz` and "Link copied." shows
+- **THEN** the clipboard holds `https://camp.mhrafi.dev/projects/<id>/board?task=xyz` and "Link copied." shows
 
 ### Requirement: Delete from the card
 "Delete" SHALL open the same confirm dialog as the drawer and behave the same way.

@@ -39,7 +39,7 @@ Fonts: `readFile(join(process.cwd(), "assets/fonts/IBMPlexSans-SemiBold.ttf"))` 
 In `src/app/layout.tsx`:
 ```ts
 export const metadata: Metadata = {
-  metadataBase: new URL("https://camp.mhabdullah.com"),
+  metadataBase: new URL("https://camp.mhrafi.dev"),
   title: "Project Camp",
   description: "A Kanban board for small teams. Changes from teammates appear live.",
   openGraph: { type: "website", siteName: "Project Camp", locale: "en_US" },
