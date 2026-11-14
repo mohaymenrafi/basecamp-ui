@@ -22,8 +22,8 @@
 ## 4. Verification
 
 - [x] 4.1 Run `pnpm lint`, `pnpm typecheck`, `pnpm test --run`, `pnpm build`; all pass (`pnpm test` skipped: tests are paused; `pnpm format:check` also passes)
-- [ ] 4.2 With 100 seeded tasks, record a drag in the DevTools Performance panel and check for no long frames; record the result for the case study (not done: needs DevTools in a visible browser)
-- [ ] 4.3 Manual E2E-02: quick-add a task, drag it to Done, reload, it is still in Done; repeat with the keyboard only and on a touch device emulator (pointer and keyboard parts done; the touch emulator part is not done)
+- [ ] 4.2 With 100 seeded tasks, record a drag in the DevTools Performance panel and check for no long frames; record the result for the case study (frame times measured by script and recorded below; the DevTools recording with 4× CPU throttle, which stands in for a mid-range laptop, is still open)
+- [x] 4.3 Manual E2E-02: quick-add a task, drag it to Done, reload, it is still in Done; repeat with the keyboard only and on a touch device emulator (touch done with synthetic touch events, see notes; not on a real device)
 
 ## Implementation notes
 
@@ -54,6 +54,29 @@ timers were throttled):
   the `@starting-style` and `motion-reduce` rules are in the CSS. The ghost
   slot has a dashed border with hidden content. Only the hovered lane gets
   the tint.
+
+Drag performance (task 4.2), production build (`pnpm build` + `pnpm start`),
+browser pane visible, 1280 × 800, 10-core Mac, no CPU throttle:
+
+- Carol's QA-stress project, 100 cards on the board. A script held a mouse
+  drag of a To do card and moved the pointer once per animation frame across
+  all four lanes and back for 6 s, then cancelled it with Escape.
+- Drag: 360 frames, frame time p50 16.7 ms, p95 17.6 ms, p99 17.7 ms, max
+  17.8 ms. No frame over 25 ms, and no `long-animation-frame` entries. Idle
+  baseline before the drag: the same (p95 17.7 ms, max 17.8 ms).
+- The cancelled drag sent no request, so the shared data did not change.
+- Still open: the same drag in a DevTools Performance recording with 4× CPU
+  throttle, which is closer to the spec's "mid-range laptop".
+
+Touch (task 4.3), production build, own test project. The pane's mobile
+emulation sends mouse events, so the script sent `TouchEvent`s to the card:
+
+- A quick swipe (40 px within 30 ms) did not start a drag, so the lane can
+  still scroll. Cards have `touch-action: manipulation`.
+- Quick add "Touch E2E" in To do, then a touch hold (past the 180 ms delay)
+  and a drag to Done: one `POST`, then one `PATCH` with `{"status":"done"}`.
+  After a reload the task is still in Done.
+- Not checked on a real phone.
 
 Choices the spec and design leave open, or where the code differs from them:
 
