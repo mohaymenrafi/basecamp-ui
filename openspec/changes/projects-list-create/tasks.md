@@ -2,9 +2,9 @@
 
 ## 1. Data layer
 
-- [x] 1.1 Pull the spec and check that `listProjects` returns `{ projects, pagination }` with `myRole` and `memberCount` (backend `ef713d7`); stop and report a difference (pulled from the local API at backend `343cc9e`, no diff; the spec and the live list response match. Two differences outside the list contract, reported: the live responses send `createdBy` as a populated user, the spec says a string id (not used here); and `GET /projects/:projectId` sends `{ project, role }`, while the spec and PRD 13.4 say `{ project }` with `project.myRole`)
+- [x] 1.1 Pull the spec and check that `listProjects` returns `{ projects, pagination }` with `myRole` and `memberCount` (backend `ef713d7`); stop and report a difference (pulled from the local API at backend `343cc9e`, no diff; the spec and the live list response match. Two differences outside the list contract, reported: the live responses send `createdBy` as a populated user, the spec says a string id (not used here); and `GET /projects/:projectId` sends `{ project, role }`, while the spec said `{ project }` with `project.myRole`. Owner decision: keep the backend shape; `fetchProject` copies `role` into `Project.myRole`, and PRD 12.1 rule 2 and 13.4 now say so (PRD 1.4.3))
 - [x] 1.2 Create `features/projects/api.ts` and `queries.ts` with the `projectKeys` factory and list/detail options (list: `limit=100`, `toPage`); verify with MSW tests that the query string has `limit=100` and the result is `Page<ProjectListItem>` (test skipped; in the browser the request is `GET /projects?limit=100`)
-- [x] 1.3 Implement `useProjectRole(projectId)` per design decision 2; verify unit tests for cached detail, list fallback and undefined (test skipped; the list item seeds the detail query, so opening a project from the list sends no extra request. On a direct load the detail is fetched, and the role stays undefined until the backend sends `project.myRole`, see 1.1)
+- [x] 1.3 Implement `useProjectRole(projectId)` per design decision 2; verify unit tests for cached detail, list fallback and undefined (test skipped; the list item seeds the detail query, so opening a project from the list sends no extra request. On a direct load the detail is fetched and its `role` is used, see 1.1)
 - [x] 1.4 Create `schemas.ts` and `useCreateProject` per design decision 3; verify MSW tests for 201 and 409 (test skipped; 201 and 409 checked against the local API)
 
 ## 2. Project list page
@@ -21,7 +21,7 @@
 ## 4. Sidebar
 
 - [x] 4.1 Fill the sidebar "Projects" section with the sorted list, project blazes, active state and the "New project" row; verify an RTL test of the order, and that a project keeps the same blaze color in the sidebar and on its card (test skipped; in the browser the newest `updatedAt` is first, the blaze colors match the cards, and a cut-off name shows a tooltip. Rows link to the board and are active on every page of the project. The sidebar reads the URL inside `Suspense`, because `useParams` and `usePathname` suspend on dynamic project routes under Cache Components)
-- [x] 4.2 Fill the "Project" section with Board, Members and Settings (guarded by `can`) on project routes only; verify RTL tests for owner, member and a non-project route (test skipped; in the browser, opened from the list: owner sees Board, Members and Settings, member sees Board and Members, `/projects` shows no section. On a direct load of a project URL the owner sees no Settings until the backend sends `project.myRole`, see 1.1)
+- [x] 4.2 Fill the "Project" section with Board, Members and Settings (guarded by `can`) on project routes only; verify RTL tests for owner, member and a non-project route (test skipped; in the browser, opened from the list: owner sees Board, Members and Settings, member sees Board and Members, `/projects` shows no section. A direct load of a project URL also shows Settings to the owner)
 
 ## 5. Verification
 
