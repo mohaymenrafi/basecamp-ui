@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { AppShell } from "@/components/layout/app-shell";
-import { SidebarSection } from "@/components/layout/sidebar";
 import { StatusSlot, ThemeSlot } from "@/components/layout/topbar";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { EmailNotVerifiedListener } from "@/features/auth/components/email-not-verified-listener";
 import { SessionEndListener } from "@/features/auth/components/session-end-listener";
+import { CreateProjectProvider } from "@/features/projects/components/create-project-dialog";
+import { ProjectSidebar } from "@/features/projects/components/project-sidebar";
 
 // Private pages stay out of search engines (FR-SHELL-07).
 export const metadata: Metadata = {
@@ -22,18 +23,19 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <SessionEndListener />
       <EmailNotVerifiedListener />
       <AuthGate>
-        <AppShell>
-          <AppShell.Sidebar>
-            {/* `projects-list-create` fills the list and "New project". */}
-            <SidebarSection label="Projects" />
-          </AppShell.Sidebar>
-          <AppShell.Topbar>
-            <StatusSlot />
-            <ThemeSlot />
-            <AccountMenu />
-          </AppShell.Topbar>
-          <AppShell.Main>{children}</AppShell.Main>
-        </AppShell>
+        <CreateProjectProvider>
+          <AppShell>
+            <AppShell.Sidebar>
+              <ProjectSidebar />
+            </AppShell.Sidebar>
+            <AppShell.Topbar>
+              <StatusSlot />
+              <ThemeSlot />
+              <AccountMenu />
+            </AppShell.Topbar>
+            <AppShell.Main>{children}</AppShell.Main>
+          </AppShell>
+        </CreateProjectProvider>
       </AuthGate>
     </NuqsAdapter>
   );

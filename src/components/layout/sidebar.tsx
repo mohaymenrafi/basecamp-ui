@@ -4,7 +4,12 @@ import type { LucideIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useId } from "react";
+import { isValidElement, useId, useRef, useState } from "react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /** A labelled group of sidebar rows ("Projects", "Project"). */
@@ -27,19 +32,31 @@ export function SidebarSection({
   );
 }
 
+const ROW = cn(
+  "group flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-body text-ink",
+  "[transition:background-color_120ms_ease] hover:bg-fill-hover",
+  "focus-visible:outline-offset-[-2px]",
+);
+
 interface SidebarLinkProps {
   href: Route;
-  icon: LucideIcon;
-  children: React.ReactNode;
-  /** Active when the path starts with `href` (default: an exact match). */
-  matchPrefix?: boolean;
+  /** A Lucide icon, or a node for the 16 px leading slot (a project blaze). */
+  icon: LucideIcon | React.ReactElement;
+  /** Plain text, so it can show in a tooltip when it is cut off. */
+  children: string;
+  /**
+   * Active when the path starts with `href` (`true`) or with the given path
+   * (a project row links to the board but is active on every project page).
+   * Default: an exact match.
+   */
+  matchPrefix?: boolean | string;
 }
 
 /**
  * A 32 px row. The active row gets `fill-selected` and an `ink` icon only: no
  * weight change (it would move the truncation) and no pine accent bar
  * (design system 4.4). The focus ring is inset so the scroll area does not
- * clip it.
+ * clip it. Render it inside a `TooltipProvider`.
  */
 export function SidebarLink({
   href,
@@ -48,28 +65,74 @@ export function SidebarLink({
   matchPrefix = false,
 }: SidebarLinkProps) {
   const pathname = usePathname();
+  const prefix = typeof matchPrefix === "string" ? matchPrefix : href;
   const active = matchPrefix
-    ? pathname === href || pathname.startsWith(`${href}/`)
+    ? pathname === prefix || pathname.startsWith(`${prefix}/`)
     : pathname === href;
+
+  // The tooltip opens only when the label is cut off (design decision 4).
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
+  function onTooltipChange(open: boolean) {
+    const label = labelRef.current;
+    setTooltipOpen(open && !!label && label.scrollWidth > label.clientWidth);
+  }
 
   return (
     <li>
-      <Link
-        href={href}
-        aria-current={active ? "page" : undefined}
-        className={cn(
-          "group flex h-8 items-center gap-2.5 rounded-md px-2 text-body text-ink",
-          "[transition:background-color_120ms_ease] hover:bg-fill-hover",
-          "focus-visible:outline-offset-[-2px]",
-          "aria-[current=page]:bg-fill-selected",
-        )}
+      <Tooltip open={tooltipOpen} onOpenChange={onTooltipChange}>
+        <TooltipTrigger asChild>
+          <Link
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(ROW, "aria-[current=page]:bg-fill-selected")}
+          >
+            {isValidElement(Icon) ? (
+              <span
+                aria-hidden="true"
+                className="flex size-4 shrink-0 items-center justify-center"
+              >
+                {Icon}
+              </span>
+            ) : (
+              <Icon
+                aria-hidden="true"
+                className="size-4 shrink-0 text-ink-muted group-aria-[current=page]:text-ink"
+              />
+            )}
+            <span ref={labelRef} className="min-w-0 truncate">
+              {children}
+            </span>
+          </Link>
+        </TooltipTrigger>
+        <TooltipContent side="right" className="wrap-anywhere">
+          {children}
+        </TooltipContent>
+      </Tooltip>
+    </li>
+  );
+}
+
+/** A sidebar row that runs an action, such as "New project": muted text. */
+export function SidebarAction({
+  icon: Icon,
+  onClick,
+  children,
+}: {
+  icon: LucideIcon;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(ROW, "text-ink-muted hover:text-ink")}
       >
-        <Icon
-          aria-hidden="true"
-          className="size-4 shrink-0 text-ink-muted group-aria-[current=page]:text-ink"
-        />
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
         <span className="min-w-0 truncate">{children}</span>
-      </Link>
+      </button>
     </li>
   );
 }
