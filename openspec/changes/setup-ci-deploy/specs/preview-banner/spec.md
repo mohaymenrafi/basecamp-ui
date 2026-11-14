@@ -14,5 +14,5 @@ When the build environment is `preview`, every page SHALL show the banner "Previ
 - **THEN** the banner text shows at the top of the page
 
 #### Scenario: Production deploy
-- **WHEN** a user opens `https://camp.mhabdullah.com`
+- **WHEN** a user opens `https://camp.mhrafi.dev`
 - **THEN** no banner shows

@@ -11,11 +11,11 @@ Goal 3 of the PRD is "run in production on a custom domain, with automated CI/CD
 - Add a `deploy-production` job on `main` after `check`, in the `production` GitHub environment (`vercel deploy --prebuilt --prod`).
 - Turn off Vercel Git auto-deploys (`vercel.json` `git.deploymentEnabled: false`).
 - Add the preview banner: "Preview build. Login works only on the production domain." when `NEXT_PUBLIC_APP_ENV=preview`.
-- Document the manual setup: Vercel project, env vars per environment, the `camp.mhabdullah.com` CNAME, branch protection (squash only, required `check`), and the rollback steps (PRD 20.7) in `docs/deploy.md`.
+- Document the manual setup: Vercel project, env vars per environment, the `camp.mhrafi.dev` CNAME, branch protection (squash only, required `check`), and the rollback steps (PRD 20.7) in `docs/deploy.md`.
 
 PRD IDs covered: section 8.2 (domain plan, preview banner), 20.1, 20.2 (CI secrets), 20.3 (P0 parts), 20.4 (`check`, `deploy-preview`, `deploy-production`), 20.5, 20.7, D-04, D-09.
 
-Backend dependencies: none for the pipeline. The production API at `api.camp.mhabdullah.com` must exist for login to work after deploy (BE-01).
+Backend dependencies: none for the pipeline. The production API at `api.camp.mhrafi.dev` must exist for login to work after deploy (BE-01).
 
 Changes that must be applied before this one: `setup-foundation`, `setup-api-client`, `setup-shared-ui` (so that `check` has lint, typecheck and tests to run).
 

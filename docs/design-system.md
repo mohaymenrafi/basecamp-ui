@@ -85,7 +85,7 @@ A pine tile with a white tent. The tent has a door cut out of its base, and the 
 | `src/app/opengraph-image.tsx` | `ImageResponse`, 1200 × 630. Composition in 3.4. Static at build. Alt text in `opengraph-image.alt.txt`. |
 | Delete `src/app/favicon.ico` | It is the Next.js default. |
 
-Root metadata in `src/app/layout.tsx`: `metadataBase: new URL("https://camp.mhabdullah.com")`, `title: "Project Camp"` (no template: pages set full titles such as "Log in · Project Camp", so a template would double the suffix), `description: "A Kanban board for small teams. Changes from teammates appear live."`, `openGraph` and `twitter` (`summary_large_image`) that use the generated image. `export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F4F7F8" }, { media: "(prefers-color-scheme: dark)", color: "#0D1417" }] }`. The `brand-identity` change builds all of this.
+Root metadata in `src/app/layout.tsx`: `metadataBase: new URL("https://camp.mhrafi.dev")`, `title: "Project Camp"` (no template: pages set full titles such as "Log in · Project Camp", so a template would double the suffix), `description: "A Kanban board for small teams. Changes from teammates appear live."`, `openGraph` and `twitter` (`summary_large_image`) that use the generated image. `export const viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F4F7F8" }, { media: "(prefers-color-scheme: dark)", color: "#0D1417" }] }`. The `brand-identity` change builds all of this.
 
 ### 3.4 Brand field composition (link preview and trailhead panel)
 

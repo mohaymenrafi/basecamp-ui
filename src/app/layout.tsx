@@ -18,7 +18,7 @@ const plexSans = IBM_Plex_Sans({
 // No title template: pages set full titles ("Log in · Project Camp"), so a
 // template would double the suffix. `opengraph-image.tsx` fills og:image and twitter:image.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://camp.mhabdullah.com"),
+  metadataBase: new URL("https://camp.mhrafi.dev"),
   title: "Project Camp",
   description:
     "A Kanban board for small teams. Changes from teammates appear live.",
