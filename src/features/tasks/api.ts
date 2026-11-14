@@ -1,6 +1,6 @@
-import { listTasks } from "@/api/generated/sdk.gen";
+import { createTask, listTasks, updateTask } from "@/api/generated/sdk.gen";
 import { toPage, unwrap } from "@/lib/api-client";
-import type { ID, Page, TaskListItem } from "@/types/api";
+import type { ID, Page, Task, TaskListItem } from "@/types/api";
 
 /** The board window: the API maximum page size (D-03, FR-BOARD-09). */
 export const BOARD_TASK_LIMIT = 100;
@@ -17,4 +17,32 @@ export async function fetchBoardTasks(
     query: { limit: BOARD_TASK_LIMIT, sort: "-updatedAt" },
   });
   return toPage(unwrap(result), "tasks");
+}
+
+/** The fields a task update may send (PRD 13.5). */
+export type UpdateTaskInput = NonNullable<
+  Parameters<typeof updateTask>[0]["body"]
+>;
+/** The fields a task create may send (PRD 13.5). */
+export type CreateTaskInput = NonNullable<
+  Parameters<typeof createTask>[0]["body"]
+>;
+
+/** `PATCH /projects/:projectId/tasks/:taskId`. The response has no subtasks. */
+export async function updateTaskRequest(
+  projectId: ID,
+  taskId: ID,
+  input: UpdateTaskInput,
+): Promise<Task> {
+  const result = await updateTask({ path: { projectId, taskId }, body: input });
+  return unwrap(result).task;
+}
+
+/** `POST /projects/:projectId/tasks`. The response has no `subtaskCount`. */
+export async function createTaskRequest(
+  projectId: ID,
+  input: CreateTaskInput,
+): Promise<Task> {
+  const result = await createTask({ path: { projectId }, body: input });
+  return unwrap(result).task;
 }

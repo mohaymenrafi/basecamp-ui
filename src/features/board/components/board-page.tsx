@@ -32,6 +32,7 @@ import {
 } from "../columns";
 import { isFiltering, type TaskFilters } from "../filter-tasks";
 import { boardFilterParams, boardSearchParams } from "../search-params";
+import { BOARD_SCROLL_ATTRIBUTE, BoardDnd } from "./board-dnd";
 import { BoardFilters } from "./board-filters";
 import { BoardSkeleton } from "./board-skeleton";
 import { Column } from "./column";
@@ -106,7 +107,10 @@ export function BoardPage() {
  */
 function BoardArea({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-0 flex-1 scrollbar-thin flex-col overflow-x-auto overflow-y-hidden px-6 pb-6">
+    <div
+      {...{ [BOARD_SCROLL_ATTRIBUTE]: "" }}
+      className="flex min-h-0 flex-1 scrollbar-thin flex-col overflow-x-auto overflow-y-hidden px-6 pb-6"
+    >
       {children}
     </div>
   );
@@ -185,18 +189,20 @@ function Board({
       ) : (
         // Dimmed while the deferred filter catches up, with no transition:
         // it lasts a frame or two (design decision 4).
-        <div className={cn(LANE_GRID, stale && "opacity-70")}>
-          {BOARD_STATUSES.map((status) => (
-            <Column
-              key={status}
-              projectId={projectId}
-              status={status}
-              emptyProject={summary.empty}
-              filters={filters}
-              onOpenTask={openTask}
-            />
-          ))}
-        </div>
+        <BoardDnd projectId={projectId}>
+          <div className={cn(LANE_GRID, stale && "opacity-70")}>
+            {BOARD_STATUSES.map((status) => (
+              <Column
+                key={status}
+                projectId={projectId}
+                status={status}
+                emptyProject={summary.empty}
+                filters={filters}
+                onOpenTask={openTask}
+              />
+            ))}
+          </div>
+        </BoardDnd>
       )}
     </div>
   );
