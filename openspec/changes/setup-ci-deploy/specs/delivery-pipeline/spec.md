@@ -18,11 +18,11 @@ Every pull request and every push to `main` SHALL run a `check` job that install
 - **THEN** the first run is cancelled
 
 ### Requirement: Production deploys only after CI
-A push to `main` SHALL deploy to production only after `check` passes. Vercel SHALL NOT deploy automatically from Git. Production SHALL be served at `https://camp.mhabdullah.com`.
+A push to `main` SHALL deploy to production only after `check` passes. Vercel SHALL NOT deploy automatically from Git. Production SHALL be served at `https://camp.mhrafi.dev`.
 
 #### Scenario: Green main deploys
 - **WHEN** a squash merge to `main` passes `check`
-- **THEN** the production deploy runs and `https://camp.mhabdullah.com` serves the new build
+- **THEN** the production deploy runs and `https://camp.mhrafi.dev` serves the new build
 
 #### Scenario: Red main does not deploy
 - **WHEN** `check` fails on `main`

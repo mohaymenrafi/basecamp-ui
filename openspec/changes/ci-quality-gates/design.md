@@ -24,7 +24,7 @@ After the first green run, set each budget to the measured value plus a small ma
 `on: schedule: cron "0 6 * * *"` plus `pull_request`. The diff runs on normalized JSON (`jq -S .`) to avoid key-order noise.
 
 ### 4. Smoke and rollback
-`smoke` needs `deploy-production` and runs `pnpm e2e:smoke` with `BASE_URL=https://camp.mhabdullah.com`. On `failure()`, run `vercel rollback --token $VERCEL_TOKEN --yes` and fail. The README incident line stays a manual step (PRD 20.7).
+`smoke` needs `deploy-production` and runs `pnpm e2e:smoke` with `BASE_URL=https://camp.mhrafi.dev`. On `failure()`, run `vercel rollback --token $VERCEL_TOKEN --yes` and fail. The README incident line stays a manual step (PRD 20.7).
 
 ### 5. Bundle analyzer
 `ANALYZE=true pnpm build` with `@next/bundle-analyzer` wrapping the config. Check that it supports Turbopack builds in Next.js 16. If not, use `next experimental-analyze` or the build output stats as documented in `node_modules/next/dist/docs`. Upload `.next/analyze` as an artifact on `main` only.

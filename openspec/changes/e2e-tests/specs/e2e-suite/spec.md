@@ -35,7 +35,7 @@ E2E-04 SHALL open the same board in two browser contexts (owner and member). Whe
 `pnpm e2e:smoke` with `BASE_URL` SHALL open `/login`, log in as the E2E user, see `/projects`, and check that the API health check returns 200. It SHALL fail on any step that fails.
 
 #### Scenario: Healthy production
-- **WHEN** the smoke check runs against `https://camp.mhabdullah.com`
+- **WHEN** the smoke check runs against `https://camp.mhrafi.dev`
 - **THEN** it passes in under 60 seconds
 
 ### Requirement: Stable tests

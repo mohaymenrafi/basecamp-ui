@@ -32,7 +32,7 @@ Browsers SHALL show the logomark as the tab icon, and iOS SHALL use a 180 × 180
 Every page SHALL provide Open Graph and Twitter card metadata with the title "Project Camp", the description "A Kanban board for small teams. Changes from teammates appear live.", and a 1200 × 630 image with the brand field composition from design system section 3.4 and the alt text "Project Camp: a Kanban board where changes from teammates appear live." The image SHALL be generated at build time.
 
 #### Scenario: Share the production link
-- **WHEN** someone pastes `https://camp.mhabdullah.com` into an app that shows link previews
+- **WHEN** someone pastes `https://camp.mhrafi.dev` into an app that shows link previews
 - **THEN** the preview shows the brand image, the title and the description
 
 #### Scenario: Built statically

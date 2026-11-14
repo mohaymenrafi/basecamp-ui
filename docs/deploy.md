@@ -10,7 +10,7 @@ that ships: `vercel pull`, then `vercel build`, then `vercel deploy --prebuilt`.
 | ----------- | ----------------------------- | --------------------------------- | --------------------------------------- | ----------- |
 | Local       | `http://localhost:3000`       | `http://localhost:8000`           | `pnpm dev`                              | Yes         |
 | Preview     | `https://<hash>.vercel.app`   | Production API                    | Every PR from this repo, after `check`  | No (PRD 8.2) |
-| Production  | `https://camp.mhabdullah.com` | `https://api.camp.mhabdullah.com` | Push to `main`, after `check`           | Yes         |
+| Production  | `https://camp.mhrafi.dev` | `https://api.camp.mhrafi.dev` | Push to `main`, after `check`           | Yes         |
 
 Preview builds show the banner "Preview build. Login works only on the production
 domain." Preview URLs are cross-site for the API cookies, so login fails there.
@@ -31,7 +31,8 @@ decision (see `CLAUDE.md`); the `pnpm test --run` step is commented out in `chec
 ### 1. Vercel project
 
 1. Create the project in Vercel and link it to this repo: `pnpm dlx vercel@65.12.1 link`.
-   Framework preset: Next.js. Install command: `pnpm install`.
+   Framework preset: Next.js. Install command: `pnpm install --frozen-lockfile`.
+   Node.js version: 22.x (the same as CI). No Git connection: only CI deploys.
 2. Read the ids from `.vercel/project.json` (`orgId`, `projectId`). Do not commit `.vercel/`.
 3. Create a token at vercel.com → Account settings → Tokens.
 
@@ -63,8 +64,8 @@ Set them per environment in the Vercel project. `vercel pull` brings them into t
 
 | Name                        | Preview                                 | Production                                |
 | --------------------------- | --------------------------------------- | ----------------------------------------- |
-| `NEXT_PUBLIC_API_URL`       | `https://api.camp.mhabdullah.com`       | `https://api.camp.mhabdullah.com`         |
-| `NEXT_PUBLIC_SOCKET_URL`    | `https://api.camp.mhabdullah.com`       | `https://api.camp.mhabdullah.com`         |
+| `NEXT_PUBLIC_API_URL`       | `https://api.camp.mhrafi.dev`       | `https://api.camp.mhrafi.dev`         |
+| `NEXT_PUBLIC_SOCKET_URL`    | `https://api.camp.mhrafi.dev`       | `https://api.camp.mhrafi.dev`         |
 | `NEXT_PUBLIC_APP_ENV`       | `preview`                               | `production`                              |
 | `NEXT_PUBLIC_SENTRY_DSN`    | Sentry DSN                              | Sentry DSN                                |
 | `NEXT_PUBLIC_DEMO_USERNAME` | empty, or `alice` (P1)                  | empty, or `alice` (P1)                    |
@@ -83,13 +84,13 @@ The CI `check` job does not use these. It builds with the dummy values in `.env.
 
 ### 5. Domain and DNS (PRD 8.2)
 
-1. In Vercel: Project → Settings → Domains → add `camp.mhabdullah.com`.
-2. At the registrar for `mhabdullah.com`, add the record Vercel shows:
-   `camp` `CNAME` `<value from Vercel, usually cname.vercel-dns.com>`.
-3. Do not change the apex `mhabdullah.com` (portfolio). The API stays at
-   `api.camp.mhabdullah.com` (Render), so web and API share one site and the cookies are
+1. In Vercel: Project → Settings → Domains → add `camp.mhrafi.dev`.
+2. In Porkbun (DNS for `mhrafi.dev`), add the record Vercel shows:
+   `camp` `CNAME` `3626e62513085aca.vercel-dns-017.com` (`cname.vercel-dns.com` also works).
+3. Do not change the apex `mhrafi.dev` (portfolio). The API stays at
+   `api.camp.mhrafi.dev` (Render), so web and API share one site and the cookies are
    first-party.
-4. Check: `https://camp.mhabdullah.com` serves the app over HTTPS, and login sets cookies.
+4. Check: `https://camp.mhrafi.dev` serves the app over HTTPS, and login sets cookies.
 
 ### 6. Branch rules (PRD 20.5)
 
@@ -98,6 +99,8 @@ On `main`:
 - Require a pull request before merging, and allow squash merge only
   (Settings → General → Pull requests: untick merge commits and rebase merging).
 - Require status checks to pass: `check` (later also `e2e`, `lighthouse`, `contract-drift`).
+  GitHub allows branch protection on a private repo only with GitHub Pro. On the free plan
+  this rule is not enforced; squash-only merging is set.
 - Branch names: `feat/<topic>`, `fix/<topic>`. Conventional commits.
 
 ## Rollback (PRD 20.7)
