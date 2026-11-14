@@ -78,6 +78,7 @@ export default function GlobalError({
               Reload
             </button>
             {/* A full page load: the router may be what failed. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load on purpose */}
             <a
               href="/projects"
               style={{

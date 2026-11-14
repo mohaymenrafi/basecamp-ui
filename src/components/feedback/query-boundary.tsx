@@ -14,6 +14,8 @@ type QueryBoundaryProps<T> = {
   >;
   /** A skeleton with the size of the content (PERF-30). Shown after 200 ms. */
   skeleton: React.ReactNode;
+  /** Classes for the skeleton wrapper, for example to fill a flex column. */
+  skeletonClassName?: string;
   /** The screen-specific 404 title. */
   notFoundTitle: string;
   /**
@@ -31,12 +33,17 @@ type QueryBoundaryProps<T> = {
 export function QueryBoundary<T>({
   query,
   skeleton,
+  skeletonClassName,
   notFoundTitle,
   forbidden = "forbidden",
   children,
 }: QueryBoundaryProps<T>) {
   if (query.status === "pending") {
-    return <DelayedSkeleton>{skeleton}</DelayedSkeleton>;
+    return (
+      <DelayedSkeleton className={skeletonClassName}>
+        {skeleton}
+      </DelayedSkeleton>
+    );
   }
 
   if (query.status === "error") {
@@ -44,7 +51,11 @@ export function QueryBoundary<T>({
     // The route guard owns a lost session and is about to go to /login, so
     // keep the skeleton instead of flashing an error state.
     if (status === 401) {
-      return <DelayedSkeleton>{skeleton}</DelayedSkeleton>;
+      return (
+        <DelayedSkeleton className={skeletonClassName}>
+          {skeleton}
+        </DelayedSkeleton>
+      );
     }
     if (status === 403) {
       return forbidden === "not-found" ? (
