@@ -10,7 +10,7 @@ After the first deploy, the owner must see browser errors with readable stack tr
 - Upload source maps and create the Sentry release in `deploy-production`.
 - Add Vercel Speed Insights to the root layout, grouped by route pattern (PERF-01).
 - Add `src/lib/web-vitals.tsx` with `useReportWebVitals`, which logs metric, value and rating to the console in development (PERF-02).
-- Add a Sentry breadcrumb for each API request with method, path and status, plus its `X-Request-Id` once the tracing headers are on (NFR-19; the headers wait for BE-15, see `setup-api-client`).
+- Add a Sentry breadcrumb for each API request with method, path and status, plus its `X-Request-Id` once the tracing headers are on (NFR-19; the headers are on since BE-15 is done, 2026-12-09).
 
 PRD IDs covered: PERF-01, PERF-02, PERF-41, NFR-16, NFR-18, NFR-19 (breadcrumb), NFR-20.
 

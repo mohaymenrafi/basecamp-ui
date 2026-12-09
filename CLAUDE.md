@@ -1,20 +1,22 @@
 @AGENTS.md
 
-## Testing: skipped for now (owner decision, 2026-11-13)
+## Testing: unit tests only, and only where needed (owner decision, 2026-12-09)
 
-Do not write, update or run tests of any kind: unit, component, integration, MSW, E2E,
-Playwright, Lighthouse, or any other. This holds even when an OpenSpec change, a task in
-`tasks.md`, a design doc or the PRD asks for tests.
+This replaces the full test pause of 2026-11-13.
 
-- Skip test-only tasks. Mark them `- [ ] ... (skipped: tests are paused)` instead of `[x]`.
-- For tasks that combine code and a test ("implement X; verify with a unit test that ..."),
-  build the code, skip the test, and mark the task done with the note "(test skipped)".
-- Verification steps run `pnpm lint`, `pnpm typecheck` and `pnpm build` only, not
-  `pnpm test`. Manual checks in the browser are still fine when a task needs them.
-- Leave existing test files and the Vitest/MSW setup in place. Do not delete them.
-- Do not add test dependencies.
-
-Only the owner can lift this, by saying so explicitly in chat for a specific feature.
+- No E2E tests of any kind: no Playwright, no post-deploy smoke test, no real-time
+  two-browser test. Lighthouse CI is dropped too. Web Vitals reporting in production stays.
+- No component (React Testing Library) tests, no MSW integration tests, no visual tests.
+- Write a unit test only for logic where a bug is likely and costly, and that a quick look
+  in the browser does not catch: the API client (refresh, error normalization), the
+  permissions helper, cache helpers for optimistic updates and socket events, safe
+  redirects, server-error-to-form mapping, and similar pure functions.
+- When an OpenSpec task asks for any other test, skip it. Mark test-only tasks
+  `- [ ] ... (skipped: not a needed unit test)`. For tasks that combine code and a test,
+  build the code and mark the task done with "(test skipped)".
+- Verification runs `pnpm lint`, `pnpm typecheck`, `pnpm build`, and `pnpm test` (unit
+  tests only). Manual checks in the browser are fine.
+- Keep the existing Vitest setup. Do not add E2E or browser-test dependencies.
 
 ## Authorship: solo, no AI attribution (owner decision, 2026-11-13)
 

@@ -13,11 +13,10 @@ import type { Page, Pagination } from "@/types/api";
 export const API_BASE_URL = `${env.NEXT_PUBLIC_API_URL}/api/v1`;
 
 /**
- * Off until BE-15 ships: the API CORS config does not allow `X-Socket-Id`
- * yet, so a request with it fails the browser preflight (PRD 13.1).
- * Turning it on is a one-line change.
+ * The API allows `X-Request-Id` and `X-Socket-Id` (BE-15). `X-Socket-Id` is
+ * only set while a socket is connected, so it stays absent until BE-18.
  */
-export const TRACING_HEADERS_ENABLED = false;
+export const TRACING_HEADERS_ENABLED = true;
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 

@@ -7,7 +7,8 @@ import type {
   ApiErrorResponse,
   MemberUser,
   Pagination,
-  Project,
+  Project as GeneratedProject,
+  ProjectListItem,
   ProjectMember,
   Subtask as GeneratedSubtask,
   Task,
@@ -18,10 +19,18 @@ import type {
 
 /** 24-character hex ObjectId. */
 export type ID = string;
-export type ProjectRole = Project["myRole"];
+/** Only list items carry the role in the generated types (PRD 7.4). */
+export type ProjectRole = ProjectListItem["myRole"];
 export type TaskStatus = Task["status"];
 /** Show `url` if set. The frontend ignores `localPath`. */
 export type Avatar = UserRef["avatar"];
+
+/**
+ * The generated `Project` has no role. `features/projects/api.ts` copies the
+ * `role` from `GET /projects/:projectId` into `myRole`, so a detail has the same
+ * shape as a list item (PRD 7.4, 12.1 rule 2).
+ */
+export type Project = GeneratedProject & { myRole: ProjectRole };
 
 /** Generated name: `UserRef`. */
 export type UserSummary = UserRef;
@@ -42,8 +51,8 @@ export type ApiErrorCode = ApiErrorResponse["code"];
 
 export type {
   Note,
+  NoteListItem,
   Pagination,
-  Project,
   ProjectListItem,
   SubtaskCount,
   Task,

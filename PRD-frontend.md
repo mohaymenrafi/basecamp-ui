@@ -2,11 +2,11 @@
 
 | Field          | Value                                                                                        |
 | -------------- | -------------------------------------------------------------------------------------------- |
-| Version        | 1.4.2                                                                                        |
-| Date           | 2026-11-04                                                                                   |
+| Version        | 1.5.0                                                                                        |
+| Date           | 2026-12-09                                                                                   |
 | Status         | Approved for build                                                                           |
 | Owner          | Rafi                                                                                         |
-| Backend source | `PRD-v1.1.md`, `backlog.md`, and the API code and `openapi/openapi.json` at commit `343cc9e` (contract unchanged since `ef713d7`) |
+| Backend source | `PRD-v1.1.md`, `backlog.md`, and the API code and `openapi/openapi.json` at backend PR #14 (commit `8883c25`) |
 | Scope          | Web client for the Project Camp API, including real-time updates and CI/CD                   |
 
 ---
@@ -106,8 +106,9 @@ Roles are per project. One user can be an owner in project A and a member in pro
 | Members     | List, add                                                                                                  | Change role, remove                                                            | Invite a non-registered user    |
 | Real-time   | Task events, project room, connection status                                                               | Subtask, member, and project events, access revoked handling                   | Presence ("who is here")        |
 | Account     | None                                                                                                       | Profile view, change password                                                  | Avatar upload                   |
-| Platform    | CI on PR, production deploy on main, Sentry, custom domain, generated API types                            | Preview deploys, post-deploy smoke test, E2E tests, contract drift check       | Renovate                        |
-| Performance | Performance budgets, Web Vitals reporting in production                                                    | Lighthouse CI with assertions on PRs, performance case study in the README     | INP interaction benchmark in CI |
+| Platform    | CI on PR, production deploy on main, Sentry, custom domain, generated API types                            | Preview deploys, contract drift check       | Renovate                        |
+| Performance | Performance budgets, Web Vitals reporting in production                                                    | Performance case study in the README     | INP interaction benchmark in CI |
+| Landing     | None                                                                                                       | Public landing page at `/` with "Try the demo" (11.18)                         | None                            |
 | Theme       | Light                                                                                                      | Dark and system                                                                | None                            |
 
 ---
@@ -183,14 +184,13 @@ The web app and the API are subdomains of the portfolio domain `mhrafi.dev`. Sec
 | Toasts                   | sonner                                                                        | Works with shadcn/ui.                                                          |
 | Icons                    | lucide-react                                                                  | Works with shadcn/ui.                                                          |
 | Dates                    | `Intl.DateTimeFormat` and `Intl.RelativeTimeFormat`                           | No extra library.                                                              |
-| Unit and component tests | Vitest + React Testing Library + MSW                                          | Fast, mocks the API at the network layer.                                      |
-| E2E tests                | Playwright                                                                    | Can run two browser contexts for the real-time test.                           |
+| Unit tests               | Vitest                                                                        | Only for logic where a bug is likely and costly (section 19, D-21).            |
 | Error monitoring         | Sentry (free tier)                                                            | Source maps, release tracking.                                                 |
 | Framework                | Next.js, App Router, latest stable version                                    | Decided (D-08). Strong skill, high job demand, Vercel AI SDK for the AI phase. |
 | URL search params        | `nuqs` with Zod parsers                                                       | Type-safe search params for filters, page, and the open task.                  |
 | API types and SDK        | `@hey-api/openapi-ts` (TypeScript types, SDK functions, and the fetch client) | Generated from the backend OpenAPI spec. Section 13.5.                         |
 | Field performance data   | `useReportWebVitals` (Next.js) with Vercel Speed Insights                     | p75 Web Vitals for each route. Section 18.1.                                   |
-| Lab performance data     | Lighthouse CI (`@lhci/cli`)                                                   | Budgets and assertions on every PR. Section 18.1.                              |
+| Lab performance data     | Lighthouse in Chrome DevTools, run by hand                                    | Numbers for the case study. No Lighthouse CI (D-21). Section 18.1.             |
 | Bundle analysis          | `@next/bundle-analyzer`                                                       | Checks the JavaScript budgets.                                                 |
 | Hosting                  | Vercel                                                                        | Native Next.js support.                                                        |
 | Package manager          | pnpm                                                                          | Same as the backend.                                                           |
@@ -283,11 +283,9 @@ src/
     api.ts                   Re-exports of the generated domain types under short names
   test/
     msw/                     MSW handlers and fixtures
-e2e/                         Playwright tests
 openapi/
   openapi.json               Pinned copy of the backend spec (section 13.5)
 openapi-ts.config.ts         hey-api config
-lighthouserc.json            Lighthouse CI budgets and assertions
 ```
 
 ### 7.3 Who owns which state
@@ -305,7 +303,7 @@ The app must not use a global client store (Redux, Zustand) in v1. Add one only 
 
 ### 7.4 Frontend domain types
 
-These types match the response schemas in the backend OpenAPI spec at commit `ef713d7`. Do not write them by hand: `src/types/api.ts` re-exports the generated hey-api types under these names (section 13.5). This section is the human-readable reference.
+These types match the response schemas in the backend OpenAPI spec at backend PR #14 (commit `8883c25`). Do not write them by hand: `src/types/api.ts` re-exports the generated hey-api types under these names (section 13.5). Two names differ from the generated ones: the generated `Project` has no `myRole` (only `ProjectListItem` has it), so `src/types/api.ts` builds the frontend `Project` as the generated `Project` plus `myRole`, and takes `ProjectRole` from `ProjectListItem["myRole"]`. `NoteListItem` is a generated name. This section is the human-readable reference.
 
 ```ts
 type ID = string; // 24-character hex ObjectId
@@ -338,8 +336,8 @@ interface Project {
   id: ID;
   name: string;
   description: string;
-  createdBy: ID;
-  myRole: ProjectRole; // the current user's role in this project
+  createdBy: UserSummary; // populated in list, detail, and update
+  myRole: ProjectRole; // the current user's role. List items carry it; for detail, features/projects/api.ts copies `role` into it
   createdAt: string;
   updatedAt: string;
 }
@@ -351,9 +349,12 @@ interface ProjectListItem extends Project {
 interface Member {
   // generated name: ProjectMember
   id: ID; // membership id. Do not use it in member URLs (use user.id).
+  projectId: ID;
+  userId: ID; // same value as user.id
   user: UserSummary & { email: string };
   role: ProjectRole;
-  joinedAt: string;
+  createdAt: string; // when the user joined the project
+  updatedAt: string;
 }
 
 interface SubtaskCount {
@@ -402,6 +403,9 @@ interface Note {
   createdAt: string;
   updatedAt: string;
 }
+
+// The notes list leaves out `content` to keep the page small.
+type NoteListItem = Omit<Note, "content">;
 
 interface Pagination {
   page: number;
@@ -550,7 +554,7 @@ flowchart TD
   LG["Login"] --> R{"Result"}
   R -->|"200"| ME["GET /users/me"] --> P["/projects or the redirect path"]
   R -->|"403 EMAIL_NOT_VERIFIED"| PE
-  PE -->|"Send a new link (BE-25)"| PE
+  PE -->|"Send a new link"| PE
   PE -.->|"User clicks the link in the email"| VT["/verify-email/:token"]
   VT -->|"200"| OK["Your email is verified. Log in."]
   OK --> LG
@@ -560,8 +564,8 @@ flowchart TD
 | Layer          | Rule                                                                                                                                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backend login  | Returns 403 `EMAIL_NOT_VERIFIED` for an unverified user, after the password check. It sets no cookies.                                                                                               |
-| Backend resend | Today `POST /users/resend-email-verification` needs a session, so a logged-out unverified user cannot call it. BE-25 makes it public with `{ email }`.                                               |
-| Backend link   | The email link must open `${FRONTEND_URL}/verify-email/:token` (BE-08). Today it opens the API URL.                                                                                                  |
+| Backend resend | `POST /users/resend-email-verification` is public. Body `{ email }`. It returns the same 200 and message for an unknown, unverified, or verified email (BE-25, done). Rate limited.                  |
+| Backend link   | The email link opens `${FRONTEND_URL}/verify-email/:token` (BE-08, done).                                                                                                                             |
 | Frontend login | A 403 `EMAIL_NOT_VERIFIED` from login goes to `/verify-email`, with `email` if the identifier contains `@` (FR-AUTH-10).                                                                             |
 | Frontend guard | Defensive only. If `/users/me` returns `isEmailVerified: false`, or any request returns 403 `EMAIL_NOT_VERIFIED`, the app calls `POST /users/logout`, clears the cache, and goes to `/verify-email`. |
 | Realtime       | The socket must not connect until `isEmailVerified` is true (RT-05).                                                                                                                                 |
@@ -594,7 +598,7 @@ flowchart TD
 
 | Path                            | Screen                                                         | Auth     | Priority |
 | ------------------------------- | -------------------------------------------------------------- | -------- | -------- |
-| `/`                             | Redirect to `/projects` or `/login`                            | Any      | P0       |
+| `/`                             | Landing page (11.18). Until it ships: redirect to `/projects`  | Public   | P1       |
 | `/login`                        | Login                                                          | Public   | P0       |
 | `/register`                     | Register                                                       | Public   | P0       |
 | `/forgot-password`              | Forgot password                                                | Public   | P1       |
@@ -959,7 +963,7 @@ In React development mode, effects run two times. The page must make sure that i
 
 **Data:** `GET /projects/:projectId/members`. Not paginated. Each member has `user` with `id`, `username`, `fullname`, `email`, and `avatar`.
 
-**Table columns:** Avatar and username, Email, Role, Joined, Actions.
+**Table columns:** Avatar and username, Email, Role, Joined (from `createdAt`, the date the membership was created), Actions.
 
 **Requirements**
 
@@ -1003,7 +1007,7 @@ Only the owner can open this page. Other roles get the forbidden state.
 - Title: "Check your inbox".
 - Text with `email`: "We sent a verification link to <email>. Open the link to verify your email, then log in. The link expires in 20 minutes."
 - Text without `email`: "We sent a verification link to your email. Open the link to verify your email, then log in. The link expires in 20 minutes."
-- Button "Send a new link" (needs BE-25). Without `email`, it first shows an Email field. It calls `POST /users/resend-email-verification` with `{ email }`. After a send, the button shows "Sent" and stays disabled for 60 seconds. Toast: "If this email needs verification, we sent a new link."
+- Button "Send a new link". Without `email`, it first shows an Email field. It calls `POST /users/resend-email-verification` with `{ email }`. After a send, the button shows "Sent" and stays disabled for 60 seconds. Toast: "If this email needs verification, we sent a new link."
 - Button "I verified my email". It goes to `/login`.
 - Link "Use another account". It goes to `/register`.
 
@@ -1015,7 +1019,7 @@ Only the owner can open this page. Other roles get the forbidden state.
 | FR-VER-02 | The app must accept the `email` search param only if it is a valid email. Otherwise it uses the text without `email`.                              | P0       |
 | FR-VER-03 | A logged-in, verified user who opens `/verify-email` must go to `/projects`. The app checks only the cached `["auth","me"]`. It does not fetch it. | P0       |
 | FR-VER-04 | The resend result must not show whether the account exists or is already verified. Every non-network response shows the same toast (BE-25).        | P0       |
-| FR-VER-05 | Until BE-25 ships, hide "Send a new link" and show the text "Did not get the email? Check the spam folder."                                        | P0       |
+| FR-VER-05 | Removed in 1.4.4: BE-25 is done, so "Send a new link" always shows.                                                                                | P0       |
 
 ### 11.16 Not found and error screens, P0
 
@@ -1041,7 +1045,6 @@ The error boundary must send the error to Sentry.
 [Notes]                                           [+ New note]
 +-----------------------------------------------------------+
 | Release checklist                                         |
-| Tag the build, run the smoke test, post in the channel... |
 | rafi · Updated 2 hours ago                                |
 +-----------------------------------------------------------+
 | ...                                                       |
@@ -1049,7 +1052,7 @@ The error boundary must send the error to Sentry.
             [Previous]   Page 1 of 3   [Next]
 ```
 
-**Note row:** title (1 line, truncate), the first 2 lines of `content` (truncate), "<createdBy.username> · Updated <relative time>". The whole row opens the note sheet (`?note=<id>`).
+**Note row:** title (1 line, truncate), "<createdBy.username> · Updated <relative time>". The list response has no `content` (`NoteListItem`), so the row shows no preview; the sheet loads the full note. The whole row opens the note sheet (`?note=<id>`).
 
 **Requirements**
 
@@ -1085,6 +1088,27 @@ The error boundary must send the error to Sentry.
 
 ---
 
+### 11.18 Landing (`/`), P1
+
+**Purpose:** the first page a reviewer or a potential client sees. It explains the product in one screen and gets them into the demo in one click (Goal 4, UC-09). Added in 1.5.0 (D-22).
+
+**Content (copy is written in the change that builds it, in the style of 17.3):**
+
+1. Header: logo, "Log in", "Try the demo".
+2. Hero: one sentence on what Project Camp does, a primary "Try the demo" button and a secondary "Create an account" link, and a real screenshot of the board.
+3. Three short feature blocks with real product screens: the board with drag and drop, real-time updates from teammates, roles and members.
+4. A short "How it is built" block for technical reviewers: Next.js, the OpenAPI contract pipeline, Socket.IO, Core Web Vitals. Links to the GitHub repos.
+5. Footer: author name and portfolio link.
+
+| ID        | Requirement                                                                                                                                            | Priority |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| FR-LAND-01 | The page is static (no API call on load), so it meets the `/login` budgets in 18.1.4.                                                                  | P1       |
+| FR-LAND-02 | "Try the demo" uses the demo login of FR-AUTH-11. When the demo variables are missing, it goes to `/login`.                                            | P1       |
+| FR-LAND-03 | The page does not check the session. "Log in" goes to `/login`; the route guard sends a logged-in user on to `/projects`.                             | P1       |
+| FR-LAND-04 | Screenshots are real captures of the app with seed data, in light and dark, served with `next/image` and explicit sizes (no layout shift).            | P1       |
+
+---
+
 ## 12. Permissions
 
 ### 12.1 Rules
@@ -1097,7 +1121,7 @@ The error boundary must send the error to Sentry.
 
 ### 12.2 Matrix
 
-This matrix matches the backend code at commit `ef713d7`. It differs from `PRD-v1.1.md` (section 23, D-05). Admins can manage other admins and members. Nobody can change or remove the owner.
+This matrix matches the backend code at backend PR #14 (commit `8883c25`). It differs from `PRD-v1.1.md` (section 23, D-05). Admins can manage other admins and members. Nobody can change or remove the owner.
 
 | Action key          | Owner | Admin | Member | Extra condition                                  |
 | ------------------- | ----- | ----- | ------ | ------------------------------------------------ |
@@ -1166,7 +1190,7 @@ function can(
 - Request body: JSON. Header `Content-Type: application/json`.
 - Every request sends `credentials: "include"`.
 - Every mutation sends the header `X-Socket-Id: <socket.id>` when the socket is connected (RT-08, BE-15).
-- Until BE-15 is fully done, the API CORS config allows `Authorization`, `Content-Type` and `X-Request-Id`, but not `X-Socket-Id` (backend commit `343cc9e`). A request with `X-Socket-Id` fails the browser preflight. Keep both headers behind one flag in `lib/api-client.ts`, and keep it off until the backend allows `X-Socket-Id` (backlog Day 7).
+- The API CORS config allows `Authorization`, `Content-Type`, `X-Request-Id` and `X-Socket-Id` (BE-15, done). Both headers sit behind one flag in `lib/api-client.ts`, which is on. `X-Socket-Id` is only set while a socket is connected, so it is not sent until BE-18.
 - The spec is at `${API_URL}/api/v1/openapi.json`. Path params that are ids must be 24-character hex strings. Other values return 422.
 
 ### 13.2 Response envelope
@@ -1221,7 +1245,7 @@ Forms must call `applyServerErrors(form, error)`. This helper puts each `fieldEr
 
 ### 13.4 Endpoints
 
-All paths are relative to `${API_URL}/api/v1`. This table matches `openapi/openapi.json` at commit `ef713d7`. The generated SDK function has the name in the `operationId` column. "Response `data`" is the content of the `data` field in the envelope (13.2). Gaps that remain are `BE-` items in section 21. If a gap still exists when the frontend needs the endpoint, the feature API function converts the data, and the PR names the `BE-` item (D-10).
+All paths are relative to `${API_URL}/api/v1`. This table matches `openapi/openapi.json` at backend PR #14 (commit `8883c25`). The generated SDK function has the name in the `operationId` column. "Response `data`" is the content of the `data` field in the envelope (13.2). Gaps that remain are `BE-` items in section 21. If a gap still exists when the frontend needs the endpoint, the feature API function converts the data, and the PR names the `BE-` item (D-10).
 
 **Auth (`/users`)**
 
@@ -1234,7 +1258,7 @@ All paths are relative to `${API_URL}/api/v1`. This table matches `openapi/opena
 | `GET /users/me`                              | `getCurrentUser`          | Guard, shell     | none                                              | `CurrentUser` (not wrapped)           |                                                                                                                                    |
 | `POST /users/refresh-token`                  | `refreshAccessToken`      | API client       | none (cookie)                                     | `{ accessToken, refreshToken }`       | Sets cookies. Replaces the refresh token. 401 if the token is not valid, is old, or its session ended.                             |
 | `POST /users/change-password`                | `changePassword`          | Account          | `{ oldPassword, newPassword }`                    | `{}`                                  | 400 wrong current password. Ends the sessions of all other devices. The current session stays.                                     |
-| `POST /users/resend-email-verification`      | `resendEmailVerification` | Check your inbox | none (needs a session today)                      | `{}`                                  | 400 if already verified. Not usable by a logged-out user until BE-25.                                                              |
+| `POST /users/resend-email-verification`      | `resendEmailVerification` | Check your inbox | `{ email }`                                       | `{}`                                  | Public. Always 200 with one message, for unknown, unverified, and verified emails. 429 when rate limited.                          |
 | `GET /users/verify-email/:verificationToken` | `verifyEmail`             | Verify page      | none                                              | `{ isEmailVerified: true }`           | Public. 400 not valid or expired.                                                                                                  |
 | `POST /users/forgot-password`                | `forgotPassword`          | Forgot           | `{ email }`                                       | `{}`                                  | Always 200, for known and unknown emails.                                                                                          |
 | `POST /users/reset-password/:resetToken`     | `resetPassword`           | Reset            | `{ newPassword }`                                 | `{}`                                  | 404 not valid or expired. Ends all sessions.                                                                                       |
@@ -1246,7 +1270,7 @@ All paths are relative to `${API_URL}/api/v1`. This table matches `openapi/opena
 | `GET /projects`               | `listProjects`  | Project list, sidebar | Query: `page` (default 1), `limit` (default 20, max 100) | `{ projects: ProjectListItem[], pagination }` | Every project where the user is a member. Newest `createdAt` first. The app sends `limit=100`. |
 | `POST /projects`              | `createProject` | Create dialog         | `{ name, description? }`                                 | `{ id, name }`                                | 201. 409 if the user already has a project with this name.                                     |
 | `GET /projects/:projectId`    | `getProject`    | Every project route   | none                                                     | `{ project: Project, role: ProjectRole }`     | Any member. 404 for a non-member or unknown project (BE-26).                            |
-| `PATCH /projects/:projectId`  | `updateProject` | Settings              | `{ name?, description? }`                                | `{ project: Project }`                        | Owner only. 409 duplicate name.                                                                |
+| `PATCH /projects/:projectId`  | `updateProject` | Settings              | `{ name?, description? }`                                | `{ project: Project }`                        | Owner only. 409 duplicate name. The response has no `myRole`: keep the cached role. |
 | `DELETE /projects/:projectId` | `deleteProject` | Settings              | none                                                     | `{}`                                          | Owner only. Deletes members, tasks, subtasks, and notes.                                       |
 
 **Members**
@@ -1284,7 +1308,7 @@ All paths are relative to `${API_URL}/api/v1`. This table matches `openapi/opena
 
 | Method and path            | `operationId` | Used by          | Request                | Response `data`                 | Notes                                   |
 | -------------------------- | ------------- | ---------------- | ---------------------- | ------------------------------- | --------------------------------------- |
-| `GET .../notes`            | `listNotes`   | Notes list       | Query: `page`, `limit` | `{ notes: Note[], pagination }` | Any member. Newest `createdAt` first.   |
+| `GET .../notes`            | `listNotes`   | Notes list       | Query: `page`, `limit` | `{ notes: NoteListItem[], pagination }` | Any member. Newest `createdAt` first. No `content`. |
 | `POST .../notes`           | `createNote`  | New note dialog  | `{ title, content }`   | `{ note }`                      | 201. Any member.                        |
 | `DELETE .../notes`         | `deleteNotes` | Bulk delete (P2) | `{ noteIds }`          | `{ deletedCount }`              | Owner or admin. 404 if no note matched. |
 | `GET .../notes/:noteId`    | `getNote`     | Note sheet       | none                   | `{ note }`                      | Any member.                             |
@@ -1307,9 +1331,9 @@ flowchart LR
   subgraph API["Backend repo: project-camp"]
     Z["Zod schemas: request and response"] --> GEN["pnpm openapi:generate (zod-openapi)"]
     GEN --> SPEC["openapi.json (committed)"]
-    SPEC --> SERVE["GET /api/v1/openapi.json and docs at /api/docs"]
+    SPEC --> SERVE["GET /api/v1/openapi.json and docs at /api/v1/docs"]
   end
-  subgraph WEB["Frontend repo: project-camp-web"]
+  subgraph WEB["Frontend repo: project-camp-ui"]
     PULL["pnpm api:pull"] --> PIN["openapi/openapi.json (pinned copy)"]
     PIN --> HEY["pnpm api:generate (hey-api)"]
     HEY --> OUT["src/api/generated: types, SDK, client"]
@@ -1321,7 +1345,7 @@ flowchart LR
 **Why this design**
 
 1. The backend spec is the one source. Types cannot drift without a visible diff.
-2. The response schemas also serialize the responses. Unknown fields (for example `forgotPasswordToken`, BE-19) never leave the API.
+2. The response shapes are checked by backend contract tests. Secret fields (for example `forgotPasswordToken`, BE-19) never leave the API: the controllers select them out.
 3. The API gets public docs at `/api/v1/docs`. Reviewers can read the API without the code.
 4. FastAPI makes OpenAPI specs by default. The same frontend pipeline works for the Python project in Phase 1.
 
@@ -1330,14 +1354,14 @@ flowchart LR
 | Rule          | Detail                                                                                                                                                                                                                                   |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Schemas       | Every endpoint has a Zod schema for params, query, body, and each response status. The response schemas use the types in section 7.4.                                                                                                    |
-| Serialization | Controllers send responses through the response schema (`schema.parse` or an equivalent helper).                                                                                                                                         |
+| Serialization | Controllers do not send responses through the response schemas; they send Mongoose documents (`toJSON` drops `_id` and secret fields, BE-19). Contract tests in `tests/contract` check that the response shapes match the spec. |
 | Generator     | `zod-openapi` or `@asteasolutions/zod-to-openapi`. Check that the version supports Zod v4.                                                                                                                                               |
 | `operationId` | Every operation has a stable camelCase `operationId`, for example `listTasks`, `updateTask`. The SDK function names come from it.                                                                                                        |
 | Auth          | One security scheme, `cookieAuth` (type `apiKey`, in `cookie`, name `accessToken`).                                                                                                                                                      |
 | Errors        | One shared `ApiErrorResponse` schema with `code` (13.2).                                                                                                                                                                                 |
 | Socket events | With BE-18: put the event payload schemas from section 15.7 in `components.schemas`, named `Event<Name>`, for example `EventTaskUpdated`. OpenAPI does not describe sockets, but this puts the event types in the same generated output. |
-| Output        | `pnpm openapi:generate` writes `openapi.json` to the repo. CI fails if the committed file is out of date.                                                                                                                                |
-| Docs          | Serve the spec at `GET /api/v1/openapi.json` (done) and a docs UI (Scalar or Swagger UI) at `/api/v1/docs` (open).                                                                                                                       |
+| Output        | `pnpm openapi:generate` writes `openapi.json` to the repo. Run it after a schema change; CI does not yet check that the committed file is current. |
+| Docs          | Serve the spec at `GET /api/v1/openapi.json` and a Scalar docs UI at `/api/v1/docs` (both done). |
 
 **Frontend side**
 
@@ -1636,7 +1660,7 @@ The 10 second delay prevents the indicator from flashing during short drops.
 | Login                            | password        | min 6                                                             |
 | Forgot password                  | email           | valid email                                                       |
 | Project                          | name            | min 3, max 100, trimmed                                           |
-| Project                          | description     | optional, max 1000 (the API checks it on create only, BE-10)      |
+| Project                          | description     | optional, max 1000. Create returns 422 with a field error; `PATCH` returns 400 with a string error (the model checks it, BE-10) |
 | Member                           | email           | valid email                                                       |
 | Member                           | role            | `admin` or `member`                                               |
 | Task                             | title           | min 1, max 250, trimmed                                           |
@@ -1701,7 +1725,7 @@ All request bodies are strict: the API returns 422 for unknown fields. Send only
 
 ### 17.5 Visual design
 
-`docs/design-system.md` ("Trailhead") defines how the app looks and moves: color tokens (OKLCH, light and dark), type, icons, layout and density, shape and elevation, motion, interaction states, components and the signature moments (the board, a teammate's change arriving, the trailhead login panel). It is the single source of truth for visual design, the way this document is for behavior and copy (D-14).
+`docs/design-system.md` defines how the app looks and moves: color tokens (OKLCH, light and dark), type, icons, layout and density, shape and elevation, motion, interaction states, components and the signature moments (the board, a teammate's change arriving). In 1.5.0 the "Trailhead" system was replaced by "Braun Instrument" (D-23); `DESIGN.md` at the root is its short summary. It is the single source of truth for visual design, the way this document is for behavior and copy (D-14).
 
 1. Components use the design system tokens only.
 2. `pnpm check:contrast` verifies the WCAG 2.2 AA pairs of both themes in CI (NFR-06).
@@ -1735,7 +1759,7 @@ INP replaced FID as a Core Web Vital in March 2024. Lighthouse in navigation mod
 | Type                    | Source                    | Tool in this app                                                                                     | Use                                             |
 | ----------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | Field (real users, RUM) | Real visits in production | Vercel Speed Insights (`<SpeedInsights />` in the root layout)                                       | p75 for each route. INP is only available here. |
-| Lab (synthetic)         | A controlled test run     | Lighthouse CI on every PR                                                                            | Stops regressions before merge                  |
+| Lab (synthetic)         | A controlled test run     | Lighthouse in Chrome DevTools (mobile profile, 3 runs, median), run by hand                          | Case study numbers and spot checks              |
 | Local study             | Your own browser          | Chrome DevTools Performance panel (live metrics, interaction tracks), `web-vitals` attribution build | Find the cause of a slow metric                 |
 
 **Known limit.** A portfolio app gets little traffic. Field data can be too small to be useful. The lab data is then the main proof, and the field data is extra proof. Use the app yourself on a phone and a laptop to add real field data.
@@ -1747,10 +1771,10 @@ INP replaced FID as a Core Web Vital in March 2024. Lighthouse in navigation mod
 | PERF-01 | Add Vercel Speed Insights to the root layout. Group the data by route pattern (for example `/projects/[projectId]/board`), not by the real URL.                                                                                        | P0       |
 | PERF-02 | `lib/web-vitals.tsx` uses `useReportWebVitals`. In development, it logs each metric with its value and rating to the console.                                                                                                          | P0       |
 | PERF-03 | In development, a debug mode (`?vitals=debug`) loads the `web-vitals/attribution` build. It logs the LCP element, the INP target element and its phases (input delay, processing time, presentation delay), and the CLS shift sources. | P1       |
-| PERF-04 | Lighthouse CI runs on every PR, with the mobile profile, 3 runs for each URL, and the median result. URLs: `/login`, `/projects`, `/projects/<seed id>/board`. A `puppeteerScript` logs in with the seed E2E user for the app routes.  | P1       |
-| PERF-05 | Lighthouse CI uploads the reports to temporary public storage and posts the links on the PR.                                                                                                                                           | P1       |
+| PERF-04 | Removed in 1.5.0 (D-21): no Lighthouse CI. Was: Lighthouse CI runs on every PR, with the mobile profile, 3 runs for each URL, and the median result. URLs: `/login`, `/projects`, `/projects/<seed id>/board`. A `puppeteerScript` logs in with the seed E2E user for the app routes.  | P1       |
+| PERF-05 | Removed in 1.5.0 (D-21). Was: Lighthouse CI uploads the reports to temporary public storage and posts the links on the PR.                                                                                                                                           | P1       |
 | PERF-06 | `@next/bundle-analyzer` runs on `main` and stores the report as a CI artifact.                                                                                                                                                         | P1       |
-| PERF-07 | INP benchmark (report only, does not fail the build): a Playwright test sets 4x CPU throttling, types in the board search and opens the drawer, and records INP with `web-vitals` `onINP({ reportAllChanges: true })`.                 | P2       |
+| PERF-07 | Removed in 1.5.0 (D-21). Was: INP benchmark: a Playwright test sets 4x CPU throttling, types in the board search and opens the drawer, and records INP with `web-vitals` `onINP({ reportAllChanges: true })`.                 | P2       |
 
 #### 18.1.4 Budgets
 
@@ -1762,7 +1786,7 @@ These are starting values (my estimate). After the first production build, set e
 | `/projects`                   | ≤ 180 KB             | ≤ 2.5 s | ≤ 200 ms | ≤ 0.05  | ≥ 90                         |
 | `/projects/[projectId]/board` | ≤ 230 KB             | ≤ 2.5 s | ≤ 200 ms | ≤ 0.05  | ≥ 90                         |
 
-`lighthouserc.json` must assert these values. A failed assertion fails the PR (P1).
+Check these values by hand with Lighthouse in Chrome DevTools before each P1 milestone and for the case study. There is no automated gate (D-21).
 
 #### 18.1.5 LCP rules
 
@@ -1872,29 +1896,25 @@ The last 2 versions of Chrome, Edge, Firefox, and Safari, desktop and mobile.
 
 ## 19. Testing strategy
 
-| Level             | Tool               | What to test                                                                                                                                          | Priority |
-| ----------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Unit              | Vitest             | `can()` matrix, API client (refresh single-flight, error mapping, `EMAIL_NOT_VERIFIED` handling), envelope unwrap, redirect param check, event dedupe | P0       |
-| Component         | Vitest + RTL + MSW | Login form errors, create project 409, board drag success and revert, task drawer autosave, member add errors                                         | P1       |
-| E2E               | Playwright         | The flows below, against a local API and Mongo (Docker Compose) in CI                                                                                 | P1       |
-| Post-deploy smoke | Playwright         | Production: open `/login`, log in as the E2E user, see `/projects`, check `/api/v1/health`                                                            | P1       |
-| Performance       | Lighthouse CI      | Budgets in section 18.1.4                                                                                                                             | P1       |
+Owner decision 2026-12-09 (D-21): unit tests only, and only where a bug is likely and costly. No component, MSW, E2E, smoke, visual or Lighthouse tests.
 
-**E2E environment.** `e2e/docker-compose.yml` starts 3 services: the API image from GHCR (BE-22), MongoDB as a single-node replica set, and Mailpit. Mailpit is a local SMTP server with an HTTP API. The API sends its emails to Mailpit, and the tests read the verification link from the Mailpit API. Seed users for the tests are verified.
+| Level | Tool   | What to test                                                                                                                                                                | Priority |
+| ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Unit  | Vitest | `can()` matrix, API client (refresh single-flight, error mapping, `EMAIL_NOT_VERIFIED` handling), envelope unwrap, redirect param check, cache helpers, event dedupe | P0       |
 
-**E2E flows**
+**Manual check scenarios.** Each change checks its flows by hand in the browser against the local Docker API (seed users from `pnpm seed:docker`, mail in Mailpit at `http://localhost:8025`). The IDs stay as names for these checks:
 
 | ID     | Flow                                                                                                                                                                                                                                     |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| E2E-01 | Register, see "Check your inbox". Log in before verifying and get sent back to "Check your inbox". Read the link from Mailpit, open it, see "Your email is verified.", log in, reach `/projects`. Create a project, see the empty board. |
-| E2E-07 | An unverified user opens `/projects` and goes to `/verify-email`. An API call from this user returns 403 `EMAIL_NOT_VERIFIED`.                                                                                                           |
+| E2E-01 | Register, see "Check your inbox". Log in before verifying and get sent back to "Check your inbox". Read the link in Mailpit, open it, see "Your email is verified.", log in, reach `/projects`. Create a project, see the empty board. |
+| E2E-07 | An unverified user cannot log in and lands on `/verify-email`.                                                                                                                                                                           |
 | E2E-02 | Create a task with quick add, drag it to Done, reload, the task is still in Done.                                                                                                                                                        |
 | E2E-03 | Owner adds a member. The member logs in and sees the project.                                                                                                                                                                            |
-| E2E-04 | **Real-time:** two browser contexts (owner and member) open the same board. The owner moves a task. The member sees it in Done in under 2 s, with no reload.                                                                             |
+| E2E-04 | **Real-time:** two browsers (owner and member) open the same board. The owner moves a task. The member sees it in Done in under 2 s, with no reload.                                                                                     |
 | E2E-05 | A member does not see "Delete task".                                                                                                                                                                                                     |
 | E2E-06 | The session ends (clear cookies). The next action goes to `/login?redirect=...`. After login, the user returns to the same page.                                                                                                         |
 
-E2E-04 is the main portfolio proof for real-time updates. Record a short video of it for the README.
+E2E-04 is the main portfolio proof for real-time updates. Record a short screen video of it by hand for the README and the landing page.
 
 ---
 
@@ -1920,14 +1940,12 @@ E2E-04 is the main portfolio proof for real-time updates. Record a short video o
 | `NEXT_PUBLIC_DEMO_PASSWORD`                          | public demo password (P1)                             | Client              |
 | `SENTRY_AUTH_TOKEN`                                  | secret                                                | CI only             |
 | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | secret                                                | CI only             |
-| `E2E_USER`, `E2E_PASSWORD`                           | secret                                                | CI only             |
 | `API_SPEC_URL`                                       | `https://api.camp.mhrafi.dev/api/v1/openapi.json` | Scripts and CI only |
-| `LHCI_GITHUB_APP_TOKEN`                              | secret (Lighthouse CI GitHub app, P1)                 | CI only             |
 
 - `lib/env.ts` must parse the client variables with Zod at start. If a variable is missing, the build must fail.
 - The repo must contain `.env.example` with every variable and no secret values.
 - The demo password is public on purpose. The demo account holds only seed data from `pnpm seed` in the backend (BE-12). The nightly reset is cut from backend v1.0.0, so a reviewer can change the demo data until the next manual seed. Record this in the README.
-- The backend seed creates the verified users `alice`, `bob`, and `carol`, and the unverified user `dave`, all with `@seed.test` emails and one shared password. E2E tests use `alice` and `bob` for the two-user real-time test, and `dave` for the unverified-login test.
+- The backend seed creates the verified users `alice`, `bob`, and `carol`, and the unverified user `dave`, all with `@seed.test` emails and one shared password. Manual checks use `alice` and `bob` for the two-user real-time check, and `dave` for the unverified login.
 
 ### 20.3 Pipeline
 
@@ -1937,20 +1955,13 @@ flowchart TD
   CI -->|"fail"| BL["PR blocked"]
   PR --> DR["Contract drift check (P1)"]
   DR -->|"fail"| BL
-  CI -->|"pass"| E2E["E2E: API image from GHCR + Mongo + Mailpit, run Playwright (P1)"]
-  CI -->|"pass"| LH["Lighthouse CI: assert budgets (P1)"]
-  E2E -->|"fail"| BL
-  LH -->|"fail"| BL
-  E2E -->|"pass"| PV["Deploy preview (vercel deploy --prebuilt)"]
-  LH -->|"pass"| PV
+  CI -->|"pass"| PV["Deploy preview (vercel deploy --prebuilt)"]
   PV --> CM["Comment the preview URL on the PR"]
   CM --> MG["Review, then squash merge to main"]
   MG --> MCI["CI on main: same checks"]
   MCI -->|"pass"| PROD["Deploy production (vercel deploy --prebuilt --prod)"]
   PROD --> SR["Create Sentry release, upload source maps"]
-  SR --> SM["Smoke test against production (P1)"]
-  SM -->|"fail"| RB["Fail the job, alert, run vercel rollback"]
-  SM -->|"pass"| DONE["Release done"]
+  SR --> DONE["Release done"]
 ```
 
 **Rule.** GitHub Actions controls the deploy. Turn off automatic deploys from the Vercel Git integration. Reason: production must deploy only after CI passes.
@@ -1991,29 +2002,9 @@ jobs:
       - run: curl -fsSL "$API_SPEC_URL" -o /tmp/openapi.json
       - run: diff -q /tmp/openapi.json openapi/openapi.json || (echo "The API contract changed. Run pnpm api:pull and pnpm api:generate." && exit 1)
 
-  e2e: # P1
-    needs: check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # Pulls ghcr.io/<owner>/project-camp-api:main (BE-22), Mongo replica set, Mailpit
-      - run: docker compose -f e2e/docker-compose.yml up -d --wait
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e
-
-  lighthouse: # P1
-    needs: check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker compose -f e2e/docker-compose.yml up -d --wait
-      - run: pnpm install --frozen-lockfile && pnpm build
-      - run: pnpm exec lhci autorun # starts `next start`, asserts lighthouserc.json
-
   deploy-preview:
     if: github.event_name == 'pull_request'
-    needs: [check] # add e2e and lighthouse when P1 is done
+    needs: [check]
     # vercel pull --environment=preview, vercel build, vercel deploy --prebuilt
     # post the URL as a PR comment
 
@@ -2023,10 +2014,6 @@ jobs:
     environment: production
     # vercel pull --environment=production, vercel build --prod,
     # vercel deploy --prebuilt --prod, sentry-cli releases + sourcemaps
-
-  smoke: # P1
-    needs: deploy-production
-    # pnpm e2e:smoke with BASE_URL=https://camp.mhrafi.dev
 ```
 
 ### 20.5 Repository rules
@@ -2035,7 +2022,7 @@ jobs:
 | --------------- | ------------------------------------------------------------------------ |
 | Default branch  | `main`, protected                                                        |
 | Merge method    | Squash merge only                                                        |
-| Required checks | `check` (P0), `e2e`, `lighthouse`, `contract-drift` (P1)                 |
+| Required checks | `check` (P0), `contract-drift` (P1)                                      |
 | Commit style    | Conventional commits (`feat:`, `fix:`, `chore:`), same as the backend    |
 | Branch names    | `feat/<topic>`, `fix/<topic>`                                            |
 | PR size         | One feature for each PR. Each PR description lists the FR IDs it covers. |
@@ -2065,7 +2052,7 @@ Add a `staging` branch, with its own API at `api.staging.camp.mhrafi.dev`, and t
 
 ## 21. Backend dependencies
 
-The frontend needs these backend changes. "Status" is the state at commit `ef713d7`, checked against the code, not only `backlog.md`. The "Blocks" column lists the requirements that fail without the change.
+The frontend needs these backend changes. "Status" is the state at backend PR #14 (commit `8883c25`), checked against the code, not only `backlog.md`. The "Blocks" column lists the requirements that fail without the change.
 
 | ID    | Change                                                                                                                                                                                           | Status                                                                                             | Blocks                 | Priority | Interim frontend behavior                                                                    |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------- | -------- | -------------------------------------------------------------------------------------------- |
@@ -2076,27 +2063,27 @@ The frontend needs these backend changes. "Status" is the state at commit `ef713
 | BE-05 | Populated `assignedTo` and `createdBy` in task responses.                                                                                                                                        | Done                                                                                               | Cards, drawer          | P0       |                                                                                              |
 | BE-06 | `subtaskCount` in the task list and detail. Detail also holds `subtasks`.                                                                                                                        | Done                                                                                               | Card progress, drawer  | P1       |                                                                                              |
 | BE-07 | Pagination, filters, and sort on the task list. Pagination on projects and notes.                                                                                                                | Done. Shape: `{ <items>, pagination }` (7.4), not `{ items, page, limit, total }`.                 | 11.8, 11.9, 11.17      | P0       |                                                                                              |
-| BE-08 | The verification email link must point to `${FRONTEND_URL}/verify-email/:token`.                                                                                                                 | **Open.** `FRONTEND_URL` is in `env.ts`, but register and resend still build the API URL.          | 11.5, 8.6              | P0       | None. Required: the link opens the API JSON instead of the app. M1 cannot finish without it. |
+| BE-08 | The verification email link must point to `${FRONTEND_URL}/verify-email/:token`.                                                                                                                 | Done. | 11.5, 8.6              | P0       |  |
 | BE-09 | `forgot-password` returns 200 for unknown emails.                                                                                                                                                | Done                                                                                               | Security               | P1       |                                                                                              |
-| BE-10 | Max length 1000 on the project description.                                                                                                                                                      | Partial: create checks it, `PATCH` does not.                                                       | 11.7, 11.13            | P1       | The UI checks 1000 on both forms.                                                            |
+| BE-10 | Max length 1000 on the project description.                                                                                                                                                      | Done: create checks it in the validator (422), `PATCH` in the model (400, string error). | 11.7, 11.13            | P1       | The UI checks 1000 on both forms. |
 | BE-11 | Login returns 401 with one message for an unknown user and a wrong password.                                                                                                                     | Done                                                                                               | Security               | P1       |                                                                                              |
 | BE-12 | Seed a demo user and a demo project.                                                                                                                                                             | Done (`pnpm seed`). Nightly reset cut.                                                             | FR-AUTH-11             | P1       |                                                                                              |
 | BE-13 | `PATCH /projects/:id` returns `{ project }`.                                                                                                                                                     | Done                                                                                               | Adapter                | P1       |                                                                                              |
 | BE-14 | Delete project deletes related data. Remove member unassigns their tasks.                                                                                                                        | Done                                                                                               | Data correctness       | P1       |                                                                                              |
-| BE-15 | CORS `allowedHeaders` must include `X-Socket-Id` and `X-Request-Id`. Log `X-Request-Id`.                                                                                                         | Partial: `X-Request-Id` allowed and exposed (backend Day 6). `X-Socket-Id` open (Day 7).           | RT-08, NFR-19          | P0       | Do not send the two headers (13.1).                                                          |
+| BE-15 | CORS `allowedHeaders` must include `X-Socket-Id` and `X-Request-Id`. Log `X-Request-Id`.                                                                                                         | Done: `X-Request-Id` and `X-Socket-Id` allowed, `X-Request-Id` and `Retry-After` exposed. | RT-08, NFR-19          | P0       | Do not send `X-Socket-Id` until BE-18 (no socket). |
 | BE-16 | `assignedTo` must be a member of the project.                                                                                                                                                    | Done (400)                                                                                         | Data correctness       | P1       |                                                                                              |
 | BE-17 | Task update accepts `assignedTo: null`.                                                                                                                                                          | Done                                                                                               | FR-TASK-03             | P0       |                                                                                              |
 | BE-18 | Socket.IO server that follows section 15.                                                                                                                                                        | **Open.** Built after frontend M3 (15.1).                                                          | Section 15, M4         | P0       | No real-time. Refetch on focus and reconnect. Hide the connection indicator.                 |
 | BE-19 | Login and `/me` never return reset or verification tokens.                                                                                                                                       | Done                                                                                               | Security               | P1       |                                                                                              |
 | BE-20 | Machine-readable `code` on every error response.                                                                                                                                                 | Done                                                                                               | 8.6, 17.1              | P0       |                                                                                              |
 | BE-21 | `requireVerifiedEmail` middleware on every route.                                                                                                                                                | Replaced: unverified users cannot log in, so they never have a session (D-16).                     |                        |          |                                                                                              |
-| BE-22 | Backend CI pushes the Docker image to GHCR. Seed script and Mailpit SMTP for E2E.                                                                                                                | Partial: seed done. Docker, compose, CI open (backlog Days 8 and 11).                              | 19, 20.4 E2E           | P1       | No E2E or Lighthouse CI on app routes.                                                       |
-| BE-23 | OpenAPI spec from Zod, with response schemas, `operationId`s, error schema, event schemas, and a docs UI.                                                                                        | Partial: spec, schemas, `operationId`s, error schema done. Docs UI open. Event schemas with BE-18. | 13.5, 7.4              | P0       | Read `openapi.json` directly.                                                                |
-| BE-24 | `compression` middleware. `Cache-Control: no-store` on authenticated responses.                                                                                                                  | Open (backlog Day 7)                                                                               | PERF-43, PERF-44       | P1       | Larger responses.                                                                            |
-| BE-25 | Make `POST /users/resend-email-verification` public. Body `{ email }`. Always return 200 with one message (no account enumeration). Keep the 60-second limit on the client and add a rate limit. | **Open.** New in 1.4.0.                                                                            | 11.15 resend, UC-08    | P0       | Hide "Send a new link". Show "Did not get the email? Check the spam folder." instead.        |
+| BE-22 | Backend CI pushes the Docker image to GHCR. Seed script and Mailpit SMTP for E2E.                                                                                                                | Done: Docker, compose, CI with GHCR, seed. | 19, 20.4 E2E           | P1       |  |
+| BE-23 | OpenAPI spec from Zod, with response schemas, `operationId`s, error schema, event schemas, and a docs UI.                                                                                        | Done, except event schemas (with BE-18). Docs UI at `/api/v1/docs`. | 13.5, 7.4              | P0       |  |
+| BE-24 | `compression` middleware. `Cache-Control: no-store` on authenticated responses.                                                                                                                  | Done. | PERF-43, PERF-44       | P1       |  |
+| BE-25 | Make `POST /users/resend-email-verification` public. Body `{ email }`. Always return 200 with one message (no account enumeration). Keep the 60-second limit on the client and add a rate limit. | Done. Rate limited. | 11.15 resend, UC-08    | P0       |  |
 | BE-26 | A non-member gets 404 (not 403) from project routes. Decision in `backlog.md` section 4.                                                                                                         | Done at backend commit `343cc9e`. A role failure is still 403.                                     | 12.1 rule 5            | P2       | Keep treating 403 and 404 the same on project routes (defensive).                           |
 | BE-27 | `TaskDetail.subtasks[].createdBy` must use the same shape as `Subtask.createdBy` (populated `UserRef`).                                                                                          | Open. New in 1.4.0.                                                                                | 7.4 rule 3             | P2       | The UI does not read the field.                                                              |
-| BE-28 | Rate limits on login, register, forgot-password, and resend (429 `RATE_LIMITED`).                                                                                                                | Open (backlog Day 7)                                                                               | 11.1 429 row           | P1       | The 429 handling exists but does not trigger.                                                |
+| BE-28 | Rate limits on login, register, forgot-password, and resend (429 `RATE_LIMITED`).                                                                                                                | Done. | 11.1 429 row           | P1       |  |
 | BE-29 | Access token lifetime of 15 minutes in production.                                                                                                                                               | Open: waits for the frontend refresh flow (backlog M4).                                            | Security               | P1       | None needed. The refresh flow (8.4) works with any lifetime.                                 |
 
 ---
@@ -2113,24 +2100,23 @@ An AI coding agent builds the frontend from this document. The owner reviews eac
 | M1 Auth               | Login, register, check your inbox, verify email, logout, guard, refresh flow, app shell                                                                                                                                                                            | M0, BE-01, BE-08, BE-20 (BE-25 for resend)       |
 | M2 Projects and board | Project list, create dialog, board, drag, quick add, filters, task drawer                                                                                                                                                                                          | M1, BE-02, BE-04, BE-05, BE-07, BE-17 (all done) |
 | M3 Members            | List, add                                                                                                                                                                                                                                                          | M2                                               |
-| M4 Real-time          | Socket module, rooms, task events, status indicator                                                                                                                                                                                                                | M3, BE-15, BE-18                                 |
+| M4 Real-time          | Socket module, rooms, task events, status indicator                                                                                                                                                                                                                | M3, BE-18                                        |
 | **P0 done**           | **First public deploy**                                                                                                                                                                                                                                            | M4                                               |
-| M5 P1 features        | Dark and system theme (first, D-15), subtasks, list view, notes, member role and remove, settings, account, forgot, reset, demo login with the trailhead panel, remaining events                                                                                   | M4                                               |
-| M6 Quality            | Component tests, E2E with the real-time test, smoke test, Lighthouse CI, contract drift check, preview deploys, mobile layout, performance case study, README with video                                                                                           | M5, BE-22                                        |
+| M5 P1 features        | Dark and system theme (first, D-15), subtasks, list view, notes, member role and remove, settings, account, forgot, reset, demo login, landing page (11.18), remaining events                                                                                   | M4                                               |
+| M6 Quality            | Contract drift check, preview deploys, mobile layout, performance case study, README with video                                                                                                                                                                    | M5                                               |
 | **P1 done**           | **Portfolio complete**                                                                                                                                                                                                                                             | M6                                               |
 
-M0 to M3 need no further backend work, except BE-08 for M1. The backend can work on BE-18 while the frontend builds M2 and M3. If BE-18 is late, deploy M0 to M3 first as a preview of P0 and add M4 later.
+M0 to M3 need no further backend work. The backend can work on BE-18 while the frontend builds M2 and M3. If BE-18 is late, deploy M0 to M3 first as a preview of P0 and add M4 later.
 
 ### 22.2 Order
 
 ```mermaid
 flowchart LR
   M0 --> M1["M1 Auth"]
-  BE08["BE-08 verify link"] --> M1
   M1 --> M2["M2 Projects and board"]
   M2 --> M3["M3 Members"]
   M3 --> M4["M4 Real-time"]
-  BE18["BE-15, BE-18 Socket server"] --> M4
+  BE18["BE-18 Socket server"] --> M4
   M4 --> P0(["P0 deploy"])
   P0 --> M5["M5 P1 features"]
   M5 --> M6["M6 Quality"]
@@ -2180,13 +2166,16 @@ flowchart LR
 | D-11 | A user with an unverified email cannot do anything except verify, resend the email, and log out. The backend enforces it (BE-21). Superseded by D-16.                                        | Owner decision.                                                                                           | 2026-10-07 |
 | D-12 | The OpenAPI spec is the contract. The backend makes it from Zod. The frontend makes types and SDK functions with hey-api, without the TanStack Query plugin.             | One source of truth. Works for the Python backend too. Section 13.5.                                      | 2026-10-07 |
 | D-13 | Core Web Vitals are a tracked product requirement, with budgets in CI and a case study in the README.                                                                    | Portfolio proof of senior frontend skill. Section 18.1.                                                   | 2026-10-07 |
-| D-14 | The visual system ("Trailhead") lives in `docs/design-system.md`, separate from this document and from any change. Tokens are OKLCH and their contrast is checked in CI. | One durable design source that survives change archives. Contrast cannot regress unnoticed. Section 17.5. | 2026-10-08 |
+| D-14 | The visual system ("Braun Instrument" since 1.5.0, D-23) lives in `docs/design-system.md`, separate from this document and from any change. Tokens are OKLCH and their contrast is checked in CI. | One durable design source that survives change archives. Contrast cannot regress unnoticed. Section 17.5. | 2026-10-08 |
 | D-15 | Dark mode is built first in M5, not in M6.                                                                                                                               | Each P1 screen is built and checked in both themes once, instead of a retrofit pass at the end.           | 2026-10-08 |
 | D-16 | An unverified user cannot log in. Register does not create a session. The verification gate is a logged-out flow (8.6). This replaces the in-app gate of D-11.           | Matches the backend (`backlog.md` section 4). Simpler: no app route needs a verified check.               | 2026-11-04 |
 | D-17 | Notes are in scope as a P1 screen (11.17).                                                                                                                               | The backend has the notes endpoints.                                                                      | 2026-11-04 |
 | D-18 | Every paginated list uses one frontend shape, `Page<T> = { items, pagination }`. The feature API function renames the array.                                             | One pagination component and one cache helper for projects, tasks, and notes.                             | 2026-11-04 |
 | D-19 | The drawer reads subtasks from the task detail. There is no separate subtask query.                                                                                      | `GET /tasks/:taskId` already holds them. One request, one cache entry to update.                          | 2026-11-04 |
 | D-20 | Members (M3) come before real-time (M4).                                                                                                                                 | The backend builds the socket server after the frontend core exists (15.1).                               | 2026-11-04 |
+| D-21 | Unit tests only, and only for costly logic. No component, MSW, E2E, smoke or Lighthouse CI. Flows are checked by hand against the local Docker API.                        | Owner decision. Broad testing cost too much time for a solo portfolio project.                            | 2026-12-09 |
+| D-22 | A public landing page at `/` (11.18), with "Try the demo".                                                                                                               | The app is shown to Upwork clients. They need to understand it before they log in.                        | 2026-12-09 |
+| D-23 | The "Trailhead" visual system is replaced. The name "Project Camp" stays; the logo is redrawn. `docs/design-system.md` is rewritten before any further UI change.          | Owner decision: a calm, precise, Apple-like look that does not read as stock shadcn/ui.                   | 2026-12-09 |
 
 ### 23.2 Open questions
 
@@ -2241,3 +2230,5 @@ Move to a pnpm workspace with `apps/api` and `apps/web`. The OpenAPI pipeline (1
 | 1.4.1   | 2026-11-13 | Backend re-checked at `343cc9e` (adds tests and logging; the API contract is unchanged). BE-26 is done (non-member gets 404). BE-15 is partial (`X-Request-Id` allowed, `X-Socket-Id` still open). 12.1 rule 5, 13.1 and section 21 updated. |
 | 1.4.2   | 2026-11-14 | Domain moved to `mhrafi.dev`: web at `camp.mhrafi.dev`, API at `api.camp.mhrafi.dev` (D-09, 8.2, 20.2). |
 | 1.4.3   | 2026-11-14 | `GET /projects/:projectId` returns the role beside the project (`{ project, role }`), as the backend does; the frontend copies it into `Project.myRole` (12.1 rule 2, 13.4). Owner decision: the backend keeps this shape. |
+| 1.4.4   | 2026-12-07 | Re-checked against the deployed backend code; the PRD now follows the code where the code works. `Project.createdBy` is a populated `UserSummary`. `Member` has `projectId`, `userId`, `createdAt`, `updatedAt` (no `joinedAt`). The notes list sends `NoteListItem` (no `content`), so the note row has no preview (11.17). BE-08, BE-15, BE-22, BE-23, BE-24, BE-25, BE-28 done; BE-10 done in the model. Backend fixes: refresh with no cookie returns 401 (was 500), reset password ends every session, resend returns one 200 for every email. FR-VER-05 removed. Later the same day: backend references point to PR #14 (`8883c25`); 7.4 explains the `Project` and `ProjectRole` names; 11.12 "Joined" comes from `createdAt`; the `PATCH /projects` row says the response has no `myRole`; 13.5 describes how the backend really serializes, the docs URL, and that CI does not check the spec file. |
+| 1.5.0   | 2026-12-09 | Testing reduced to necessary unit tests; no E2E, smoke or Lighthouse CI (D-21; 3, 6.1, 18.1, 19, 20.3 to 20.5, 22.1). Landing page at `/` (D-22, 9.1, 11.18). "Trailhead" replaced by a new visual system (D-23, 17.5). 13.1: the tracing-header flag is on. |

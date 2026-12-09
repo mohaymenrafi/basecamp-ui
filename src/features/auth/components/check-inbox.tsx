@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { isApiError } from "@/lib/api-error";
 import { notify } from "@/lib/notify";
 import { resendVerification } from "../api";
-import { RESEND_VERIFICATION_ENABLED } from "../constants";
 import { AUTH_FORM_ERRORS } from "../form-errors";
 import { authKeys } from "../queries";
 import { AUTH_MESSAGES } from "../schemas";
@@ -79,13 +78,7 @@ export function CheckInbox({ email }: { email: string | null }) {
         <Button asChild size="lg" className="w-full">
           <Link href="/login">I verified my email</Link>
         </Button>
-        {RESEND_VERIFICATION_ENABLED ? (
-          <ResendLink email={email} />
-        ) : (
-          <p className="text-center text-small text-ink-muted">
-            Did not get the email? Check the spam folder.
-          </p>
-        )}
+        <ResendLink email={email} />
       </div>
     </AuthCard>
   );
@@ -98,7 +91,7 @@ type ResendValues = z.input<typeof resendSchema>;
 type ResendOutput = z.output<typeof resendSchema>;
 
 /**
- * "Send a new link" (after BE-25). Every non-network result shows the same
+ * "Send a new link" (BE-25). Every non-network result shows the same
  * toast and cooldown, so it never shows whether the account exists or is
  * already verified (FR-VER-04).
  */

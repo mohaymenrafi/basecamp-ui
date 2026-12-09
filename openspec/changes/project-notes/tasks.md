@@ -8,7 +8,7 @@
 
 ## 2. List page
 
-- [ ] 2.1 Build `NoteRow` and `NoteList` with plain-text preview and meta line per design decisions 5 and 6; verify RTL tests that `<b>hi</b>` renders as text and that a row link sets `note`
+- [ ] 2.1 Build `NoteRow` and `NoteList` with title and meta line (no preview: the list has no `content`) per design decisions 5 and 6; verify RTL tests that `<b>hi</b>` renders as text and that a row link sets `note`
 - [ ] 2.2 Build `NotesPage` with `QueryBoundary` (`forbidden="not-found"`), 4 skeleton rows, the empty state, the shared `Pagination` with the out-of-range clamp, `PageHeader` and `DocumentTitle`; add the thin route; verify RTL tests for loading, empty, error, not found, and `?page=9`, then `pnpm build`
 - [ ] 2.3 Add "Notes" to the sidebar project links; verify an RTL test that the link shows on project routes and is marked active on `/notes`
 
@@ -18,7 +18,7 @@
 
 ## 4. Note sheet
 
-- [ ] 4.1 Build `NoteSheet` with `initialData` from the list, the form reset on server change, and "Save changes" disabled until dirty; verify RTL tests that it opens with no loading state after the list, and that saving shows "Note saved."
+- [ ] 4.1 Build `NoteSheet` with the title from the list as `placeholderData`, a content skeleton until the note loads, the form reset on server change, and "Save changes" disabled until the note loads and the form is dirty; verify in the browser that the title shows at once and saving shows "Note saved."
 - [ ] 4.2 Add the discard guard for Escape, close button, outside click and Back per design decision 4; verify RTL tests for "Keep editing" and "Discard"
 - [ ] 4.3 Add "Delete note" with `can()`, the confirm dialog and the close-then-toast flow; verify RTL tests for member (no button) and admin (deleted, toast)
 - [ ] 4.4 Handle 404 on the detail query (close, toast "This note does not exist or was deleted."); verify an MSW test

@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T16:04:47.405396+00:00",
+  "title": "Design System: Project Camp",
+  "extensions": {
+    "colorMeta": {
+      "housing": {
+        "role": "neutral",
+        "displayName": "Housing",
+        "canonical": "oklch(0.94 0.004 95)"
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised White",
+        "canonical": "oklch(1 0 0)"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "oklch(0.968 0.003 95)"
+      },
+      "graphite-key": {
+        "role": "primary",
+        "displayName": "Graphite Key",
+        "canonical": "oklch(0.27 0.005 95)"
+      },
+      "signal-lamp": {
+        "role": "secondary",
+        "displayName": "Signal Lamp",
+        "canonical": "oklch(0.56 0.1 150)"
+      },
+      "key-orange": {
+        "role": "tertiary",
+        "displayName": "Key Orange",
+        "canonical": "oklch(0.66 0.17 45)"
+      }
+    },
+    "shadows": [
+      {
+        "name": "key",
+        "value": "var(--elevation-key)",
+        "purpose": "Light keys: outline and secondary buttons, select triggers, the active sidebar row."
+      },
+      {
+        "name": "key-pressed",
+        "value": "var(--elevation-key-pressed)",
+        "purpose": "A light key while pressed or its menu is open."
+      },
+      {
+        "name": "primary",
+        "value": "var(--elevation-primary)",
+        "purpose": "The graphite key."
+      },
+      {
+        "name": "well",
+        "value": "var(--elevation-well)",
+        "purpose": "Text fields at rest."
+      },
+      {
+        "name": "card",
+        "value": "var(--elevation-card)",
+        "purpose": "Cards on a panel."
+      },
+      {
+        "name": "panel",
+        "value": "var(--elevation-panel)",
+        "purpose": "The content panel and the auth card."
+      },
+      {
+        "name": "overlay",
+        "value": "var(--elevation-overlay)",
+        "purpose": "Menus, dialogs, drawer, toasts."
+      },
+      {
+        "name": "lift",
+        "value": "var(--elevation-lift)",
+        "purpose": "The drag overlay only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Enter, exit, press, feedback."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Things that move across the screen."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Drawer and sheets."
+      },
+      {
+        "name": "key-press",
+        "value": "120ms translateY(1px)",
+        "purpose": "Every key presses in by 1 px."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Key",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The graphite key for the one main action in a view.",
+      "html": "<button class=\"ds-key ds-key-primary\">Create project</button>",
+      "css": ".ds-key{font:600 14px/20px -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;height:36px;padding:0 14px;border:0;border-radius:10px;cursor:pointer;transition:background-color 120ms ease,box-shadow 120ms ease,transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-key:active{transform:translateY(1px)}.ds-key:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.ds-key-primary{background:var(--primary);color:var(--primary-foreground);box-shadow:var(--elevation-primary)}.ds-key-primary:hover{background:var(--primary-hover)}.ds-key-primary:active{box-shadow:none}"
+    },
+    {
+      "name": "Light Key",
+      "kind": "button",
+      "refersTo": "button-key",
+      "description": "Outline and secondary actions: a white key.",
+      "html": "<button class=\"ds-key ds-key-light\">Cancel</button>",
+      "css": ".ds-key{font:600 14px/20px -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;height:36px;padding:0 14px;border:0;border-radius:10px;cursor:pointer;transition:background-color 120ms ease,box-shadow 120ms ease,transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-key:active{transform:translateY(1px)}.ds-key:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.ds-key-light{background:var(--raised);color:var(--ink);box-shadow:var(--elevation-key)}.ds-key-light:hover{background:color-mix(in oklab,var(--raised) 97%,var(--ink))}.ds-key-light:active{box-shadow:var(--elevation-key-pressed)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A recessed well that turns white with a green ring on focus.",
+      "html": "<input class=\"ds-well\" placeholder=\"Project name\">",
+      "css": ".ds-well{font:400 14px/20px -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;height:36px;padding:0 12px;width:280px;border:0;border-radius:10px;background:var(--well);color:var(--ink);box-shadow:var(--elevation-well);transition:background-color 120ms ease,box-shadow 120ms ease}.ds-well::placeholder{color:var(--ink-faint)}.ds-well:hover{background:var(--raised)}.ds-well:focus-visible{outline:none;background:var(--raised);box-shadow:inset 0 0 0 1px var(--ring),0 0 0 3px color-mix(in oklab,var(--ring) 20%,transparent)}"
+    },
+    {
+      "name": "Project Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A white card with a lamp, name, description and meta.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-card-name\"><i class=\"ds-lamp\"></i>Website Redesign</span><span class=\"ds-card-desc\">Marketing site refresh for Q1.</span></a>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:4px;width:280px;padding:16px;border-radius:14px;background:var(--raised);box-shadow:var(--elevation-card);color:var(--ink);text-decoration:none;font:400 14px/20px -apple-system,system-ui,sans-serif;transition:box-shadow 160ms ease,transform 120ms cubic-bezier(0.23,1,0.32,1)}.ds-card:hover{box-shadow:0 0 0 1px color-mix(in oklab,var(--ink) 10%,transparent),0 4px 12px -4px color-mix(in oklab,var(--ink) 10%,transparent)}.ds-card:active{transform:translateY(1px)}.ds-card-name{display:flex;align-items:center;gap:10px;font-weight:600}.ds-card-desc{color:var(--ink-muted)}.ds-lamp{width:10px;height:10px;border-radius:9999px;background:var(--id-lake-mark)}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "A pill with a status lamp.",
+      "html": "<span class=\"ds-badge\"><i class=\"ds-badge-lamp\"></i>In progress</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:9999px;background:var(--fill-selected);color:var(--ink);font:600 12px/16px -apple-system,system-ui,sans-serif}.ds-badge-lamp{width:8px;height:8px;border-radius:9999px;background:var(--status-progress)}"
+    },
+    {
+      "name": "Sidebar Row",
+      "kind": "nav",
+      "description": "Rows on the housing; the current page is a white key.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-row\" href=\"#\">Mobile App</a><a class=\"ds-row\" aria-current=\"page\" href=\"#\">Website Redesign</a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:1px;width:224px;padding:12px;background:var(--canvas)}.ds-row{display:flex;align-items:center;height:32px;padding:0 10px;border-radius:10px;color:var(--ink);text-decoration:none;font:400 14px/20px -apple-system,system-ui,sans-serif;transition:background-color 120ms ease}.ds-row:hover{background:var(--fill-hover)}.ds-row[aria-current=page]{background:var(--raised);box-shadow:var(--elevation-key)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Braun Instrument",
+    "overview": "Project Camp looks like a well-made instrument by Dieter Rams for Braun. The app is a warm grey housing. Work sits on white panels. Controls are light keys that press in by one pixel. Text fields are shallow wells that turn white when focused. One green lamp means \"live\". Orange appears once, as the dot in the logomark.\n\nControls stand out because they are lighter than what is behind them, not because of shadows. Every shadow is faint.",
+    "keyCharacteristics": [
+      "Warm grey housing, white work panels, white keys.",
+      "Recessed wells for typing, raised keys for pressing.",
+      "One graphite key per view for the main action.",
+      "A green lamp for live, success and focus. Nothing else is green.",
+      "Status and identity shown as small round lamps next to text.",
+      "The platform face (SF Pro, Segoe UI), two weights."
+    ],
+    "rules": [
+      {
+        "name": "The One Lamp Rule",
+        "body": "Green means live, success or focus. Never use it for decoration or for an ordinary button.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Key Rule",
+        "body": "One graphite key per view. Every other action is a light key or a ghost button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Weights Rule",
+        "body": "Only 400 and 600. Hierarchy comes from size and color, never from a third weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Faint Shadow Rule",
+        "body": "If a shadow is the first thing you notice, it is too strong.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do make pressable things keys and typeable things wells.",
+      "Do keep drop-shadow alphas at 10 % or less.",
+      "Do use one graphite key per view for the main action.",
+      "Do put status and identity in small round lamps next to text.",
+      "Do run `pnpm check:contrast` after any color change."
+    ],
+    "donts": [
+      "Don't put grey borders around inputs and buttons (the stock shadcn look).",
+      "Don't make controls stand out with dark or heavy shadows.",
+      "Don't use green for anything but live, success and focus.",
+      "Don't use gradients, glass, glows, or decorative illustration.",
+      "Don't use a third font weight or all-caps labels."
+    ]
+  }
+}

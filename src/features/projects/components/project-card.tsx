@@ -35,10 +35,10 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
       aria-labelledby={nameId}
       aria-describedby={detailsId}
       className={cn(
-        "flex flex-col gap-1 rounded-lg border border-line bg-surface p-4",
+        "flex flex-col gap-1 rounded-2xl bg-raised p-4 shadow-card",
         PROJECT_CARD_HEIGHT,
-        "[transition:border-color_120ms_ease,transform_120ms_var(--ease-out)] hover:border-line-strong",
-        "active:scale-[0.98] motion-reduce:active:scale-100",
+        "[transition:box-shadow_160ms_ease,transform_120ms_var(--ease-out)] hover:shadow-[0_0_0_1px_color-mix(in_oklab,var(--ink)_10%,transparent),0_4px_12px_-4px_color-mix(in_oklab,var(--ink)_10%,transparent)]",
+        "active:translate-y-px motion-reduce:active:translate-y-0",
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">

@@ -24,22 +24,15 @@ A user whose cached `["auth","me"]` holds a verified user SHALL go to `/projects
 - **WHEN** a logged-in, verified user opens `/verify-email`
 - **THEN** the user lands on `/projects`
 
-### Requirement: Resend is hidden until the backend supports it
-Until BE-25 ships, the screen SHALL NOT show "Send a new link". It SHALL show the text "Did not get the email? Check the spam folder." instead.
-
-#### Scenario: Interim
-- **WHEN** the resend flag is off and a user opens `/verify-email`
-- **THEN** no "Send a new link" button shows, and the spam-folder text shows
-
-### Requirement: Resend with cooldown (after BE-25)
-When the resend flag is on, the screen SHALL show "Send a new link". Without a valid `email` param, it SHALL first show an Email field. It SHALL call `POST /users/resend-email-verification` with `{ email }`. After any non-network response, the toast "If this email needs verification, we sent a new link." SHALL show, and the button SHALL show "Sent" and stay disabled for 60 seconds. The result SHALL NOT show whether the account exists or is already verified.
+### Requirement: Resend with cooldown
+The screen SHALL always show "Send a new link" (BE-25 is done; FR-VER-05 was removed in PRD 1.4.4). Without a valid `email` param, it SHALL first show an Email field. It SHALL call `POST /users/resend-email-verification` with `{ email }`. After any non-network response, the toast "If this email needs verification, we sent a new link." SHALL show, and the button SHALL show "Sent" and stay disabled for 60 seconds. The result SHALL NOT show whether the account exists or is already verified.
 
 #### Scenario: Resend
-- **WHEN** the flag is on and the user selects "Send a new link"
+- **WHEN** the user selects "Send a new link"
 - **THEN** the toast shows, and the button reads "Sent" and is disabled for 60 seconds
 
 #### Scenario: No enumeration
-- **WHEN** the resend returns 400 for an email that is already verified
+- **WHEN** the email is unknown or already verified (the API returns the same 200)
 - **THEN** the same toast and cooldown show as for a successful send
 
 ### Requirement: Verify link page

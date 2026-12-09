@@ -104,16 +104,15 @@ export const changePassword = <ThrowOnError extends boolean = true>(options?: Op
 });
 
 /**
- * Send the verification email again
+ * Send the verification email again. Answers 200 for an unknown email, so it does not reveal which emails have accounts.
  */
 export const resendEmailVerification = <ThrowOnError extends boolean = true>(options?: Options<ResendEmailVerificationData, ThrowOnError>): RequestResult<ResendEmailVerificationResponses, ResendEmailVerificationErrors, ThrowOnError> => (options?.client ?? client).post<ResendEmailVerificationResponses, ResendEmailVerificationErrors, ThrowOnError>({
-    security: [{
-            in: 'cookie',
-            name: 'accessToken',
-            type: 'apiKey'
-        }],
     url: '/users/resend-email-verification',
-    ...options
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
 });
 
 /**

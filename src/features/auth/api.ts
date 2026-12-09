@@ -56,7 +56,7 @@ export async function verifyEmail(token: string): Promise<void> {
  * `pnpm api:generate` picks up `{ email }`.
  */
 export async function resendVerification(email: string): Promise<void> {
-  await resendEmailVerification({ body: { email } as never });
+  await resendEmailVerification({ body: { email } });
 }
 
 /** `silentAuth`: a probe that must not emit "session ended" on a failed refresh. */

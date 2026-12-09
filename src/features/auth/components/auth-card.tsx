@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** The card surface shared by every auth screen (design decision 6). */
 export const AUTH_CARD_CLASS =
-  "rounded-2xl border border-line bg-surface p-6 md:p-8";
+  "rounded-3xl bg-raised p-6 shadow-panel md:p-8";
 
 interface AuthCardProps {
   title: string;

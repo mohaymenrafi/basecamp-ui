@@ -31,118 +31,145 @@
   --text-display--letter-spacing: -0.02em;
 
   --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
-  --radius-3xl: 16px;
-  --radius-4xl: 20px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
+  --radius-4xl: 22px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* 2. Tokens. */
+/* 2. Tokens. "Braun Instrument": warm grey housing, white work panels, light
+   keys, recessed wells, one green lamp for live. Shadows stay faint: controls
+   stand out by lightness, never by dark edges (docs/design-system.md). */
 :root {
-  /* Surfaces */
-  --canvas: oklch(0.974 0.004 222);
-  --lane: oklch(0.951 0.007 222);
-  --surface: oklch(1 0 0);
+  /* Surfaces: housing (app ground), lane (column and sidebar wells), surface
+     (work panels), raised (cards, keys, popovers). */
+  --canvas: oklch(0.94 0.004 95);
+  --lane: oklch(0.958 0.004 95);
+  --surface: oklch(0.988 0.002 95);
   --raised: oklch(1 0 0);
+  --well: oklch(0.968 0.003 95);
   /* Lines */
-  --line: oklch(0.912 0.008 222);
-  --line-strong: oklch(0.6 0.016 222);
+  --line: oklch(0.905 0.005 95);
+  --line-strong: oklch(0.6 0.007 95);
   /* Text */
-  --ink: oklch(0.235 0.024 230);
-  --ink-muted: oklch(0.485 0.022 230);
-  --ink-faint: oklch(0.64 0.016 222);
+  --ink: oklch(0.225 0.004 95);
+  --ink-muted: oklch(0.47 0.007 95);
+  --ink-faint: oklch(0.64 0.006 95);
   /* Neutral fills */
-  --fill-hover: color-mix(in oklab, var(--ink) 5%, transparent);
-  --fill-selected: color-mix(in oklab, var(--ink) 8%, transparent);
-  /* Pine */
-  --primary: oklch(0.475 0.083 168);
-  --primary-hover: oklch(0.425 0.078 168);
-  --primary-foreground: oklch(1 0 0);
-  --primary-subtle: oklch(0.955 0.024 168);
-  --ring: var(--primary);
+  --fill-hover: color-mix(in oklab, var(--ink) 4%, transparent);
+  --fill-selected: color-mix(in oklab, var(--ink) 7%, transparent);
+  /* Primary key: graphite with a light face. */
+  --primary: oklch(0.27 0.005 95);
+  --primary-hover: oklch(0.34 0.005 95);
+  --primary-foreground: oklch(0.985 0.002 95);
+  --primary-subtle: oklch(0.93 0.005 95);
+  /* Signal: the green lamp. Live, success, focus. */
+  --signal: oklch(0.56 0.1 150);
+  --signal-subtle: oklch(0.95 0.03 150);
+  --ring: oklch(0.56 0.1 150);
+  /* The orange key, for the brand mark only. */
+  --key-orange: oklch(0.66 0.17 45);
   /* Danger and caution */
-  --danger: oklch(0.535 0.17 29);
-  --danger-hover: oklch(0.49 0.16 29);
+  --danger: oklch(0.53 0.17 29);
+  --danger-hover: oklch(0.48 0.16 29);
   --danger-foreground: oklch(1 0 0);
   --danger-subtle: oklch(0.962 0.018 29);
-  --caution-subtle: oklch(0.965 0.035 85);
-  /* Status */
-  --status-backlog: oklch(0.575 0.018 222);
-  --status-todo: oklch(0.545 0.15 258);
-  --status-progress: oklch(0.6 0.125 66);
-  --status-done: var(--primary);
+  --caution-subtle: oklch(0.96 0.04 85);
+  /* Status lamps */
+  --status-backlog: oklch(0.6 0.006 95);
+  --status-todo: oklch(0.55 0.11 250);
+  --status-progress: oklch(0.62 0.13 65);
+  --status-done: var(--signal);
   /* Brand (constant across themes) and scrims */
-  --brand-field: oklch(0.285 0.046 172);
-  --brand-mark: oklch(0.475 0.083 168);
-  --brand-mark-fg: oklch(1 0 0);
-  --scrim: color-mix(in oklab, var(--ink) 32%, transparent);
-  --scrim-soft: color-mix(in oklab, var(--ink) 12%, transparent);
-  /* Elevation */
-  --elevation-overlay: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 2px 4px -1px color-mix(in oklab, var(--ink) 6%, transparent), 0 12px 32px -4px color-mix(in oklab, var(--ink) 16%, transparent);
-  --elevation-lift: 0 2px 4px color-mix(in oklab, var(--ink) 8%, transparent), 0 16px 32px -8px color-mix(in oklab, var(--ink) 28%, transparent);
-  /* Identity palette */
-  --id-clay-bg: oklch(0.915 0.042 38); --id-clay-fg: oklch(0.4 0.085 38); --id-clay-mark: oklch(0.6 0.12 38);
-  --id-ochre-bg: oklch(0.915 0.042 82); --id-ochre-fg: oklch(0.4 0.085 82); --id-ochre-mark: oklch(0.6 0.12 82);
-  --id-moss-bg: oklch(0.915 0.042 138); --id-moss-fg: oklch(0.4 0.085 138); --id-moss-mark: oklch(0.6 0.12 138);
-  --id-lake-bg: oklch(0.915 0.042 212); --id-lake-fg: oklch(0.4 0.085 212); --id-lake-mark: oklch(0.6 0.12 212);
-  --id-dusk-bg: oklch(0.915 0.042 268); --id-dusk-fg: oklch(0.4 0.085 268); --id-dusk-mark: oklch(0.6 0.12 268);
-  --id-heather-bg: oklch(0.915 0.042 328); --id-heather-fg: oklch(0.4 0.085 328); --id-heather-mark: oklch(0.6 0.12 328);
+  --brand-field: oklch(0.24 0.005 95);
+  --brand-mark: oklch(0.24 0.005 95);
+  --brand-mark-fg: oklch(0.95 0.004 95);
+  --scrim: color-mix(in oklab, var(--ink) 28%, transparent);
+  --scrim-soft: color-mix(in oklab, var(--ink) 10%, transparent);
+  /* Elevation. Keys: a hairline, a 1 px drop and a top highlight. Wells: a
+     hairline and the faintest inner shade. All alphas stay at 10% or less. */
+  --elevation-key: 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent), 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent), inset 0 1px 0 oklch(1 0 0 / 0.9);
+  --elevation-key-pressed: 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent), inset 0 1px 1px color-mix(in oklab, var(--ink) 6%, transparent);
+  --elevation-primary: 0 0 0 1px color-mix(in oklab, var(--ink) 80%, transparent), 0 1px 2px color-mix(in oklab, var(--ink) 10%, transparent), inset 0 1px 0 oklch(1 0 0 / 0.12);
+  --elevation-well: inset 0 0 0 1px color-mix(in oklab, var(--ink) 15%, transparent), inset 0 1px 1px color-mix(in oklab, var(--ink) 4%, transparent);
+  --elevation-card: 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent), 0 1px 2px color-mix(in oklab, var(--ink) 5%, transparent);
+  --elevation-panel: 0 0 0 1px color-mix(in oklab, var(--ink) 5%, transparent), 0 1px 3px color-mix(in oklab, var(--ink) 5%, transparent);
+  --elevation-overlay: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 2px 4px -1px color-mix(in oklab, var(--ink) 5%, transparent), 0 12px 32px -6px color-mix(in oklab, var(--ink) 14%, transparent);
+  --elevation-lift: 0 2px 4px color-mix(in oklab, var(--ink) 6%, transparent), 0 16px 32px -8px color-mix(in oklab, var(--ink) 20%, transparent);
+  /* Identity palette (avatars and project lamps) */
+  --id-clay-bg: oklch(0.92 0.035 45); --id-clay-fg: oklch(0.42 0.08 45); --id-clay-mark: oklch(0.64 0.13 45);
+  --id-ochre-bg: oklch(0.93 0.04 85); --id-ochre-fg: oklch(0.42 0.08 80); --id-ochre-mark: oklch(0.68 0.12 80);
+  --id-moss-bg: oklch(0.925 0.035 150); --id-moss-fg: oklch(0.4 0.08 150); --id-moss-mark: oklch(0.58 0.1 150);
+  --id-lake-bg: oklch(0.925 0.03 230); --id-lake-fg: oklch(0.4 0.08 235); --id-lake-mark: oklch(0.58 0.1 235);
+  --id-dusk-bg: oklch(0.925 0.03 280); --id-dusk-fg: oklch(0.41 0.08 280); --id-dusk-mark: oklch(0.58 0.1 280);
+  --id-heather-bg: oklch(0.925 0.03 340); --id-heather-fg: oklch(0.42 0.08 340); --id-heather-mark: oklch(0.6 0.11 340);
 }
 
 .dark {
-  --canvas: oklch(0.185 0.012 222);
-  --lane: oklch(0.208 0.013 222);
-  --surface: oklch(0.235 0.014 222);
-  --raised: oklch(0.268 0.015 222);
-  --line: oklch(0.315 0.015 222);
-  --line-strong: oklch(0.56 0.018 222);
-  --ink: oklch(0.935 0.008 222);
-  --ink-muted: oklch(0.735 0.018 222);
-  --ink-faint: oklch(0.56 0.015 222);
+  --canvas: oklch(0.19 0.004 95);
+  --lane: oklch(0.215 0.004 95);
+  --surface: oklch(0.232 0.004 95);
+  --raised: oklch(0.27 0.005 95);
+  --well: oklch(0.205 0.004 95);
+  --line: oklch(0.31 0.005 95);
+  --line-strong: oklch(0.56 0.006 95);
+  --ink: oklch(0.94 0.003 95);
+  --ink-muted: oklch(0.74 0.006 95);
+  --ink-faint: oklch(0.57 0.006 95);
   --fill-hover: color-mix(in oklab, var(--ink) 6%, transparent);
   --fill-selected: color-mix(in oklab, var(--ink) 10%, transparent);
-  --primary: oklch(0.72 0.105 168);
-  --primary-hover: oklch(0.77 0.1 168);
-  --primary-foreground: oklch(0.2 0.03 168);
-  --primary-subtle: oklch(0.31 0.045 168);
+  --primary: oklch(0.94 0.003 95);
+  --primary-hover: oklch(0.88 0.004 95);
+  --primary-foreground: oklch(0.21 0.004 95);
+  --primary-subtle: oklch(0.31 0.005 95);
+  --signal: oklch(0.74 0.13 150);
+  --signal-subtle: oklch(0.3 0.05 150);
+  --ring: oklch(0.74 0.13 150);
   --danger: oklch(0.71 0.15 29);
   --danger-hover: oklch(0.76 0.14 29);
   --danger-foreground: oklch(0.2 0.03 29);
   --danger-subtle: oklch(0.3 0.05 29);
   --caution-subtle: oklch(0.31 0.045 80);
-  --ring: var(--primary);
-  --status-done: var(--primary);
-  --status-backlog: oklch(0.66 0.018 222);
-  --status-todo: oklch(0.7 0.13 258);
-  --status-progress: oklch(0.78 0.125 72);
+  --status-backlog: oklch(0.66 0.006 95);
+  --status-todo: oklch(0.72 0.11 250);
+  --status-progress: oklch(0.78 0.12 70);
+  --status-done: var(--signal);
   --scrim: color-mix(in oklab, black 60%, transparent);
   --scrim-soft: color-mix(in oklab, black 40%, transparent);
+  --elevation-key: 0 0 0 1px color-mix(in oklab, white 8%, transparent), 0 1px 2px color-mix(in oklab, black 40%, transparent), inset 0 1px 0 color-mix(in oklab, white 6%, transparent);
+  --elevation-key-pressed: 0 0 0 1px color-mix(in oklab, white 8%, transparent), inset 0 1px 1px color-mix(in oklab, black 30%, transparent);
+  --elevation-primary: 0 1px 2px color-mix(in oklab, black 40%, transparent);
+  --elevation-well: inset 0 0 0 1px color-mix(in oklab, white 12%, transparent), inset 0 1px 1px color-mix(in oklab, black 25%, transparent);
+  --elevation-card: 0 0 0 1px color-mix(in oklab, white 7%, transparent), 0 1px 2px color-mix(in oklab, black 35%, transparent);
+  --elevation-panel: 0 0 0 1px color-mix(in oklab, white 6%, transparent), 0 1px 3px color-mix(in oklab, black 30%, transparent);
   --elevation-overlay: 0 0 0 1px var(--line), inset 0 1px 0 color-mix(in oklab, white 5%, transparent), 0 16px 40px -8px color-mix(in oklab, black 60%, transparent);
   --elevation-lift: 0 0 0 1px var(--line), 0 16px 32px -8px color-mix(in oklab, black 70%, transparent);
-  --id-clay-bg: oklch(0.37 0.06 38); --id-clay-fg: oklch(0.9 0.05 38); --id-clay-mark: oklch(0.7 0.11 38);
-  --id-ochre-bg: oklch(0.37 0.06 82); --id-ochre-fg: oklch(0.9 0.05 82); --id-ochre-mark: oklch(0.7 0.11 82);
-  --id-moss-bg: oklch(0.37 0.06 138); --id-moss-fg: oklch(0.9 0.05 138); --id-moss-mark: oklch(0.7 0.11 138);
-  --id-lake-bg: oklch(0.37 0.06 212); --id-lake-fg: oklch(0.9 0.05 212); --id-lake-mark: oklch(0.7 0.11 212);
-  --id-dusk-bg: oklch(0.37 0.06 268); --id-dusk-fg: oklch(0.9 0.05 268); --id-dusk-mark: oklch(0.7 0.11 268);
-  --id-heather-bg: oklch(0.37 0.06 328); --id-heather-fg: oklch(0.9 0.05 328); --id-heather-mark: oklch(0.7 0.11 328);
+  --id-clay-bg: oklch(0.37 0.06 45); --id-clay-fg: oklch(0.9 0.05 45); --id-clay-mark: oklch(0.72 0.12 45);
+  --id-ochre-bg: oklch(0.37 0.06 82); --id-ochre-fg: oklch(0.9 0.05 82); --id-ochre-mark: oklch(0.74 0.11 82);
+  --id-moss-bg: oklch(0.36 0.05 150); --id-moss-fg: oklch(0.9 0.05 150); --id-moss-mark: oklch(0.72 0.11 150);
+  --id-lake-bg: oklch(0.36 0.05 235); --id-lake-fg: oklch(0.9 0.05 235); --id-lake-mark: oklch(0.72 0.1 235);
+  --id-dusk-bg: oklch(0.36 0.05 280); --id-dusk-fg: oklch(0.9 0.05 280); --id-dusk-mark: oklch(0.72 0.1 280);
+  --id-heather-bg: oklch(0.36 0.05 340); --id-heather-fg: oklch(0.9 0.05 340); --id-heather-mark: oklch(0.72 0.11 340);
 }
 
 /* 3. Utilities and shadcn aliases. `inline` makes each utility read the
    variable on the element, so nested .dark subtrees work. */
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  /* The platform face: SF Pro on Apple devices, Segoe UI on Windows. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, "Helvetica Neue", sans-serif;
 
   --color-canvas: var(--canvas);
   --color-lane: var(--lane);
   --color-surface: var(--surface);
   --color-raised: var(--raised);
+  --color-well: var(--well);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
@@ -154,6 +181,9 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-subtle: var(--primary-subtle);
+  --color-signal: var(--signal);
+  --color-signal-subtle: var(--signal-subtle);
+  --color-key-orange: var(--key-orange);
   --color-danger: var(--danger);
   --color-danger-hover: var(--danger-hover);
   --color-danger-foreground: var(--danger-foreground);
@@ -169,7 +199,7 @@
   --color-scrim: var(--scrim);
   --color-scrim-soft: var(--scrim-soft);
 
-  /* shadcn/ui names. `accent` is the neutral hover surface, not pine. */
+  /* shadcn/ui names. `accent` is the neutral hover surface, not the signal. */
   --color-background: var(--canvas);
   --color-foreground: var(--ink);
   --color-card: var(--surface);
@@ -187,6 +217,12 @@
   --color-input: var(--line-strong);
   --color-ring: var(--ring);
 
+  --shadow-key: var(--elevation-key);
+  --shadow-key-pressed: var(--elevation-key-pressed);
+  --shadow-primary: var(--elevation-primary);
+  --shadow-well: var(--elevation-well);
+  --shadow-card: var(--elevation-card);
+  --shadow-panel: var(--elevation-panel);
   --shadow-overlay: var(--elevation-overlay);
   --shadow-lift: var(--elevation-lift);
 }
@@ -207,8 +243,9 @@
     line-height: var(--text-body--line-height);
   }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-  ::selection { background: color-mix(in oklab, var(--primary) 22%, transparent); }
-  input, textarea { caret-color: var(--primary); }
+  ::selection { background: color-mix(in oklab, var(--signal) 24%, transparent); }
+  input, textarea { caret-color: var(--signal); }
+  * { scrollbar-color: color-mix(in oklab, var(--ink) 22%, transparent) transparent; scrollbar-width: thin; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   .lucide { stroke-width: 1.5; }

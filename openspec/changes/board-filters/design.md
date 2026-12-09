@@ -26,7 +26,7 @@
 ### 4. Visual design (`docs/design-system.md` sections 4.4, 9.2, 10 and 11)
 - **Filter bar.** A row under the page header with 8 px gaps: the search input (240 px, `md`, a 16 px `Search` icon inside on the left, the placeholder "Search tasks…") and the assignee select (`md`, labeled "Assignee: All", "Assignee: Me" or the member's name). "New task" stays on the right of the page header.
 - **Clear search.** When the input has text, an `icon-sm` ghost `X` button appears inside it on the right (`aria-label` "Clear search"). Escape in the input also clears it. The input keeps its width.
-- **Active filter.** An active filter looks like a selected control: `fill-selected` background and `ink` text, border kept. Not pine: pine means action and live state (design system 4.4).
+- **Active filter.** An active filter looks like a selected control: `shadow-key-pressed` and `ink` text, like a pressed key. Not green: green means live, success and focus (design system 4.4).
 - **Assignee options.** "All", "Me" and "Unassigned" come first, then a separator, then the members, each with a 20 px avatar 8 px before the name. "Unassigned" shows the dashed circle. The selected option shows a check.
 - **Stale results.** While `q !== deferredQ`, the lanes dim to 0.7 opacity with no transition: it lasts a frame or two, and a transition would flicker.
 - **No animation on filtering.** Cards appear and disappear instantly (emil-design-eng: high-frequency actions are not animated).

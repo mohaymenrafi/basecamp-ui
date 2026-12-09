@@ -1,7 +1,6 @@
 import {
   BRAND_HEX,
-  LOGO_POLES_PATH,
-  LOGO_POLES_STROKE_WIDTH,
+  LOGO_DOT,
   LOGO_SIZE,
   LOGO_TENT_WITH_DOOR_PATH,
   LOGO_VIEWBOX,
@@ -37,13 +36,11 @@ export function LogoImage({ size, radius }: LogoImageProps) {
         fillRule="evenodd"
         fill={BRAND_HEX.markFg}
       />
-      <path
-        d={LOGO_POLES_PATH}
-        fill="none"
-        stroke={BRAND_HEX.markFg}
-        strokeWidth={LOGO_POLES_STROKE_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <circle
+        cx={LOGO_DOT.cx}
+        cy={LOGO_DOT.cy}
+        r={LOGO_DOT.r}
+        fill={BRAND_HEX.dot}
       />
     </svg>
   );

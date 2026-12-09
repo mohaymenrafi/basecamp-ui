@@ -27,10 +27,7 @@ export async function fetchProjects(): Promise<Page<ProjectListItem>> {
  * detail has the same shape as a list item (PRD 12.1 rule 2).
  */
 export async function fetchProject(projectId: ID): Promise<Project> {
-  // The OpenAPI spec still documents `project.myRole`; the API sends `role`.
-  const { project, role } = unwrap(
-    await getProject({ path: { projectId } }),
-  ) as { project: Project; role: ProjectRole };
+  const { project, role } = unwrap(await getProject({ path: { projectId } }));
   return { ...project, myRole: role };
 }
 

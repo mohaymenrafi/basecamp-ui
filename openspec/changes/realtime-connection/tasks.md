@@ -2,7 +2,7 @@
 
 ## 1. Core
 
-- [ ] 1.1 Confirm BE-18 and BE-15 on the local API (handshake with cookie, `project:join` ack, CORS allows `X-Socket-Id`); stop and report if missing; turn on `TRACING_HEADERS_ENABLED` in `src/lib/api-client.ts`
+- [ ] 1.1 Confirm BE-18 on the local Docker API (handshake with cookie, `project:join` ack); stop and report if missing. BE-15 is done and `TRACING_HEADERS_ENABLED` is already on (2026-12-09)
 - [ ] 1.2 Add `socket.io-client`; implement `socket.ts` with the PRD 15.3 options and `status-store.ts` per design decision 2; verify unit tests for state transitions
 - [ ] 1.3 Implement `lifecycle.ts` (`start`, `stop`, socket-id provider registration, Manager listeners); verify with a mocked socket that `X-Socket-Id` is provided only while connected
 - [ ] 1.4 Add auth recovery per decision 3; verify unit tests with a mocked socket for UNAUTHORIZED with refresh success, refresh failure, and EMAIL_NOT_VERIFIED

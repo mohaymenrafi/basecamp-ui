@@ -9,7 +9,7 @@ Since PRD v1.4.0 (D-16), an unverified user never has a session: register sets n
 **Goals:**
 - A new user always knows the next step: open the link, then log in.
 - No app content is ever visible to an unverified user, even in edge cases.
-- The resend button ships later without a redesign, when BE-25 lands.
+- The resend button ships on (BE-25 is done).
 
 **Non-Goals:**
 - Polling `/users/me` (the user has no session to poll with).
@@ -21,10 +21,10 @@ Since PRD v1.4.0 (D-16), an unverified user never has a session: register sets n
 `/verify-email` and `/verify-email/[token]` sit in the `(auth)` group with the card layout and no shell. Neither calls the guard. `/verify-email` reads `email` with nuqs and checks it with the same Zod email schema as the register form (FR-VER-02). It reads `["auth","me"]` with `queryClient.getQueryData` only, never `useQuery`, so it sends no request (FR-VER-01, FR-VER-03). `/verify-email/[token]` reads the token with `useParams` in a client component under `<Suspense>`, because `cacheComponents` needs a boundary for dynamic params.
 
 ### 2. Resend behind one flag
-`RESEND_VERIFICATION_ENABLED` is a constant in `features/auth/constants.ts`, default `false`. When BE-25 ships, the follow-up PR flips it, regenerates the SDK (the body gains `email`), and removes the interim text. Alternative considered: build nothing now. Rejected, because the cooldown and the no-enumeration toast are small and their tests are easier to write with the rest of the screen.
+Update 2026-12-09: BE-25 shipped. The `RESEND_VERIFICATION_ENABLED` flag, `features/auth/constants.ts` and the spam-folder text are removed, and the SDK body has `email`. Original decision: a flag in `features/auth/constants.ts`, default `false`. Alternative considered: build nothing now. Rejected, because the cooldown and the no-enumeration toast are small and their tests are easier to write with the rest of the screen.
 
 ### 3. No-enumeration resend
-After BE-25 the API always returns 200. Today the endpoint can return 400 "already verified". The client treats every response except a network error (status 0) the same way: same toast, same cooldown. It does not read the status or message (FR-VER-04).
+The API always returns 200 with one message (BE-25), and 429 when rate limited. The client treats every response except a network error (status 0) the same way: same toast, same cooldown. It does not read the status or message (FR-VER-04).
 
 ### 4. Exactly-once verify request
 `useMutation(verifyEmail)` and a `useRef(false)` guard in the mount effect: if `ref.current` is true, return; otherwise set it and call `mutate(token)`. This covers the React Strict Mode double effect (PRD 11.5).
@@ -42,6 +42,5 @@ The token page uses the same card: a spinner with "Verifying your email…", a s
 
 ## Risks / Trade-offs
 
-- [BE-08 is still open: the email link opens the API, not this page] → The change cannot be checked end to end until BE-08 ships. Unit and MSW tests do not depend on it.
-- [A user who loses the email cannot get a new one before BE-25] → The interim text points to the spam folder. BE-25 is P0 in the PRD.
+- [Email links point at `FRONTEND_URL`] → BE-08 is done. Locally the Docker API sends mail to Mailpit (http://localhost:8025); its `FRONTEND_URL` must match the dev server port.
 - [The `email` param is visible in the URL and browser history] → It is the user's own address, on their own device. The page never sends it anywhere until the user selects resend.

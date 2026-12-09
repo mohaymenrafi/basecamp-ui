@@ -10,7 +10,7 @@ const STATUS_CLASS: Record<TaskStatus, string> = {
 };
 
 type BlazeProps = {
-  /** `sm` (3 × 10 px) inside badges and menus; `md` (4 × 12 px) elsewhere. */
+  /** `sm` (8 px) inside badges and menus; `md` (10 px) elsewhere. */
   size?: "sm" | "md";
   className?: string;
 } & (
@@ -19,7 +19,8 @@ type BlazeProps = {
 );
 
 /**
- * The category marker: a small vertical bar in a status or identity color
+ * The category marker: a small round lamp (the file keeps its old name so
+ * branches in flight still import it) in a status or identity color
  * (design system 11). Always sits next to a text label, so it is hidden from
  * assistive technology and color is never the only signal.
  */
@@ -34,8 +35,8 @@ export function Blaze({
       aria-hidden="true"
       data-slot="blaze"
       className={cn(
-        "inline-block shrink-0 rounded-xs",
-        size === "sm" ? "h-2.5 w-[3px]" : "h-3 w-1",
+        "inline-block shrink-0 rounded-full",
+        size === "sm" ? "size-2" : "size-2.5",
         status && STATUS_CLASS[status],
         className,
       )}

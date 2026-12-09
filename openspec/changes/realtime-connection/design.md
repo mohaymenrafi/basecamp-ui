@@ -33,12 +33,12 @@ The socket lives on the Manager (`socket.io.on("reconnect_attempt")` and similar
 `useProjectRoom(projectId)` lives in `src/app/(app)/projects/[projectId]/layout.tsx` through a small client component. The layout persists across `board`, `tasks`, `members` and `settings`, so the effect runs only when `projectId` changes (RT-09). The effect emits join with an ack. Cleanup emits leave. The current room is kept in the lifecycle module, so that the `connect` handler after a reconnect can rejoin it and invalidate `["projects", id]` and `["projects"]` (RT-11). A failed ack stores `blocked` for that id (RT-12).
 
 ### 5. Indicator design (`docs/design-system.md` sections 2, 9.2 and 11)
-- An 8 px dot (dots mean live state; blazes mean categories) and a `small` label in `ink-muted`, 8 px apart, inside the fixed 112 px slot. Live: a `primary` dot with a 3 px `primary` 18 % halo. Reconnecting: a `status-progress` dot. Offline: an `ink-muted` dot.
+- An 8 px dot (the live lamp) and a `small` label in `ink-muted`, 8 px apart, inside the fixed 112 px slot. Live: a `signal` dot with a 3 px `signal` 18 % halo; it breathes once on first connect (design system 12.2). Reconnecting: a `status-progress` dot. Offline: an `ink-muted` dot.
 - The Live dot plays one soft 2-second opacity "breath" (1 → 0.4 → 1) when it first connects in a session, then stays still (frontend-design: one deliberate moment, not constant motion). No breath under reduced motion.
 - The indicator is a focusable `span` (`tabIndex={0}`) that triggers the shadcn `Tooltip` with the PRD copy, so keyboard users can read it. Tooltip timing follows `setup-foundation`: 400 ms first delay, instant between tooltips (emil-design-eng).
 
 ## Risks / Trade-offs
 
-- [The backend server is not ready: BE-18 is built after frontend M3 (PRD 15.1)] → This change is blocked until then. Check it before starting (PRD 22.4 rule 5). Turn on the tracing flag (BE-15) in the same PR, or `X-Socket-Id` is never sent and RT-04 fails.
+- [The backend server is not ready: BE-18 is built after frontend M3 (PRD 15.1)] → This change is blocked until then. Check it before starting (PRD 22.4 rule 5). The tracing flag is already on (BE-15 done, 2026-12-09), so `X-Socket-Id` goes out as soon as the provider returns an id.
 - [The socket connects before the cookie refresh in a fresh tab] → The handshake sends the cookie the browser has. A 401 goes through decision 3.
 - [Leave on unmount races with a fast join to another project] → Emit leave before join, in effect order (cleanup runs first).
