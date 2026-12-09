@@ -15,7 +15,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { BOARD_STATUSES, STATUS_LABEL } from "@/features/board/columns";
 import { membersOptions } from "@/features/members/queries";
 import { formatDate, formatRelative } from "@/lib/format";
-import type { Member, TaskStatus, UserSummary } from "@/types/api";
+import type { ID, Member, TaskStatus, UserSummary } from "@/types/api";
 import { TASK_SAVE_ERROR, useUpdateTask } from "../mutations";
 import type { DrawerTask } from "../queries";
 import { useDrawerTask, useTaskDrawer } from "./task-drawer-context";
@@ -55,28 +55,30 @@ function selectStatus(task: DrawerTask): TaskStatus {
   return task.status;
 }
 
-/** Status (FR-TASK-02): saves at once; the card moves column at once. */
-export function TaskStatusSelect() {
-  const { projectId, taskId, canEdit } = useTaskDrawer();
-  const { data: status } = useDrawerTask(selectStatus);
-  const updateTask = useUpdateTask(projectId);
+/** The status select, controlled. View mode saves on change; create mode keeps it in the form. */
+export function StatusPicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: TaskStatus;
+  onChange: (status: TaskStatus) => void;
+  disabled?: boolean;
+}) {
   const labelId = useId();
-  if (!status) return null;
-
   return (
     <PropertyRow label="Status" labelId={labelId}>
       <Select
-        value={status}
-        disabled={!canEdit}
-        onValueChange={(value) => {
-          if (value === status) return;
-          updateTask.mutate({ taskId, patch: { status: value as TaskStatus } });
+        value={value}
+        disabled={disabled}
+        onValueChange={(next) => {
+          if (next !== value) onChange(next as TaskStatus);
         }}
       >
         <SelectTrigger aria-labelledby={labelId} className={INLINE_TRIGGER}>
           <SelectValue>
-            <Blaze status={status} />
-            <span className="truncate">{STATUS_LABEL[status]}</span>
+            <Blaze status={value} />
+            <span className="truncate">{STATUS_LABEL[value]}</span>
           </SelectValue>
         </SelectTrigger>
         <SelectContent align="start">
@@ -89,6 +91,24 @@ export function TaskStatusSelect() {
         </SelectContent>
       </Select>
     </PropertyRow>
+  );
+}
+
+/** Status (FR-TASK-02): saves at once; the card moves column at once. */
+export function TaskStatusSelect() {
+  const { projectId, taskId, canEdit } = useTaskDrawer();
+  const { data: status } = useDrawerTask(selectStatus);
+  const updateTask = useUpdateTask(projectId);
+  if (!status) return null;
+
+  return (
+    <StatusPicker
+      value={status}
+      disabled={!canEdit}
+      onChange={(next) =>
+        updateTask.mutate({ taskId, patch: { status: next } })
+      }
+    />
   );
 }
 
@@ -106,52 +126,46 @@ function toUserSummary(member: Member): UserSummary {
 }
 
 /**
- * Assignee (FR-TASK-02, FR-TASK-03): the project members and "Unassigned",
- * which sends `assignedTo: null`. Saves at once with an optimistic update.
+ * The assignee select, controlled: "Unassigned" and the project members
+ * (FR-TASK-03). `onChange` gets the member, or `null` for "Unassigned".
  */
-export function TaskAssigneeSelect() {
-  const { projectId, taskId, canEdit } = useTaskDrawer();
-  const { data: assignee } = useDrawerTask(selectAssignee);
+export function AssigneePicker({
+  projectId,
+  value,
+  onChange,
+  disabled,
+}: {
+  projectId: ID;
+  value: UserSummary | null;
+  onChange: (assignee: UserSummary | null) => void;
+  disabled?: boolean;
+}) {
   const { data: members = [] } = useQuery(membersOptions(projectId));
-  const updateTask = useUpdateTask(projectId);
   const labelId = useId();
-  if (assignee === undefined) return null;
-
-  const current = assignee?.id ?? UNASSIGNED;
+  const current = value?.id ?? UNASSIGNED;
 
   return (
     <PropertyRow label="Assignee" labelId={labelId}>
       <Select
         value={current}
-        disabled={!canEdit}
-        onValueChange={(value) => {
-          if (value === current) return;
-          if (value === UNASSIGNED) {
-            updateTask.mutate({
-              taskId,
-              patch: { assignedTo: null },
-              optimistic: { assignedTo: null },
-              errorMessage: TASK_SAVE_ERROR,
-            });
+        disabled={disabled}
+        onValueChange={(next) => {
+          if (next === current) return;
+          if (next === UNASSIGNED) {
+            onChange(null);
             return;
           }
-          const member = members.find((m) => m.user.id === value);
-          if (!member) return;
-          updateTask.mutate({
-            taskId,
-            patch: { assignedTo: member.user.id },
-            optimistic: { assignedTo: toUserSummary(member) },
-            errorMessage: TASK_SAVE_ERROR,
-          });
+          const member = members.find((m) => m.user.id === next);
+          if (member) onChange(toUserSummary(member));
         }}
       >
         <SelectTrigger aria-labelledby={labelId} className={INLINE_TRIGGER}>
           {/* The current assignee shows even before the members load, or
               after they left the project. */}
           <SelectValue>
-            <UserAvatar user={assignee} size={20} />
+            <UserAvatar user={value} size={20} />
             <span className="truncate">
-              {assignee ? displayName(assignee) : "Unassigned"}
+              {value ? displayName(value) : "Unassigned"}
             </span>
           </SelectValue>
         </SelectTrigger>
@@ -170,6 +184,33 @@ export function TaskAssigneeSelect() {
         </SelectContent>
       </Select>
     </PropertyRow>
+  );
+}
+
+/**
+ * Assignee (FR-TASK-02, FR-TASK-03): the project members and "Unassigned",
+ * which sends `assignedTo: null`. Saves at once with an optimistic update.
+ */
+export function TaskAssigneeSelect() {
+  const { projectId, taskId, canEdit } = useTaskDrawer();
+  const { data: assignee } = useDrawerTask(selectAssignee);
+  const updateTask = useUpdateTask(projectId);
+  if (assignee === undefined) return null;
+
+  return (
+    <AssigneePicker
+      projectId={projectId}
+      value={assignee}
+      disabled={!canEdit}
+      onChange={(next) =>
+        updateTask.mutate({
+          taskId,
+          patch: { assignedTo: next?.id ?? null },
+          optimistic: { assignedTo: next },
+          errorMessage: TASK_SAVE_ERROR,
+        })
+      }
+    />
   );
 }
 

@@ -156,3 +156,58 @@ export function removeTask(
     };
   });
 }
+
+/**
+ * Adds a task made in the drawer (PRD 14.3, design decision 2). The create
+ * response has no `subtaskCount`, so the board item gets a zero count. The
+ * detail is seeded too, with no subtasks, so the drawer shows the new task
+ * at once.
+ */
+export function insertCreatedTask(
+  queryClient: QueryClient,
+  projectId: ID,
+  task: Task,
+): void {
+  const subtaskCount = { total: 0, done: 0 };
+  insertTask(queryClient, projectId, { ...task, subtaskCount });
+  queryClient.setQueryData<TaskDetail>(taskKeys.detail(projectId, task.id), {
+    ...task,
+    subtaskCount,
+    subtasks: [],
+  });
+}
+
+/**
+ * Drops a task's detail from the cache once nothing reads it (design
+ * decision 3). The closing drawer still observes the detail while it animates
+ * out; removing the query under it would fetch the deleted task again and
+ * show the 404 toast. With no observer, it goes at once.
+ */
+export function removeTaskDetail(
+  queryClient: QueryClient,
+  projectId: ID,
+  taskId: ID,
+): void {
+  const queryCache = queryClient.getQueryCache();
+  const query = queryCache.find({
+    queryKey: taskKeys.detail(projectId, taskId),
+    exact: true,
+  });
+  if (!query) return;
+  if (query.getObserversCount() === 0) {
+    queryCache.remove(query);
+    return;
+  }
+  const unsubscribe = queryCache.subscribe((event) => {
+    if (event.query !== query) return;
+    if (event.type === "removed") {
+      unsubscribe();
+    } else if (
+      event.type === "observerRemoved" &&
+      query.getObserversCount() === 0
+    ) {
+      unsubscribe();
+      queryCache.remove(query);
+    }
+  });
+}

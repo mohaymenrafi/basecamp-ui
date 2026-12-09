@@ -5,3 +5,9 @@ import { parseAsString } from "nuqs";
  * list view share it, so a task link works on both.
  */
 export const taskParam = parseAsString;
+
+/**
+ * The reserved `task` value for create mode (`?task=new`, design decision 1).
+ * Task ids are hex ObjectIds, so no task has this id.
+ */
+export const NEW_TASK = "new";

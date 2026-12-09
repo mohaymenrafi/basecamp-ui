@@ -9,12 +9,41 @@ import { cn } from "@/lib/utils";
 import type { AutosaveStatus } from "../autosave";
 import { saveTaskDescription } from "../mutations";
 import type { DrawerTask } from "../queries";
+import { DESCRIPTION_MAX_LENGTH } from "../schemas";
 import { useAutosave } from "../use-autosave";
 import { useDrawerTask, useTaskDrawer } from "./task-drawer-context";
 
-/** The API limit and the counter threshold (PRD 11.10 field limits). */
-const DESCRIPTION_MAX_LENGTH = 5000;
+/** The counter shows after this length (PRD 11.10 field limits). */
 const COUNTER_FROM = 4500;
+
+/** The classes of the description well, shared with create mode. */
+export const DESCRIPTION_FIELD =
+  "field-sizing-content min-h-32 resize-none p-3 text-body wrap-anywhere whitespace-pre-wrap";
+
+export function showDescriptionCounter(text: string): boolean {
+  return text.length > COUNTER_FROM;
+}
+
+/** "4512 / 5000", red at the limit. */
+export function DescriptionCounter({
+  id,
+  length,
+}: {
+  id: string;
+  length: number;
+}) {
+  return (
+    <p
+      id={id}
+      className={cn(
+        "self-end text-caption tabular-nums",
+        length >= DESCRIPTION_MAX_LENGTH ? "text-danger" : "text-ink-muted",
+      )}
+    >
+      {length} / {DESCRIPTION_MAX_LENGTH}
+    </p>
+  );
+}
 
 function selectDescription(task: DrawerTask): string {
   return task.description;
@@ -82,7 +111,7 @@ function DescriptionEditor({ saved }: { saved: string }) {
     setText(saved);
   }, [saved, autosave]);
 
-  const showCounter = text.length > COUNTER_FROM;
+  const showCounter = showDescriptionCounter(text);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -109,20 +138,10 @@ function DescriptionEditor({ saved }: { saved: string }) {
           autosave.change(event.target.value);
         }}
         onBlur={() => void autosave.flush()}
-        className="field-sizing-content min-h-32 resize-none p-3 text-body wrap-anywhere whitespace-pre-wrap"
+        className={DESCRIPTION_FIELD}
       />
       {showCounter ? (
-        <p
-          id={counterId}
-          className={cn(
-            "self-end text-caption tabular-nums",
-            text.length >= DESCRIPTION_MAX_LENGTH
-              ? "text-danger"
-              : "text-ink-muted",
-          )}
-        >
-          {text.length} / {DESCRIPTION_MAX_LENGTH}
-        </p>
+        <DescriptionCounter id={counterId} length={text.length} />
       ) : null}
     </div>
   );
