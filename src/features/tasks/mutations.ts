@@ -1,6 +1,10 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { authKeys } from "@/features/auth/queries";
 import { notify } from "@/lib/notify";
 import {
@@ -33,6 +37,9 @@ import { taskKeys } from "./queries";
 
 /** The drag error copy (FR-BOARD-04), the default for a failed update. */
 export const TASK_MOVE_ERROR = "The task did not move. Try again.";
+
+/** A failed title or assignee change in the drawer (PRD 17.3). */
+export const TASK_SAVE_ERROR = "The change was not saved. Try again.";
 
 export interface UpdateTaskVariables {
   taskId: ID;
@@ -171,4 +178,27 @@ export function useCreateTask(projectId: ID) {
       });
     },
   });
+}
+
+/**
+ * Saves the description (PRD 14.3, design decision 5). Not optimistic: the
+ * text is already in the field. On success the server task is merged into
+ * both caches, keeping `subtaskCount` and `subtasks`. A plain function, not a
+ * hook, so a save flushed on close still finishes after the field unmounts.
+ * It rejects on failure; the field shows "Not saved. Retry". A 403 also gets
+ * the global permission copy and a role refresh.
+ */
+export async function saveTaskDescription(
+  queryClient: QueryClient,
+  projectId: ID,
+  taskId: ID,
+  description: string,
+): Promise<void> {
+  try {
+    const task = await updateTaskRequest(projectId, taskId, { description });
+    replaceTask(queryClient, projectId, taskId, task);
+  } catch (error) {
+    if (isForbidden(error)) showMutationError(queryClient, error, projectId);
+    throw error;
+  }
 }
