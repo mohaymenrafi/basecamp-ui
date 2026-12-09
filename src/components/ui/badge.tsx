@@ -39,10 +39,7 @@ function Badge({ className, variant, status, children, ...props }: BadgeProps) {
       {variant === "status" && status && (
         <span
           aria-hidden="true"
-          className={cn(
-            "size-2 shrink-0 rounded-full",
-            lampColor[status],
-          )}
+          className={cn("size-2 shrink-0 rounded-full", lampColor[status])}
         />
       )}
       {children}

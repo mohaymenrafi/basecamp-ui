@@ -85,7 +85,10 @@ export function SidebarLink({
           <Link
             href={href}
             aria-current={active ? "page" : undefined}
-            className={cn(ROW, "aria-[current=page]:bg-raised aria-[current=page]:shadow-key")}
+            className={cn(
+              ROW,
+              "aria-[current=page]:bg-raised aria-[current=page]:shadow-key",
+            )}
           >
             {isValidElement(Icon) ? (
               <span

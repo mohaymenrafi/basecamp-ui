@@ -3,8 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** The card surface shared by every auth screen (design decision 6). */
-export const AUTH_CARD_CLASS =
-  "rounded-3xl bg-raised p-6 shadow-panel md:p-8";
+export const AUTH_CARD_CLASS = "rounded-3xl bg-raised p-6 shadow-panel md:p-8";
 
 interface AuthCardProps {
   title: string;
