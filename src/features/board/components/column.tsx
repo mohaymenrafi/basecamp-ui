@@ -7,8 +7,10 @@ import { cn } from "@/lib/utils";
 import type { ID, TaskStatus } from "@/types/api";
 import { columnSelector } from "../columns";
 import type { TaskFilters } from "../filter-tasks";
-import { Lane } from "./lane";
-import { TASK_CARD_CLASS, TaskCard } from "./task-card";
+import { DraggableTaskCard } from "./draggable-card";
+import { DroppableLane } from "./droppable-column";
+import { QuickAdd } from "./quick-add";
+import { TASK_CARD_CLASS } from "./task-card";
 
 type ColumnProps = {
   projectId: ID;
@@ -43,9 +45,13 @@ export const Column = memo(function Column({
   });
 
   return (
-    <Lane status={status} count={tasks.length}>
+    <DroppableLane
+      status={status}
+      count={tasks.length}
+      footer={<QuickAdd projectId={projectId} status={status} />}
+    >
       {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} onOpen={onOpenTask} />
+        <DraggableTaskCard key={task.id} task={task} onOpen={onOpenTask} />
       ))}
       {emptyProject && status === "backlog" ? (
         <p
@@ -57,6 +63,6 @@ export const Column = memo(function Column({
           No tasks yet. Add the first task.
         </p>
       ) : null}
-    </Lane>
+    </DroppableLane>
   );
 });
