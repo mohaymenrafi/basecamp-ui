@@ -26,10 +26,10 @@ function SelectValue(
 // it. `text-heading` is 16 px, which stops iOS from zooming on focus.
 const selectTriggerVariants = cva(
   [
-    "flex w-full items-center justify-between gap-2 rounded-md border border-line-strong bg-surface px-2.5 text-left text-body whitespace-nowrap text-ink",
-    "[transition:border-color_120ms_ease] hover:border-ink-muted",
-    "aria-invalid:border-danger",
-    "disabled:cursor-not-allowed disabled:bg-lane disabled:text-ink-faint disabled:hover:border-line-strong",
+    "flex w-full items-center justify-between gap-2 rounded-lg bg-raised px-3 text-left text-body whitespace-nowrap text-ink shadow-key",
+    "[transition:background-color_120ms_ease,box-shadow_120ms_ease] hover:bg-[color-mix(in_oklab,var(--raised)_97%,var(--ink))] data-[state=open]:shadow-key-pressed",
+    "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)]",
+    "disabled:cursor-not-allowed disabled:bg-lane disabled:text-ink-faint disabled:shadow-none",
     "data-[placeholder]:text-ink-muted",
     "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
     "pointer-coarse:text-heading",
@@ -37,7 +37,7 @@ const selectTriggerVariants = cva(
   {
     variants: {
       size: {
-        md: "h-8 pointer-coarse:h-10",
+        md: "h-9 pointer-coarse:h-10",
         lg: "h-10 px-3",
       },
     },
@@ -108,7 +108,7 @@ function SelectLabel({
   );
 }
 
-// Options with a blaze or an avatar put it 8 px before the label (gap-2).
+// Options with a lamp or an avatar put it 8 px before the label (gap-2).
 function SelectItem({
   className,
   children,

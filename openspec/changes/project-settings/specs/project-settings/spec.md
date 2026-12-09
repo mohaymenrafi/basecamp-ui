@@ -20,12 +20,16 @@ The General section SHALL show the Name (3 to 100 characters) and Description (a
 - **WHEN** the owner renames "Alpha" to "Alpha v2" and saves
 - **THEN** the header and the sidebar show "Alpha v2" and "Changes saved." shows
 
+#### Scenario: Role stays after save
+- **WHEN** the owner saves and the `PATCH` response has no `myRole`
+- **THEN** the cached project keeps `myRole: "owner"` and the settings page stays open
+
 #### Scenario: No changes
 - **WHEN** the owner opens settings and changes nothing
 - **THEN** "Save changes" is disabled
 
 ### Requirement: Delete with typed confirmation
-The Danger zone SHALL have "Delete project". It SHALL open a dialog that explains that the project, its members' access, its tasks and its subtasks will be deleted, and asks the owner to type the project name. The delete button SHALL stay disabled until the typed text matches the name exactly. After delete, the app SHALL go to `/projects`, remove the project from the sidebar and list, and show "Project deleted."
+The Danger zone SHALL have "Delete project". It SHALL open a dialog that explains that the project, its members' access, its tasks, its subtasks and its notes will be deleted, and asks the owner to type the project name. The delete button SHALL stay disabled until the typed text matches the name exactly. After delete, the app SHALL go to `/projects`, remove the project from the sidebar and list, and show "Project deleted."
 
 #### Scenario: Mistyped name
 - **WHEN** the owner types "alpha" for the project "Alpha"

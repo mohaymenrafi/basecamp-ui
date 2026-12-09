@@ -9,7 +9,7 @@ Owners need to rename a project, fix its description, and delete it when it is d
 - Add `/projects/[projectId]/settings`, for the owner only. Other roles get the forbidden state.
 - General section: a Name and Description form with "Save changes", which is disabled until a field changes. 409 shows "You already have a project with this name." Success shows "Changes saved."
 - Danger zone: "Delete project". The confirm dialog asks the user to type the project name, and the delete button stays disabled until the text matches exactly. After delete: go to `/projects` with the toast "Project deleted."
-- Add `useUpdateProject` and `useDeleteProject`, with an adapter for the current `PATCH` response shape (`{ data: project }`, BE-13).
+- Add `useUpdateProject` and `useDeleteProject`, `PATCH` returns `{ project }` without `myRole` (BE-13, PRD 1.4.4), so the hook keeps the cached role.
 
 PRD IDs covered: UC-10, 11.13, 14.3 (update project, delete project), 12.2 (`project.update`, `project.delete`).
 

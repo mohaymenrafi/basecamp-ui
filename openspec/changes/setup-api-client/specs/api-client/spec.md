@@ -44,7 +44,7 @@ When any response is 403 with `code: "EMAIL_NOT_VERIFIED"`, the API client SHALL
 - **THEN** the app receives the "email not verified" signal and the caller receives an error with that code
 
 ### Requirement: Request tracing headers
-The tracing headers SHALL be controlled by one flag, off until the API CORS config allows them (BE-15). With the flag off, no request SHALL carry `X-Request-Id` or `X-Socket-Id`, because the browser preflight would fail. With the flag on, every request SHALL carry an `X-Request-Id` header with a new UUID, and every mutating request (POST, PUT, PATCH, DELETE) SHALL carry `X-Socket-Id` with the current socket id when a socket is connected. It SHALL NOT carry `X-Socket-Id` when no socket is connected.
+The tracing headers SHALL be controlled by one flag. The API CORS config allows both headers (BE-15, done), so the flag is on. With the flag off, no request SHALL carry `X-Request-Id` or `X-Socket-Id`, because the browser preflight would fail. With the flag on, every request SHALL carry an `X-Request-Id` header with a new UUID, and every mutating request (POST, PUT, PATCH, DELETE) SHALL carry `X-Socket-Id` with the current socket id when a socket is connected. It SHALL NOT carry `X-Socket-Id` when no socket is connected.
 
 #### Scenario: Flag off
 - **WHEN** the tracing flag is off and the app sends a PATCH while a socket is connected

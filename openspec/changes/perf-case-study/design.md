@@ -2,7 +2,7 @@
 
 ## Context
 
-Measurement notes already exist from `board-filters`, `board-drag-quick-add`, `task-drawer-edit` and `board-performance-p1` in `docs/perf/`. Lighthouse CI and Speed Insights are running. The owner chose to build optimized versions directly, so the "before" numbers for PERF-12 and PERF-20 to PERF-22 do not exist yet.
+Measurement notes already exist from `board-filters`, `board-drag-quick-add`, `task-drawer-edit` and `board-performance-p1` in `docs/perf/`. Speed Insights is running. Lighthouse CI was dropped (owner decision, 2026-12-09), so lab numbers come from Lighthouse runs in Chrome DevTools. The owner chose to build optimized versions directly, so the "before" numbers for PERF-12 and PERF-20 to PERF-22 do not exist yet.
 
 ## Goals / Non-Goals
 

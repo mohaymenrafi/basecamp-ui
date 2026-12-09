@@ -199,26 +199,8 @@ describe("network errors", () => {
 });
 
 describe("tracing headers", () => {
-  it("is off until BE-15 ships", () => {
-    expect(TRACING_HEADERS_ENABLED).toBe(false);
-  });
-
-  it("sends no tracing headers while the flag is off", async () => {
-    setSocketIdProvider(() => "abc");
-    const seen: Headers[] = [];
-    server.use(
-      http.patch(`${API}/projects/:projectId/tasks/:taskId`, ({ request }) => {
-        seen.push(request.headers);
-        return HttpResponse.json(ok({ task: {} }));
-      }),
-    );
-
-    await updateTask({
-      path: { projectId: project.id, taskId: "64b000000000000000000201" },
-      body: { status: "done" },
-    });
-    expect(seen[0].has("x-request-id")).toBe(false);
-    expect(seen[0].has("x-socket-id")).toBe(false);
+  it("is on now that the API allows both headers (BE-15)", () => {
+    expect(TRACING_HEADERS_ENABLED).toBe(true);
   });
 
   it("with the flag on, adds a new request id and the socket id on mutations only", () => {

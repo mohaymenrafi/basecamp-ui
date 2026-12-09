@@ -18,7 +18,12 @@ export const project: ProjectListItem = {
   id: "64b000000000000000000101",
   name: "Website relaunch",
   description: "",
-  createdBy: alice.id,
+  createdBy: {
+    id: alice.id,
+    username: alice.username,
+    fullname: alice.fullname,
+    avatar: {},
+  },
   myRole: "owner",
   createdAt: "2026-11-02T09:00:00.000Z",
   updatedAt: "2026-11-02T09:00:00.000Z",

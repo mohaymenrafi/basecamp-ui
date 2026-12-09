@@ -15,7 +15,7 @@ P0 real-time covers tasks only. Members also expect live subtask progress, live 
 
 PRD IDs covered: RT-02, 15.7 (all P1 rows: task bulk, subtask, member, project, user room).
 
-Backend dependencies: BE-18 (events), BE-23 (event schemas).
+Backend dependencies: BE-18 (events), BE-23 (event schemas, which come with BE-18).
 
 Changes that must be applied before this one: `realtime-task-events`, `subtasks`, `members-manage`, `project-settings`.
 

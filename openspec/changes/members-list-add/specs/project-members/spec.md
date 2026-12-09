@@ -7,7 +7,7 @@ Defines the members page of a Project Camp project: who is in the project with w
 ## ADDED Requirements
 
 ### Requirement: Members table
-`/projects/:projectId/members` SHALL show a table with the columns: avatar and username, email, role, joined date, and actions. Rows SHALL be sorted owner first, then admins, then members, and by username inside each group. The current user's row SHALL show the label "You".
+`/projects/:projectId/members` SHALL show a table with the columns: avatar and username, email, role, joined date (from the membership `createdAt`; there is no `joinedAt`), and actions. Rows SHALL be sorted owner first, then admins, then members, and by username inside each group. The current user's row SHALL show the label "You".
 
 #### Scenario: Order
 - **WHEN** a project has the owner "zed", admins "bob" and "amy", and member "cat"

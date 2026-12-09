@@ -153,11 +153,21 @@ export type ProjectListItem = {
     id: string;
     name: string;
     description: string;
-    createdBy: string;
-    myRole: 'owner' | 'admin' | 'member';
+    createdBy: UserRef;
     createdAt: string;
     updatedAt: string;
+    myRole: 'owner' | 'admin' | 'member';
     memberCount: number;
+};
+
+export type UserRef = {
+    id: string;
+    username: string;
+    fullname?: string;
+    avatar: {
+        url?: string;
+        localPath?: string;
+    };
 };
 
 export type Pagination = {
@@ -183,6 +193,7 @@ export type GetProjectResponse = {
     statusCode: number;
     data: {
         project: Project;
+        role: 'owner' | 'admin' | 'member';
     };
     message: string;
     success: boolean;
@@ -192,8 +203,7 @@ export type Project = {
     id: string;
     name: string;
     description: string;
-    createdBy: string;
-    myRole: 'owner' | 'admin' | 'member';
+    createdBy: UserRef;
     createdAt: string;
     updatedAt: string;
 };
@@ -227,9 +237,12 @@ export type ListMembersResponse = {
 
 export type ProjectMember = {
     id: string;
+    projectId: string;
+    userId: string;
     user: MemberUser;
     role: 'owner' | 'admin' | 'member';
-    joinedAt: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type MemberUser = {
@@ -291,16 +304,6 @@ export type TaskListItem = {
     createdAt: string;
     updatedAt: string;
     subtaskCount: SubtaskCount;
-};
-
-export type UserRef = {
-    id: string;
-    username: string;
-    fullname?: string;
-    avatar: {
-        url?: string;
-        localPath?: string;
-    };
 };
 
 export type SubtaskCount = {
@@ -458,8 +461,26 @@ export type DeleteSubtaskResponse = {
 export type ListNotesResponse = {
     statusCode: number;
     data: {
-        notes: Array<Note>;
+        notes: Array<NoteListItem>;
         pagination: Pagination;
+    };
+    message: string;
+    success: boolean;
+};
+
+export type NoteListItem = {
+    id: string;
+    projectId: string;
+    title: string;
+    createdBy: UserRef;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type CreateNoteResponse = {
+    statusCode: number;
+    data: {
+        note: Note;
     };
     message: string;
     success: boolean;
@@ -473,15 +494,6 @@ export type Note = {
     createdBy: UserRef;
     createdAt: string;
     updatedAt: string;
-};
-
-export type CreateNoteResponse = {
-    statusCode: number;
-    data: {
-        note: Note;
-    };
-    message: string;
-    success: boolean;
 };
 
 export type DeleteNotesResponse = {
@@ -722,7 +734,9 @@ export type ChangePasswordResponses = {
 export type ChangePasswordResponse2 = ChangePasswordResponses[keyof ChangePasswordResponses];
 
 export type ResendEmailVerificationData = {
-    body?: never;
+    body?: {
+        email: string;
+    };
     path?: never;
     query?: never;
     url: '/users/resend-email-verification';
@@ -734,13 +748,9 @@ export type ResendEmailVerificationErrors = {
      */
     400: ApiErrorResponse;
     /**
-     * Unauthorized
+     * Validation failed
      */
-    401: ApiErrorResponse;
-    /**
-     * Not found
-     */
-    404: ApiErrorResponse;
+    422: ApiErrorResponse;
 };
 
 export type ResendEmailVerificationError = ResendEmailVerificationErrors[keyof ResendEmailVerificationErrors];

@@ -15,14 +15,14 @@ The app SHALL use one logomark and one wordmark wherever the brand appears, as d
 
 #### Scenario: Same mark in both themes
 - **WHEN** the page uses the dark theme
-- **THEN** the mark keeps the pine tile (#1F6B53) and the white tent, the same as the app icon
+- **THEN** the mark keeps the graphite tile, the light tent and the orange dot, the same as the app icon
 
 ### Requirement: App icons
 Browsers SHALL show the logomark as the tab icon, and iOS SHALL use a 180 × 180 px version for the home screen. The default Next.js favicon SHALL NOT be served.
 
 #### Scenario: Browser tab
 - **WHEN** a user opens any page
-- **THEN** the tab shows the pine tent mark
+- **THEN** the tab shows the graphite tent mark
 
 #### Scenario: Default icon removed
 - **WHEN** a client requests `/favicon.ico`

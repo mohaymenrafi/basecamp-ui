@@ -1,8 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import {
-  LOGO_POLES_PATH,
-  LOGO_POLES_STROKE_WIDTH,
+  LOGO_DOT,
   LOGO_SIZE,
   LOGO_TENT_WITH_DOOR_PATH,
   LOGO_TILE_RADIUS,
@@ -15,7 +14,7 @@ type LogoProps = Omit<React.ComponentProps<"svg">, "children"> & {
 };
 
 /**
- * The logomark: a pine tile with a white tent (design system 3.1).
+ * The logomark: a graphite key with a light tent and an orange dot.
  * Decorative: text next to it carries the name. Same colors in both themes.
  */
 export function Logo({ size = 24, className, ...props }: LogoProps) {
@@ -41,13 +40,11 @@ export function Logo({ size = 24, className, ...props }: LogoProps) {
         fillRule="evenodd"
         fill="var(--brand-mark-fg)"
       />
-      <path
-        d={LOGO_POLES_PATH}
-        fill="none"
-        stroke="var(--brand-mark-fg)"
-        strokeWidth={LOGO_POLES_STROKE_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <circle
+        cx={LOGO_DOT.cx}
+        cy={LOGO_DOT.cy}
+        r={LOGO_DOT.r}
+        fill="var(--key-orange)"
       />
     </svg>
   );

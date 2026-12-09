@@ -32,7 +32,7 @@ Performance traces SHALL be sampled at 10 % in production.
 - **THEN** the trace sample rate is 0.1
 
 ### Requirement: API request correlation
-Each API request SHALL add a breadcrumb with method, path and status. When the tracing headers are on (after BE-15), the breadcrumb SHALL also hold the request's `X-Request-Id`, so that an error can be matched to the API log line.
+Each API request SHALL add a breadcrumb with method, path and status. When the tracing headers are on (they are, since BE-15 is done), the breadcrumb SHALL also hold the request's `X-Request-Id`, so that an error can be matched to the API log line.
 
 #### Scenario: Error after a failed request
 - **WHEN** an error event follows a failed `PATCH` request

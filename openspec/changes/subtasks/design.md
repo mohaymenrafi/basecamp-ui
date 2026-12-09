@@ -26,10 +26,10 @@ Delete is optimistic. The toast (sonner, 5 seconds, `action: { label: "Undo" }`)
 
 ### 4. Visual design (`docs/design-system.md` sections 9.2, 10 and 11)
 - **Section header.** "Subtasks" (`small` 600) and the count in `ink-muted`, `tabular-nums`, with a 64 × 2 px progress bar next to it: a `line` track and an `ink-muted` fill that turns `primary` at 100 %. The bar is decorative; the count carries the information.
-- **Rows.** 32 px, `rounded-md`, `fill-hover` on hover. The checkbox (16 px, `rounded-sm`, `line-strong` border) fills pine when checked, and the check draws in 150 ms with `--ease-out` (an occasional action, so a short animation is welcome; instant under reduced motion). A completed title turns `ink-muted` with a line-through. Titles wrap with `overflow-wrap: anywhere`.
+- **Rows.** 32 px, `rounded-md`, `fill-hover` on hover. The checkbox (16 px, `rounded-sm`, `line-strong` inner edge) fills graphite when checked, and the check draws in 150 ms with `--ease-out` (an occasional action, so a short animation is welcome; instant under reduced motion). A completed title turns `ink-muted` with a line-through. Titles wrap with `overflow-wrap: anywhere`.
 - **Delete.** An `icon-sm` ghost `X` button at the right of the row (`aria-label` "Delete subtask <title>"). It uses `opacity-0 group-hover:opacity-100 group-focus-within:opacity-100`, so it stays in the tab order, and it is always visible on touch devices.
-- **Add row.** "+ Add subtask" is a 32 px ghost row in `ink-muted`. When open, the input sits in the same row after a 16 px dashed `line-strong` square where the checkbox will be (design system principle 3), as a `sm` input with a `line-strong` border.
-- **Card progress.** In the card footer, left of the avatar: a 14 px `ListChecks` icon, "2/5" in `caption` `tabular-nums` `ink-muted`, and a 32 × 2 px bar with the same fill rule as the drawer (pine only at 100 %).
+- **Add row.** "+ Add subtask" is a 32 px ghost row in `ink-muted`. When open, the input sits in the same row after a 16 px dashed `line-strong` square where the checkbox will be (design system principle 3), as a `sm` input (a well, design system 11).
+- **Card progress.** In the card footer, left of the avatar: a 14 px `ListChecks` icon, "2/5" in `caption` `tabular-nums` `ink-muted`, and a 32 × 2 px bar with the same fill rule as the drawer (`signal` green only at 100 %).
 
 ## Risks / Trade-offs
 

@@ -7,7 +7,7 @@ Defines the notes page of a Project Camp project: a paginated list of shared pla
 ## ADDED Requirements
 
 ### Requirement: Notes list
-`/projects/:projectId/notes` SHALL request `GET /projects/:projectId/notes?page=<page>&limit=20` and show one row per note, newest `createdAt` first (the API order). Each row SHALL show the title (1 line, truncated), the first 2 lines of the content (truncated), and "<createdBy.username> · Updated <relative time>". Selecting a row SHALL add `note=<id>` to the URL. The page header SHALL show "Notes" and a "New note" button. The document title SHALL be "Notes · <Project> · Project Camp".
+`/projects/:projectId/notes` SHALL request `GET /projects/:projectId/notes?page=<page>&limit=20` and show one row per note, newest `createdAt` first (the API order). Each row SHALL show the title (1 line, truncated) and "<createdBy.username> · Updated <relative time>". The list response has no `content` (`NoteListItem`), so a row SHALL NOT show a preview. Selecting a row SHALL add `note=<id>` to the URL. The page header SHALL show "Notes" and a "New note" button. The document title SHALL be "Notes · <Project> · Project Camp".
 
 #### Scenario: Open a note from the list
 - **WHEN** the user selects the row of note `n1`

@@ -18,7 +18,7 @@ export function OfflineScreen({ onRetry, retrying }: OfflineScreenProps) {
     <AuthShell>
       <section
         aria-labelledby="offline-title"
-        className="rounded-2xl border border-line bg-surface p-6 md:p-8"
+        className="rounded-3xl bg-raised p-6 shadow-panel md:p-8"
       >
         <WifiOffIcon
           aria-hidden="true"

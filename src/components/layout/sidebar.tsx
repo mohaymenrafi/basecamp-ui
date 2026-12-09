@@ -33,14 +33,14 @@ export function SidebarSection({
 }
 
 const ROW = cn(
-  "group flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-body text-ink",
-  "[transition:background-color_120ms_ease] hover:bg-fill-hover",
+  "group flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-body text-ink",
+  "[transition:background-color_120ms_ease,box-shadow_120ms_ease] hover:bg-fill-hover",
   "focus-visible:outline-offset-[-2px]",
 );
 
 interface SidebarLinkProps {
   href: Route;
-  /** A Lucide icon, or a node for the 16 px leading slot (a project blaze). */
+  /** A Lucide icon, or a node for the 16 px leading slot (a project lamp). */
   icon: LucideIcon | React.ReactElement;
   /** Plain text, so it can show in a tooltip when it is cut off. */
   children: string;
@@ -54,7 +54,7 @@ interface SidebarLinkProps {
 
 /**
  * A 32 px row. The active row gets `fill-selected` and an `ink` icon only: no
- * weight change (it would move the truncation) and no pine accent bar
+ * weight change (it would move the truncation) and no accent bar
  * (design system 4.4). The focus ring is inset so the scroll area does not
  * clip it. Render it inside a `TooltipProvider`.
  */
@@ -85,7 +85,10 @@ export function SidebarLink({
           <Link
             href={href}
             aria-current={active ? "page" : undefined}
-            className={cn(ROW, "aria-[current=page]:bg-fill-selected")}
+            className={cn(
+              ROW,
+              "aria-[current=page]:bg-raised aria-[current=page]:shadow-key",
+            )}
           >
             {isValidElement(Icon) ? (
               <span
