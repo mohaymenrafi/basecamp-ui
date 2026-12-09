@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useQueryState } from "nuqs";
 import { memo, useMemo } from "react";
 import { boardTasksOptions } from "@/features/tasks/queries";
+import { taskParam } from "@/features/tasks/search-params";
 import { cn } from "@/lib/utils";
 import type { ID, TaskStatus } from "@/types/api";
 import { columnSelector } from "../columns";
@@ -43,6 +45,9 @@ export const Column = memo(function Column({
     ...boardTasksOptions(projectId),
     select,
   });
+  // Opening a task re-renders the columns, but the memoized cards skip the
+  // render unless their `selected` changes.
+  const [openTaskId] = useQueryState("task", taskParam);
 
   return (
     <DroppableLane
@@ -51,7 +56,12 @@ export const Column = memo(function Column({
       footer={<QuickAdd projectId={projectId} status={status} />}
     >
       {tasks.map((task) => (
-        <DraggableTaskCard key={task.id} task={task} onOpen={onOpenTask} />
+        <DraggableTaskCard
+          key={task.id}
+          task={task}
+          onOpen={onOpenTask}
+          selected={task.id === openTaskId}
+        />
       ))}
       {emptyProject && status === "backlog" ? (
         <p

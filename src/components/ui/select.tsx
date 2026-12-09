@@ -19,7 +19,7 @@ function SelectGroup(
 function SelectValue(
   props: React.ComponentProps<typeof SelectPrimitive.Value>,
 ) {
-  return <SelectPrimitive.Value {...props} />;
+  return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
 // The trigger is a button, so the base-layer rule for `select` does not reach
