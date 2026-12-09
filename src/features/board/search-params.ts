@@ -1,4 +1,5 @@
 import { parseAsString } from "nuqs";
+import { taskParam } from "@/features/tasks/search-params";
 
 /**
  * The board's URL state (PRD 9.1). `task` opens the task drawer. `q` and
@@ -6,7 +7,7 @@ import { parseAsString } from "nuqs";
  * the history entry, so typing does not fill the back button (design risks).
  */
 export const boardSearchParams = {
-  task: parseAsString,
+  task: taskParam,
   /** Title search. An empty string is the default and leaves the URL. */
   q: parseAsString.withDefault("").withOptions({ history: "replace" }),
   /** `me`, `unassigned` or a member's user id. No param means All. */

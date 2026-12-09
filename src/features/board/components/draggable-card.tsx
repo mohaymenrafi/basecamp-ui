@@ -14,6 +14,8 @@ export interface DragData {
 type DraggableTaskCardProps = {
   task: TaskListItem;
   onOpen: (taskId: ID) => void;
+  /** The task is open in the drawer. */
+  selected: boolean;
 };
 
 /**
@@ -24,6 +26,7 @@ type DraggableTaskCardProps = {
 export const DraggableTaskCard = memo(function DraggableTaskCard({
   task,
   onOpen,
+  selected,
 }: DraggableTaskCardProps) {
   const pending = isPendingTask(task);
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
@@ -37,6 +40,7 @@ export const DraggableTaskCard = memo(function DraggableTaskCard({
       ref={setNodeRef}
       task={task}
       onOpen={onOpen}
+      selected={selected}
       pending={pending}
       dragging={isDragging}
       dragAttributes={attributes}
