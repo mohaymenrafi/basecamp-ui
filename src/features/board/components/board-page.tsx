@@ -5,8 +5,8 @@ import { PlusIcon, SearchXIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useQueryState, useQueryStates } from "nuqs";
-import { useCallback, useDeferredValue, useMemo } from "react";
+import { useQueryStates } from "nuqs";
+import { useDeferredValue, useMemo } from "react";
 import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PROJECT_NOT_FOUND_TITLE } from "@/components/feedback/not-found-state";
@@ -20,7 +20,10 @@ import { meQueryOptions } from "@/features/auth/queries";
 import { membersOptions } from "@/features/members/queries";
 import { projectQueryOptions } from "@/features/projects/queries";
 import { BOARD_TASK_LIMIT } from "@/features/tasks/api";
+import { TaskDrawer } from "@/features/tasks/components/task-drawer";
+import { useOpenTask } from "@/features/tasks/drawer-opener";
 import { boardTasksOptions } from "@/features/tasks/queries";
+import { can } from "@/lib/permissions";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import type { CurrentUser, ID } from "@/types/api";
@@ -31,7 +34,7 @@ import {
   visibleCountSelector,
 } from "../columns";
 import { isFiltering, type TaskFilters } from "../filter-tasks";
-import { boardFilterParams, boardSearchParams } from "../search-params";
+import { boardFilterParams } from "../search-params";
 import { BOARD_SCROLL_ATTRIBUTE, BoardDnd } from "./board-dnd";
 import { BoardFilters } from "./board-filters";
 import { BoardSkeleton } from "./board-skeleton";
@@ -94,6 +97,17 @@ export function BoardPage() {
                 {(summary) => <Board projectId={projectId} summary={summary} />}
               </QueryBoundary>
             </BoardArea>
+            <TaskDrawer
+              projectId={projectId}
+              canEdit={can(project.myRole, "task.update")}
+            >
+              <TaskDrawer.Header />
+              <TaskDrawer.Body>
+                <TaskDrawer.Title />
+                <TaskDrawer.Fields />
+                <TaskDrawer.Description />
+              </TaskDrawer.Body>
+            </TaskDrawer>
           </>
         )}
       </QueryBoundary>
@@ -127,11 +141,7 @@ function Board({
   projectId: ID;
   summary: BoardSummary;
 }) {
-  const [, setTask] = useQueryState("task", boardSearchParams.task);
-  const openTask = useCallback(
-    (taskId: ID) => void setTask(taskId, { history: "push" }),
-    [setTask],
-  );
+  const openTask = useOpenTask();
 
   // The search box updates `q` on every key press. The lanes filter on a
   // deferred copy, a low-priority render that typing interrupts (PERF-22).

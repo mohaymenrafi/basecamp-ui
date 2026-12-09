@@ -6,6 +6,7 @@ import type {
 } from "@dnd-kit/core";
 import { memo } from "react";
 import { UserAvatar } from "@/components/user-avatar";
+import { TASK_CARD_ATTRIBUTE } from "@/features/tasks/drawer-opener";
 import { cn } from "@/lib/utils";
 import type { ID, TaskListItem } from "@/types/api";
 
@@ -19,7 +20,7 @@ type TaskCardProps = {
   task: TaskListItem;
   /** Opens the task drawer. Stable, so the memo holds. */
   onOpen: (taskId: ID) => void;
-  /** The task open in the drawer (set by `task-drawer-edit`). */
+  /** The task is open in the drawer: a 2 px `ink-muted` edge (design system 12.1). */
   selected?: boolean;
   /** A quick-add task the server has not created yet: inert, 60 % opacity. */
   pending?: boolean;
@@ -70,6 +71,7 @@ export const TaskCard = memo(function TaskCard({
       aria-busy={pending || undefined}
       aria-disabled={pending || undefined}
       tabIndex={pending ? -1 : undefined}
+      {...{ [TASK_CARD_ATTRIBUTE]: task.id }}
       data-selected={selected || undefined}
       data-pending={pending || undefined}
       data-dragging={dragging || undefined}

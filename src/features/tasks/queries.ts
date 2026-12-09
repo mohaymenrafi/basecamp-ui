@@ -1,7 +1,7 @@
-import { queryOptions } from "@tanstack/react-query";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { projectKeys } from "@/features/projects/queries";
-import type { ID } from "@/types/api";
-import { fetchBoardTasks } from "./api";
+import type { ID, Page, TaskDetail, TaskListItem } from "@/types/api";
+import { fetchBoardTasks, fetchTaskDetail } from "./api";
 
 /** Task query keys (PRD 14.2), under the project key. */
 export const taskKeys = {
@@ -18,5 +18,42 @@ export function boardTasksOptions(projectId: ID) {
   return queryOptions({
     queryKey: taskKeys.board(projectId),
     queryFn: () => fetchBoardTasks(projectId),
+  });
+}
+
+/**
+ * What the drawer reads: the full detail, or the board item until the detail
+ * arrives. The board item has no `subtasks`, so parts that need them wait for
+ * the field (design decision 2).
+ */
+export type DrawerTask = TaskListItem & Partial<Pick<TaskDetail, "subtasks">>;
+
+/** The task from the loaded board, if it is there. */
+export function findBoardTask(
+  queryClient: QueryClient,
+  projectId: ID,
+  taskId: ID,
+): TaskListItem | undefined {
+  return queryClient
+    .getQueryData<Page<TaskListItem>>(taskKeys.board(projectId))
+    ?.items.find((task) => task.id === taskId);
+}
+
+/**
+ * One task for the drawer (PRD 11.10, PERF-33). It starts from the board
+ * cache, so the drawer opens with no loading state. `initialDataUpdatedAt: 0`
+ * marks that data as stale, so the detail is always fetched once in the
+ * background (design decision 2).
+ */
+export function taskDetailOptions(
+  queryClient: QueryClient,
+  projectId: ID,
+  taskId: ID,
+) {
+  return queryOptions<DrawerTask>({
+    queryKey: taskKeys.detail(projectId, taskId),
+    queryFn: () => fetchTaskDetail(projectId, taskId),
+    initialData: () => findBoardTask(queryClient, projectId, taskId),
+    initialDataUpdatedAt: 0,
   });
 }

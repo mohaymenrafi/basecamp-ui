@@ -1,6 +1,11 @@
-import { createTask, listTasks, updateTask } from "@/api/generated/sdk.gen";
+import {
+  createTask,
+  getTask,
+  listTasks,
+  updateTask,
+} from "@/api/generated/sdk.gen";
 import { toPage, unwrap } from "@/lib/api-client";
-import type { ID, Page, Task, TaskListItem } from "@/types/api";
+import type { ID, Page, Task, TaskDetail, TaskListItem } from "@/types/api";
 
 /** The board window: the API maximum page size (D-03, FR-BOARD-09). */
 export const BOARD_TASK_LIMIT = 100;
@@ -17,6 +22,18 @@ export async function fetchBoardTasks(
     query: { limit: BOARD_TASK_LIMIT, sort: "-updatedAt" },
   });
   return toPage(unwrap(result), "tasks");
+}
+
+/**
+ * `GET /projects/:projectId/tasks/:taskId`: the task with its `subtasks` and
+ * `subtaskCount` (D-19).
+ */
+export async function fetchTaskDetail(
+  projectId: ID,
+  taskId: ID,
+): Promise<TaskDetail> {
+  const result = await getTask({ path: { projectId, taskId } });
+  return unwrap(result).task;
 }
 
 /** The fields a task update may send (PRD 13.5). */
