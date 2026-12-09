@@ -18,24 +18,24 @@ The "Trailhead" look is replaced by "Braun Instrument" (PRD D-23). Done on 2026-
 2. ✓ The screens already built (auth, shell, project list) are restyled. This was done directly, not as a separate `redesign-foundation` change.
 3. ✓ The open changes no longer cite Trailhead tokens. `auth-recovery-demo` drops the trailhead panel; the landing page tells the product story instead.
 
-Branches started before this date (board work in `.claude/worktrees/`) still use the old tokens and must be restyled when they merge.
+The board branches started before this date are merged (#10, #11, #12). The token names did not change, so they use the new values; their screens still need the design QA pass (see below).
 
 | # | Change | Milestone | Backend: open items (done items are not listed) |
 |---|---|---|---|
-| ✓ | `setup-foundation` | M0 Setup | — (applied) |
-| ✓ | `brand-identity` | M0 Setup | — (applied; archive it) |
-| ✓ | `setup-api-client` | M0 Setup | — (applied; archive it) |
-| ✓ | `setup-shared-ui` | M0 Setup | — (applied; archive it) |
-| ✓ | `setup-ci-deploy` | M0 Setup | — (applied; archive it) |
-| ✓ | `setup-monitoring` | M0 Setup | — (applied; archive it) |
-| ✓ | `auth-login-register` | M1 Auth | — (applied; archive it) |
-| ✓ | `auth-guard-session` | M1 Auth | — (applied; archive it) |
-| ✓ | `auth-email-verification` | M1 Auth | — (applied; archive it) |
-| ✓ | `app-shell` | M1 Auth | — (applied; archive it) |
-| ✓ | `projects-list-create` | M2 Projects and board | — (applied; archive it) |
-| 11 | `board-display` | M2 Projects and board | — (BE-26 is done: a non-member gets 404. The 403 mapping stays as a defense) |
-| 12 | `board-filters` | M2 Projects and board | — |
-| 13 | `board-drag-quick-add` | M2 Projects and board | — |
+| ✓ | `setup-foundation` | M0 Setup | — (archived) |
+| ✓ | `brand-identity` | M0 Setup | — (archived) |
+| ✓ | `setup-api-client` | M0 Setup | — (archived) |
+| ✓ | `setup-shared-ui` | M0 Setup | — (archived) |
+| ✓ | `setup-ci-deploy` | M0 Setup | — (archived) |
+| ✓ | `setup-monitoring` | M0 Setup | — (archived) |
+| ✓ | `auth-login-register` | M1 Auth | — (archived) |
+| ✓ | `auth-guard-session` | M1 Auth | — (archived) |
+| ✓ | `auth-email-verification` | M1 Auth | — (archived) |
+| ✓ | `app-shell` | M1 Auth | — (archived) |
+| ✓ | `projects-list-create` | M2 Projects and board | — (archived) |
+| ✓ | `board-display` | M2 Projects and board | — (archived. BE-26 is done: a non-member gets 404. The 403 mapping stays as a defense) |
+| ✓ | `board-filters` | M2 Projects and board | — (archived) |
+| ✓ | `board-drag-quick-add` | M2 Projects and board | — (archived) |
 | 14 | `task-drawer-edit` | M2 Projects and board | — |
 | 15 | `task-drawer-create-delete` | M2 Projects and board | — |
 | 16 | `members-list-add` | M3 Members | — |
@@ -61,6 +61,24 @@ Branches started before this date (board work in `.claude/worktrees/`) still use
 | — | **P1 done: portfolio complete** | | |
 
 "Soft" means the PRD gives an interim frontend behavior, so the change can start without it. "Required" means stop and wait (PRD 22.4 rule 5).
+
+## Manual checks still open (owner)
+
+Applied changes are archived even when a manual check is left. These checks moved here from their task lists on 2026-12-10:
+
+| From | Check |
+|---|---|
+| `setup-ci-deploy` 4.1 | Branch protection on `main` (required `check`). Needs GitHub Pro for a private repo. Squash-only merging is set. |
+| `setup-monitoring` 2.1 | Turn on Speed Insights in the Vercel project; check that `/projects/[projectId]/board` shows as a route pattern. |
+| `brand-identity` 4.2 | Paste the production URL into an app with link previews (image, title, description); add the site to an iPhone home screen and check the icon. |
+| `auth-login-register` 4.2 | First-load JS budget of 130 KB cannot be met on this stack (React-dom plus the Next.js runtime is about 133 KB). Decide the budget. |
+| `auth-login-register` 4.3, `auth-email-verification` 4.2–4.3 | 200 % zoom pass; keyboard use on the verify pages; QA checklist in dark theme and narrow width. |
+| `app-shell` 2.2, 3.2 | Throwing-page test in a preview build (Sentry receives the event); shell with the preview banner; full QA checklist. |
+| `projects-list-create` 5.2 | Loading state on a slow network, error state, 200 % zoom, reduced motion, `pnpm check:contrast`. |
+| `board-display` 4.2 | React DevTools Profiler with 100+ tasks: a change to one task renders only its card and column. carol's QA-stress project has 140 tasks. |
+| `board-filters` 3.2 | 4× CPU throttle, type fast in search: no interaction above 200 ms. Record for the case study. |
+| `board-drag-quick-add` 4.2 | DevTools Performance recording of a drag at 4× CPU throttle. Record for the case study. |
+| Board (#10–#12) | Design QA checklist (design system section 15) on the board in the Braun Instrument look. |
 
 ## Removed
 
