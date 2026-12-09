@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
 import { preconnect } from "react-dom";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { PreviewBanner } from "@/components/layout/preview-banner";
@@ -7,13 +6,6 @@ import { env } from "@/lib/env";
 import { WebVitals } from "@/lib/web-vitals";
 import { Providers } from "./providers";
 import "./globals.css";
-
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin"],
-  weight: ["400", "600"],
-  display: "swap",
-});
 
 // No title template: pages set full titles ("Log in · Project Camp"), so a
 // template would double the suffix. `opengraph-image.tsx` fills og:image and twitter:image.
@@ -29,8 +21,8 @@ export const metadata: Metadata = {
 // The canvas colors, so mobile browser chrome blends with the page.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F7F8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0D1417" },
+    { media: "(prefers-color-scheme: light)", color: "#ECEBE7" },
+    { media: "(prefers-color-scheme: dark)", color: "#1A1A18" },
   ],
 };
 
@@ -40,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   });
 
   return (
-    <html lang="en" className={`${plexSans.variable} h-full`}>
+    <html lang="en" className="h-full">
       {/* A 100dvh flex column: page areas below the banner fill the rest with
           `flex-1 min-h-0`, so the banner never adds a page scrollbar (design system 7.2). */}
       <body className="flex h-dvh flex-col">

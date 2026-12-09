@@ -8,14 +8,14 @@ Goal 2 of the PRD is that changes by other members appear in under 1 second with
 
 - Add `features/realtime/socket.ts`: one `socket.io-client` instance per tab (`withCredentials`, `transports: ["websocket"]`, `autoConnect: false`, path `/socket.io`). It is loaded with a dynamic `import()` only after the user is verified.
 - Add the lifecycle (PRD 15.4): connect when `["auth","me"]` is verified, disconnect on logout and on session end. On `connect_error UNAUTHORIZED`, refresh once and reconnect. If the refresh fails, end the session. On `connect_error EMAIL_NOT_VERIFIED`, apply the verification gate.
-- Register the socket-id provider so that mutations send `X-Socket-Id` (needs the tracing flag from `setup-api-client`, which turns on with BE-15).
+- Register the socket-id provider so that mutations send `X-Socket-Id` (the tracing flag in `setup-api-client` is on since BE-15 is done).
 - Add `useProjectRoom(projectId)` in a new `projects/[projectId]/layout.tsx`: it emits `project:join` on entry and `project:leave` on exit. It does not rejoin when moving between board, list and members, and it does not retry a failed ack.
 - After a reconnect: rejoin the room, and invalidate `["projects", projectId]` and `["projects"]`.
 - Add `ConnectionStatus` in the topbar slot: Live (green), Reconnecting (amber, only after 10 s), Offline (grey), with the PRD tooltips.
 
 PRD IDs covered: RT-02, RT-03, RT-05 to RT-12, RT-16 to RT-18 (by design), 15.3 to 15.5, 15.9, FR-SHELL-03, PERF-31 (fixed width), PERF-40.
 
-Backend dependencies: BE-15 (CORS headers, open), BE-18 (Socket.IO server per PRD 15, including the `EMAIL_NOT_VERIFIED` handshake check; open). The backend builds BE-18 after frontend M3 (PRD 15.1, D-20), so this change starts milestone M4. Until then the status slot stays empty.
+Backend dependencies: BE-15 (CORS headers, done), BE-18 (Socket.IO server per PRD 15, including the `EMAIL_NOT_VERIFIED` handshake check; open). The backend builds BE-18 after frontend M3 (PRD 15.1, D-20), so this change starts milestone M4. Until then the status slot stays empty.
 
 Changes that must be applied before this one: `auth-email-verification`, `app-shell`, `board-display`, `members-list-add` (M3 comes before real-time, D-20).
 

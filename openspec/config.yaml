@@ -2,17 +2,17 @@ schema: spec-driven
 
 # Project context. Shown to AI when creating artifacts.
 context: |
-  TESTS ARE PAUSED (owner decision, 2026-11-13): do not write, update or run tests of any kind
-  (unit, component, integration, MSW, E2E, Playwright, Lighthouse), even when a task asks for
-  them. Skip test-only tasks and mark them "(skipped: tests are paused)". For tasks that mix
-  code and a test, build the code and skip the test. Verify with pnpm lint, pnpm typecheck and
-  pnpm build only. Keep existing test files. See CLAUDE.md. Only the owner can lift this.
+  TESTS (owner decision, 2026-12-09): unit tests only, and only where needed. No E2E,
+  Playwright, smoke test, Lighthouse CI, component (RTL), MSW or visual tests. Write a unit
+  test only for logic where a bug is likely and costly (API client, permissions, cache helpers,
+  safe redirects, server-error mapping). Skip other test tasks and mark them "(skipped: not a
+  needed unit test)". Verify with pnpm lint, typecheck, build and test. See CLAUDE.md.
 
   Product: Project Camp Web, the browser client for the Project Camp API (Express + MongoDB,
   sibling repo ../project-camp). Users create projects, add members with roles, and manage
   tasks and subtasks on a Kanban board with real-time updates.
 
-  Source of truth: PRD-frontend.md (v1.4.0) in the repo root for behavior and copy, and
+  Source of truth: PRD-frontend.md (v1.4.4) in the repo root for behavior and copy, and
   docs/design-system.md (v1.0.0) for visual design. Every requirement ID used in changes (FR-*,
   RT-*, NFR-*, PERF-*, BE-*, E2E-*) comes from the PRD. UI copy must be taken word for word from
   the PRD; missing copy follows PRD section 17.3. An ellipsis is one character (…).
@@ -22,8 +22,8 @@ context: |
   now "proxy", request APIs and params are async, `next lint` is removed), React 19.3,
   TypeScript strict, Tailwind CSS v4, shadcn/ui (Radix), TanStack Query v5, React Hook Form +
   Zod, dnd-kit, socket.io-client v4, sonner, lucide-react (per-icon imports), nuqs, hey-api
-  (@hey-api/openapi-ts), Vitest + RTL + MSW, Playwright, Sentry (@sentry/nextjs), Vercel
-  Speed Insights, Lighthouse CI, pnpm.
+  (@hey-api/openapi-ts), Vitest (unit tests only), Sentry (@sentry/nextjs), Vercel
+  Speed Insights, pnpm.
 
   Layout: application code lives in src/ (src/app, src/features/<feature>, src/lib,
   src/components, src/api/generated, src/types, src/test). Route groups: src/app/(auth) for
@@ -41,14 +41,16 @@ context: |
   Components call hooks; hooks call feature api.ts; api.ts calls the generated SDK and unwraps
   the envelope. Permission decisions go through can() in src/lib/permissions.ts.
 
-  Design direction ("Trailhead", docs/design-system.md): a calm, familiar workspace (sidebar +
-  topbar + content, Kanban lanes, right-side drawer) with a field-guide point of view:
-  spruce-tinted neutrals, one pine for action and live state, blazes (small vertical bars) for
-  status and project identity, dashed outlines for empty slots. The bold moment is the board and
-  a teammate's change arriving (glide, glow, actor avatar). Read the design system before any UI
-  task. Use its tokens only: no raw colors, font sizes, font weights or easings in components.
-  Pine is shadcn's `primary`; shadcn's `accent` is the neutral hover surface, never pine. Only
-  weights 400 and 600 exist. Never show state by changing font weight. Run `pnpm check:contrast`
+  Design direction ("Braun Instrument", docs/design-system.md and DESIGN.md): a calm, familiar
+  workspace (sidebar + topbar on a warm grey housing, content in one white panel, Kanban lanes,
+  right-side drawer). Pressable things are light keys that press in 1 px; text fields are
+  recessed wells; one graphite key (shadcn `primary`) per view for the main action; the green
+  `signal` lamp means live, success and focus only; status and project identity are small round
+  lamps next to text; dashed outlines for empty slots. Shadows stay faint: controls stand out by
+  lightness, never by dark edges. The bold moment is the board and a teammate's change arriving
+  (glide, glow, actor avatar). Read the design system before any UI task. Use its tokens only:
+  no raw colors, font sizes, font weights or easings in components. The font is the platform
+  face (SF Pro, Segoe UI). Only weights 400 and 600 exist. Never show state by changing font weight. Run `pnpm check:contrast`
   after any token change. Every UI change ends with the design QA checklist (design system
   section 15).
 

@@ -18,7 +18,7 @@ Every screen talks to the Project Camp API through cookies, a refresh-token flow
 
 PRD IDs covered: FR-AUTH-01, FR-AUTH-03, FR-AUTH-04, RT-08 (header plumbing), NFR-12, NFR-19, section 7.1 rules 1–4, 13.1–13.5, 14.1, 17.1 (mutation toasts), 17.4, section 19 unit tests (API client, envelope unwrap).
 
-Backend dependencies: BE-23 (OpenAPI spec at `/api/v1/openapi.json`, done; the docs UI is still open), BE-20 (error `code`, done), BE-15 (CORS allows `X-Request-Id` and `X-Socket-Id`, **open**; soft, the headers stay off until it ships).
+Backend dependencies: BE-23 (OpenAPI spec at `/api/v1/openapi.json` and docs UI at `/api/v1/docs`, done), BE-20 (error `code`, done), BE-15 (CORS allows `X-Request-Id` and `X-Socket-Id`, done; the flag was turned on 2026-12-09).
 
 Changes that must be applied before this one: `setup-foundation`.
 

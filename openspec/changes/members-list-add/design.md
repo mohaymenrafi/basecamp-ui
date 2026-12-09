@@ -28,7 +28,7 @@
 - **Member cell.** A 28 px avatar, 10 px gap, the username (`body` 600, truncated), and for the current user a neutral "You" badge 8 px after it.
 - **Email.** `body` in `ink-muted`, truncated, with the full address in a tooltip only when it is cut off.
 - **Role.** Badges: Owner uses `primary-subtle` with `primary` text; Admin and Member use the neutral badge (`fill-selected`, `ink-muted` text).
-- **Joined.** An absolute date ("Oct 7, 2026") in `small`, `ink-muted`.
+- **Joined.** From `member.createdAt` (PRD 1.4.4: `Member` has `projectId`, `userId`, `createdAt`, `updatedAt`, no `joinedAt`). An absolute date ("Oct 7, 2026") in `small`, `ink-muted`.
 - **Header action.** "Add member" is a `md` primary button with a `UserPlus` icon in the `PageHeader` actions. The dialog matches the create-project dialog (440 px, labels above, "Cancel" then "Add member").
 - **Loading.** 4 skeleton rows at the 48 px row height.
 

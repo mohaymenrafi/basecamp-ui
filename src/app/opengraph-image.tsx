@@ -4,7 +4,9 @@ import { ImageResponse } from "next/og";
 import { LogoImage } from "@/components/brand/logo-image";
 import { BRAND_HEX, LOGO_TILE_RADIUS } from "@/components/brand/logo-paths";
 
-// The brand field composition (design system 3.4), generated at build.
+// The link preview composition (design system 3.4), generated at build.
+// It keeps IBM Plex: `ImageResponse` needs a font file, and the system face
+// the app uses cannot be bundled.
 // A generated image takes its alt text from this export: `opengraph-image.alt.txt`
 // only applies to static image files.
 export const alt =
@@ -12,19 +14,19 @@ export const alt =
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Dark-theme token values (design system 4.1 and 4.2). `ImageResponse` cannot read CSS variables.
+// Dark-theme token values (design system: color). `ImageResponse` cannot read CSS variables.
 const DARK = {
-  ink: "#E4EBED",
-  inkMuted: "#9EACB1",
-  lane: "#11191C",
-  surface: "#172023",
-  line: "#293337",
-  primary: "#59BA98",
-  backlog: "#87959A",
-  todo: "#6A9FEE",
-  progress: "#E9A955",
-  clayBg: "#5B3428",
-  clayInk: "#FDD3C7",
+  ink: "#EDECE8",
+  inkMuted: "#B3B1AB",
+  lane: "#1B1B19",
+  surface: "#272725",
+  line: "#3A3936",
+  primary: "#5FB27A",
+  backlog: "#A2A09A",
+  todo: "#7FA6E8",
+  progress: "#E2A45A",
+  clayBg: "#5A3A2A",
+  clayInk: "#F8D9C6",
 } as const;
 
 const FONT_FAMILY = "IBM Plex Sans";
@@ -37,10 +39,10 @@ const [regular, semiBold] = await Promise.all([
 ]);
 
 const lanes = [
-  { name: "Backlog", blaze: DARK.backlog, cards: [64, 44] },
-  { name: "To do", blaze: DARK.todo, cards: [52, 72, 40] },
-  { name: "In progress", blaze: DARK.progress, cards: [70] },
-  { name: "Done", blaze: DARK.primary, cards: [58, 46], live: true },
+  { name: "Backlog", lamp: DARK.backlog, cards: [64, 44] },
+  { name: "To do", lamp: DARK.todo, cards: [52, 72, 40] },
+  { name: "In progress", lamp: DARK.progress, cards: [70] },
+  { name: "Done", lamp: DARK.primary, cards: [58, 46], live: true },
 ] as const;
 
 function MiniCard({ width, live }: { width: number; live?: boolean }) {
@@ -132,10 +134,10 @@ function MiniBoard() {
             <div
               style={{
                 display: "flex",
-                width: 3,
-                height: 12,
-                borderRadius: 2,
-                background: lane.blaze,
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                background: lane.lamp,
               }}
             />
             <div style={{ display: "flex", color: DARK.ink, fontWeight: 600 }}>

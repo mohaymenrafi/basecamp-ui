@@ -2,8 +2,8 @@
 
 ## 1. Mutations
 
-- [ ] 1.1 Implement `useUpdateProject` with the BE-13 adapter per design decision 1; verify MSW tests for both response shapes and 409
-- [ ] 1.2 Implement `useDeleteProject` per decision 2; verify an MSW test that the caches drop the project and navigation happens first
+- [ ] 1.1 Implement `useUpdateProject` per design decision 1 (merge `{ project }`, keep the cached `myRole`, form-level error for a 400 string error); verify in the browser: rename, 409 duplicate, description over 1000
+- [ ] 1.2 Implement `useDeleteProject` per decision 2; verify in the browser that the project leaves the sidebar and list and navigation happens first
 
 ## 2. UI
 

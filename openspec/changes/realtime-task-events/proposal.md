@@ -15,7 +15,7 @@ PRD IDs covered: RT-01, RT-04 (client side), RT-13, RT-14, RT-15, 15.6, 15.7 (P0
 
 Deferred: the changed-card highlight (FR-BOARD-13) and the edit conflict notice (FR-TASK-11) are in `board-live-feedback`. `task:bulk-deleted` (P1) is in `realtime-p1-events`.
 
-Backend dependencies: BE-18, BE-23 (event schemas in the OpenAPI components).
+Backend dependencies: BE-18, BE-23 (done except the event schemas, which come with BE-18).
 
 Changes that must be applied before this one: `realtime-connection`, `task-drawer-create-delete`.
 

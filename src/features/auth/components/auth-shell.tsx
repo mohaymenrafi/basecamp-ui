@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/brand/wordmark";
 interface AuthShellProps {
   children: React.ReactNode;
   /**
-   * Optional side panel (the trailhead, design system 12.3). Without it the
+   * Optional side panel. Unused since D-23 (design system 12.3). Without it the
    * form column fills the width.
    */
   panel?: React.ReactNode;

@@ -12,11 +12,11 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer group/checkbox relative flex size-4 shrink-0 items-center justify-center rounded-sm border border-line-strong bg-surface text-primary-foreground",
-        "[transition:border-color_120ms_ease,background-color_120ms_ease] hover:border-ink-muted",
-        "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:hover:border-primary-hover data-[state=checked]:hover:bg-primary-hover",
+        "peer group/checkbox relative flex size-4 shrink-0 items-center justify-center rounded-[5px] bg-raised text-primary-foreground shadow-[inset_0_0_0_1px_var(--line-strong)]",
+        "[transition:box-shadow_120ms_ease,background-color_120ms_ease] hover:shadow-[inset_0_0_0_1px_var(--ink-muted)]",
+        "data-[state=checked]:bg-primary data-[state=checked]:shadow-none data-[state=checked]:hover:bg-primary-hover",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-danger",
+        "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)]",
         // 40 px hit area on touch.
         "pointer-coarse:after:absolute pointer-coarse:after:-inset-3",
         className,

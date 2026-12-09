@@ -6,7 +6,7 @@ Teams need one place for decisions, links and meeting notes that belong to a pro
 
 ## What Changes
 
-- Add `/projects/[projectId]/notes`: a paginated list of note rows (title, first 2 lines of content, creator, "Updated <relative time>"), newest first, 20 per page, with the shared `Pagination` from `task-list-view`.
+- Add `/projects/[projectId]/notes`: a paginated list of note rows (title, creator, "Updated <relative time>"; the list API sends `NoteListItem` without `content`, so there is no preview, PRD 1.4.4), newest first, 20 per page, with the shared `Pagination` from `task-list-view`.
 - Add "New note": a dialog with Title and Content and the button "Create note".
 - Add the note sheet, opened by the `note` search param: it shows and edits the title and content ("Save changes", disabled until a field changes), with a discard confirm for unsaved changes.
 - Add "Delete note" in the sheet for owners and admins only (`note.delete`), with a confirm dialog.
