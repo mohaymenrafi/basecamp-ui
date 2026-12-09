@@ -278,3 +278,10 @@
     }
   }
 }
+
+/* 6. Scroll containers (design system 12): lane card lists, the board area,
+   the sidebar and the drawer body. */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}

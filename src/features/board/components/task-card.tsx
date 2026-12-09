@@ -1,0 +1,154 @@
+"use client";
+
+import type {
+  DraggableAttributes,
+  DraggableSyntheticListeners,
+} from "@dnd-kit/core";
+import { memo } from "react";
+import { UserAvatar } from "@/components/user-avatar";
+import { cn } from "@/lib/utils";
+import type { ID, TaskListItem } from "@/types/api";
+
+/** Fixed sizes, shared with the skeleton (PERF-30). */
+export const TASK_CARD_CLASS = "min-h-19 rounded-lg px-3 py-2.5";
+
+/** The card surface, shared by the card and the drag overlay. */
+const CARD_SURFACE = "flex flex-col gap-2.5 border border-line bg-surface";
+
+type TaskCardProps = {
+  task: TaskListItem;
+  /** Opens the task drawer. Stable, so the memo holds. */
+  onOpen: (taskId: ID) => void;
+  /** The task open in the drawer (set by `task-drawer-edit`). */
+  selected?: boolean;
+  /** A quick-add task the server has not created yet: inert, 60 % opacity. */
+  pending?: boolean;
+  /** The card is in the drag overlay: this one is the ghost slot. */
+  dragging?: boolean;
+  ref?: React.Ref<HTMLAnchorElement>;
+  /** From `useDraggable`; dnd-kit keeps both stable between renders. */
+  dragAttributes?: DraggableAttributes;
+  dragListeners?: DraggableSyntheticListeners;
+};
+
+function isPlainClick(event: React.MouseEvent): boolean {
+  return (
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
+/**
+ * One task on the board (PRD 11.8, design decision 3). The whole card is a
+ * link to `?task=<id>`: a plain click opens the drawer in place, and a
+ * middle click or a modifier click opens the task in a new tab. It is also
+ * the drag handle; a click without movement still opens it.
+ */
+export const TaskCard = memo(function TaskCard({
+  task,
+  onOpen,
+  selected = false,
+  pending = false,
+  dragging = false,
+  ref,
+  dragAttributes,
+  dragListeners,
+}: TaskCardProps) {
+  return (
+    <a
+      ref={ref}
+      href={pending ? undefined : `?task=${task.id}`}
+      // A link is natively draggable; that would cancel the pointer drag.
+      draggable={false}
+      // The card stays a link. Only the drag instructions are added.
+      aria-describedby={
+        pending ? undefined : dragAttributes?.["aria-describedby"]
+      }
+      aria-busy={pending || undefined}
+      aria-disabled={pending || undefined}
+      tabIndex={pending ? -1 : undefined}
+      data-selected={selected || undefined}
+      data-pending={pending || undefined}
+      data-dragging={dragging || undefined}
+      aria-current={selected ? "true" : undefined}
+      {...(pending ? undefined : dragListeners)}
+      onClick={(event) => {
+        if (pending) {
+          event.preventDefault();
+          return;
+        }
+        if (!isPlainClick(event)) return;
+        event.preventDefault();
+        onOpen(task.id);
+      }}
+      className={cn(
+        CARD_SURFACE,
+        TASK_CARD_CLASS,
+        "touch-manipulation select-none [-webkit-touch-callout:none]",
+        "[transition:border-color_120ms_ease,transform_120ms_var(--ease-out)] hover:border-line-strong",
+        "motion-reduce:active:scale-100 pointer-fine:active:scale-[0.98]",
+        "data-selected:bg-[color-mix(in_oklab,var(--ink)_3%,var(--surface))] data-selected:shadow-[inset_2px_0_0_var(--ink-muted)]",
+        "data-pending:pointer-events-none data-pending:opacity-60",
+        // The ghost slot (design-system 12.1): same size, content hidden.
+        "data-dragging:border-dashed data-dragging:border-line-strong data-dragging:bg-transparent data-dragging:shadow-none data-dragging:*:invisible",
+      )}
+    >
+      <TaskCardContent task={task} />
+    </a>
+  );
+});
+
+/** The title and footer, shared by the card and the drag overlay. */
+function TaskCardContent({ task }: { task: TaskListItem }) {
+  const assignee = task.assignedTo;
+  return (
+    <>
+      <p className="line-clamp-2 text-body wrap-anywhere text-ink">
+        {task.title}
+      </p>
+      <div className="mt-auto flex items-center gap-2">
+        {/* Subtask progress goes here (`subtasks`). */}
+        <span className="sr-only">
+          {assignee
+            ? `Assigned to ${assignee.fullname?.trim() || assignee.username}`
+            : "Unassigned"}
+        </span>
+        <UserAvatar user={assignee} size={24} className="ml-auto" />
+      </div>
+    </>
+  );
+}
+
+/**
+ * The card in the drag overlay (design decision 5): lifted with
+ * `scale(1.02) rotate(1deg)` and `shadow-lift` in 120 ms. Reduced motion
+ * keeps the shadow only. A keyboard pickup is not animated.
+ */
+export function TaskCardOverlay({
+  task,
+  animated,
+}: {
+  task: TaskListItem;
+  animated: boolean;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        CARD_SURFACE,
+        TASK_CARD_CLASS,
+        "h-full w-full cursor-grabbing border-line-strong shadow-lift",
+        "scale-[1.02] rotate-1 motion-reduce:scale-100 motion-reduce:rotate-0",
+        animated &&
+          // Tailwind's scale and rotate are the `scale` and `rotate`
+          // properties, not `transform`.
+          "[transition:scale_120ms_var(--ease-out),rotate_120ms_var(--ease-out),box-shadow_120ms_var(--ease-out)] starting:scale-100 starting:rotate-0 starting:shadow-none",
+      )}
+    >
+      <TaskCardContent task={task} />
+    </div>
+  );
+}
