@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { identityFor } from "@/lib/identity";
 import { can } from "@/lib/permissions";
+import { useHydrated } from "@/lib/use-hydrated";
 import type { ID, ProjectListItem } from "@/types/api";
 import { projectsQueryOptions } from "../queries";
 import { useProjectRole } from "../use-project-role";
@@ -49,10 +50,13 @@ function SidebarSections() {
   const { projectId } = useParams<{ projectId?: string }>();
   // The same query as the project grid, so the request is shared.
   const { data, isPending } = useQuery(projectsQueryOptions);
+  // The page's own queries can fill the cache before this streamed boundary
+  // hydrates, so hydration renders the server's loading rows too.
+  const hydrated = useHydrated();
 
   // While the list loads, nothing sits below it: "New project" and the
   // project links appear with the list instead of jumping down (CLS).
-  if (isPending) {
+  if (!hydrated || isPending) {
     return (
       <SidebarSection label="Projects">
         {Array.from({ length: 4 }, (_, index) => (
