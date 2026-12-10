@@ -10,7 +10,7 @@ export function BoardFilters({ projectId }: { projectId: ID }) {
     <div
       role="search"
       aria-label="Filter tasks"
-      className="flex shrink-0 items-center gap-2 px-6 pb-3"
+      className="flex shrink-0 items-center gap-2 px-4 pb-3 md:px-6"
     >
       <SearchBox />
       <AssigneeFilter projectId={projectId} />

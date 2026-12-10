@@ -16,7 +16,7 @@ import { DangerZone } from "./delete-project-dialog";
 import { GeneralForm } from "./general-form";
 
 /** A 640 px column, left-aligned, 24 px between sections (design decision 3). */
-const COLUMN = "flex max-w-160 flex-col gap-6 px-6 pb-6";
+const COLUMN = "flex max-w-160 flex-col gap-6 px-4 md:px-6 pb-6";
 
 /**
  * Project settings (PRD 11.13), for the owner only. Other members get the
@@ -67,7 +67,7 @@ export function SettingsPage() {
 function SettingsPageSkeleton() {
   return (
     <>
-      <div className="flex min-h-14 items-center px-6 pt-5 pb-3">
+      <div className="flex min-h-14 items-center px-4 pt-5 pb-3 md:px-6">
         <Skeleton className="h-6 w-32" />
       </div>
       <div className={COLUMN}>

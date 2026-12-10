@@ -24,7 +24,11 @@ export function SidebarSection({
   return (
     <section aria-labelledby={id}>
       {/* Sentence case, `caption`, 16 px above and 6 px below (no all-caps). */}
-      <h2 id={id} className="mt-4 mb-1.5 px-2 text-caption text-ink-muted">
+      {/* The 64 px rail (768 to 1023 px) has no room for headings. */}
+      <h2
+        id={id}
+        className="mt-4 mb-1.5 px-2 text-caption text-ink-muted md:max-lg:sr-only"
+      >
         {label}
       </h2>
       {children ? <ul className="flex flex-col gap-px">{children}</ul> : null}
@@ -33,10 +37,30 @@ export function SidebarSection({
 }
 
 const ROW = cn(
-  "group flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-body text-ink",
+  "group flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-body text-ink pointer-coarse:h-10",
   "[transition:background-color_120ms_ease,box-shadow_120ms_ease] hover:bg-fill-hover",
   "focus-visible:outline-offset-[-2px]",
+  // The rail: a centered 40 px icon key, the label only for screen readers.
+  "md:max-lg:h-10 md:max-lg:justify-center md:max-lg:px-0",
 );
+
+/** The row label. In the rail it is visually hidden. */
+const LABEL = "min-w-0 truncate md:max-lg:sr-only";
+
+/**
+ * A tooltip that opens only when the label is cut off (design decision 4).
+ * In the rail the label is `sr-only` (1 px wide), so it always counts as cut
+ * off and every icon gets its tooltip.
+ */
+function useLabelTooltip() {
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  function onOpenChange(next: boolean) {
+    const label = labelRef.current;
+    setOpen(next && !!label && label.scrollWidth > label.clientWidth);
+  }
+  return { labelRef, open, onOpenChange };
+}
 
 interface SidebarLinkProps {
   href: Route;
@@ -70,17 +94,11 @@ export function SidebarLink({
     ? pathname === prefix || pathname.startsWith(`${prefix}/`)
     : pathname === href;
 
-  // The tooltip opens only when the label is cut off (design decision 4).
-  const labelRef = useRef<HTMLSpanElement>(null);
-  const [tooltipOpen, setTooltipOpen] = useState(false);
-  function onTooltipChange(open: boolean) {
-    const label = labelRef.current;
-    setTooltipOpen(open && !!label && label.scrollWidth > label.clientWidth);
-  }
+  const { labelRef, open, onOpenChange } = useLabelTooltip();
 
   return (
     <li>
-      <Tooltip open={tooltipOpen} onOpenChange={onTooltipChange}>
+      <Tooltip open={open} onOpenChange={onOpenChange}>
         <TooltipTrigger asChild>
           <Link
             href={href}
@@ -103,7 +121,7 @@ export function SidebarLink({
                 className="size-4 shrink-0 text-ink-muted group-aria-[current=page]:text-ink"
               />
             )}
-            <span ref={labelRef} className="min-w-0 truncate">
+            <span ref={labelRef} className={LABEL}>
               {children}
             </span>
           </Link>
@@ -124,18 +142,27 @@ export function SidebarAction({
 }: {
   icon: LucideIcon;
   onClick: () => void;
-  children: React.ReactNode;
+  children: string;
 }) {
+  const { labelRef, open, onOpenChange } = useLabelTooltip();
+
   return (
     <li>
-      <button
-        type="button"
-        onClick={onClick}
-        className={cn(ROW, "text-ink-muted hover:text-ink")}
-      >
-        <Icon aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 truncate">{children}</span>
-      </button>
+      <Tooltip open={open} onOpenChange={onOpenChange}>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            onClick={onClick}
+            className={cn(ROW, "text-ink-muted hover:text-ink")}
+          >
+            <Icon aria-hidden="true" className="size-4 shrink-0" />
+            <span ref={labelRef} className={LABEL}>
+              {children}
+            </span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">{children}</TooltipContent>
+      </Tooltip>
     </li>
   );
 }
