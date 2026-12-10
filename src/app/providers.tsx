@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { type ComponentType, useEffect, useState } from "react";
 import { makeQueryClient } from "@/lib/query-client";
+import { watchTheme } from "@/lib/theme";
 // Configures the generated SDK client (base URL, cookies, refresh) once.
 import "@/lib/api-client";
 
@@ -55,6 +56,9 @@ function DeferredToaster() {
  */
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(makeQueryClient);
+
+  // Follows the OS while the theme is System, on every page (FR-SHELL-06).
+  useEffect(() => watchTheme(), []);
 
   return (
     <QueryClientProvider client={queryClient}>
