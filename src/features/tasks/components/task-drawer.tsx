@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { ErrorState } from "@/components/feedback/error-state";
+import { SubtaskSection } from "@/features/subtasks/components/subtask-section";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiError } from "@/lib/api-error";
@@ -109,6 +110,7 @@ function returnFocus(taskId: string | null): void {
  *       <TaskDrawer.Title />
  *       <TaskDrawer.Fields />
  *       <TaskDrawer.Description />
+ *       <TaskDrawer.Subtasks />
  *     </TaskDrawer.Body>
  *     <TaskDrawer.Footer>
  *       <TaskDrawer.Delete />
@@ -318,5 +320,6 @@ TaskDrawer.Body = Body;
 TaskDrawer.Title = Title;
 TaskDrawer.Fields = Fields;
 TaskDrawer.Description = TaskDescriptionField;
+TaskDrawer.Subtasks = SubtaskSection;
 TaskDrawer.Footer = DrawerFooter;
 TaskDrawer.Delete = DeleteTaskButton;
