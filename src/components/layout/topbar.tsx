@@ -9,7 +9,10 @@
  */
 export function StatusSlot({ children }: { children?: React.ReactNode }) {
   return (
-    <div data-slot="status" className="hidden w-28 shrink-0 justify-end md:flex">
+    <div
+      data-slot="status"
+      className="hidden w-28 shrink-0 justify-end md:flex"
+    >
       {children}
     </div>
   );

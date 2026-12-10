@@ -26,7 +26,7 @@ export default function AppError({
   }, [error]);
 
   return (
-    <div className="px-4 md:px-6 pt-8">
+    <div className="px-4 pt-8 md:px-6">
       <StateLayout
         icon={TriangleAlertIcon}
         title={APP_ERROR_TITLE}

@@ -67,7 +67,7 @@ export function SettingsPage() {
 function SettingsPageSkeleton() {
   return (
     <>
-      <div className="flex min-h-14 items-center px-4 md:px-6 pt-5 pb-3">
+      <div className="flex min-h-14 items-center px-4 pt-5 pb-3 md:px-6">
         <Skeleton className="h-6 w-32" />
       </div>
       <div className={COLUMN}>

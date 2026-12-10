@@ -23,7 +23,7 @@ export function ProjectListPage() {
   return (
     <>
       <PageHeader title="Projects" actions={<NewProjectButton />} />
-      <div className="px-4 md:px-6 pb-6">
+      <div className="px-4 pb-6 md:px-6">
         <QueryBoundary
           query={query}
           skeleton={<ProjectGridSkeleton />}

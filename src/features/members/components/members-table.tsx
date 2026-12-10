@@ -41,7 +41,8 @@ const ROW = cn(
 );
 const CELL = "px-4 max-md:px-0";
 /** A stacked row's field: the label before the value, phones only. */
-const STACKED_FIELD = "max-md:col-span-2 max-md:flex max-md:items-center max-md:gap-2";
+const STACKED_FIELD =
+  "max-md:col-span-2 max-md:flex max-md:items-center max-md:gap-2";
 
 function StackedLabel({ children }: { children: string }) {
   return (

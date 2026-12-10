@@ -79,7 +79,7 @@ function Topbar({ children }: { children: React.ReactNode }) {
 
 function Main({ children }: { children: React.ReactNode }) {
   return (
-    <main className="col-span-2 col-start-1 row-start-2 mx-2 mb-2 flex md:col-span-1 md:col-start-2 md:ml-0 min-h-0 min-w-0 flex-col overflow-auto rounded-3xl bg-surface shadow-panel">
+    <main className="col-span-2 col-start-1 row-start-2 mx-2 mb-2 flex min-h-0 min-w-0 flex-col overflow-auto rounded-3xl bg-surface shadow-panel md:col-span-1 md:col-start-2 md:ml-0">
       {children}
     </main>
   );

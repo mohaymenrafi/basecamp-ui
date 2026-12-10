@@ -36,10 +36,7 @@ export function MobileNav({ children }: { children: React.ReactNode }) {
           <MenuIcon />
         </Button>
       </SheetTrigger>
-      <SheetContent
-        side="left"
-        className="w-[min(288px,85vw)] md:hidden"
-      >
+      <SheetContent side="left" className="w-[min(288px,85vw)] md:hidden">
         <SheetTitle className="sr-only">Navigation</SheetTitle>
         <SheetDescription className="sr-only">
           Projects and the links of the open project.
