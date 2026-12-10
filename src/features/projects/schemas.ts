@@ -19,3 +19,6 @@ export const createProjectSchema = z.object({
 
 export type CreateProjectValues = z.input<typeof createProjectSchema>;
 export type CreateProjectOutput = z.output<typeof createProjectSchema>;
+
+/** Project settings (PRD 11.13): the same rules as create. */
+export const updateProjectSchema = createProjectSchema;
