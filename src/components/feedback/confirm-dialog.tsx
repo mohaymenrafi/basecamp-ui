@@ -23,6 +23,11 @@ type ConfirmDialogProps = {
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Runs before focus returns to the trigger. Call `preventDefault()` and
+   * focus another element when the confirmed action removed the trigger.
+   */
+  onCloseAutoFocus?: (event: Event) => void;
 };
 
 /**
@@ -38,13 +43,14 @@ export function ConfirmDialog({
   trigger,
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {trigger ? (
         <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       ) : null}
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>

@@ -45,6 +45,14 @@ const selectTriggerVariants = cva(
   },
 );
 
+/**
+ * Inline selects (the drawer properties, the members Role cell): no key shape
+ * at rest, `fill-hover` on hover and `fill-selected` while open. The value and
+ * chevron mark them as controls.
+ */
+const INLINE_SELECT_TRIGGER =
+  "h-7 w-auto max-w-full min-w-0 gap-1.5 bg-transparent px-2 shadow-none hover:bg-fill-hover data-[state=open]:bg-fill-selected data-[state=open]:shadow-none pointer-coarse:h-10 pointer-coarse:text-body";
+
 function SelectTrigger({
   className,
   size,
@@ -148,6 +156,7 @@ function SelectSeparator({
 }
 
 export {
+  INLINE_SELECT_TRIGGER,
   Select,
   SelectGroup,
   SelectValue,

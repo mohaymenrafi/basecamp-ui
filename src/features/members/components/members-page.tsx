@@ -17,6 +17,9 @@ import { membersOptions } from "../queries";
 import { selectSortedMembers } from "../sort";
 import { AddMemberDialog } from "./add-member-dialog";
 import { MembersTable, MembersTableSkeleton } from "./members-table";
+import { MembersViewerProvider } from "./members-viewer";
+import { ActionsCell } from "./remove-member-button";
+import { RoleCell } from "./role-select";
 
 function selectUserId(user: CurrentUser): ID {
   return user.id;
@@ -75,7 +78,21 @@ export function MembersPage() {
               forbidden="not-found"
             >
               {(members) => (
-                <MembersTable members={members} currentUserId={currentUserId} />
+                <MembersViewerProvider
+                  value={{
+                    projectId,
+                    projectName: project.name,
+                    role: project.myRole,
+                    currentUserId,
+                  }}
+                >
+                  <MembersTable
+                    members={members}
+                    currentUserId={currentUserId}
+                    RoleCell={RoleCell}
+                    ActionsCell={ActionsCell}
+                  />
+                </MembersViewerProvider>
               )}
             </QueryBoundary>
           </div>

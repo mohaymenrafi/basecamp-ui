@@ -29,10 +29,10 @@ function EmptyActionsCell() {
 /** The table frame (design system 7.3 and 11): max 1200 px, raised card. */
 const FRAME =
   "max-w-300 overflow-x-auto rounded-xl bg-raised shadow-card scrollbar-thin";
-const TABLE = "w-full min-w-190 table-fixed border-collapse text-left";
+const TABLE = "w-full min-w-195 table-fixed border-collapse text-left";
 const HEAD_ROW = "h-9 border-b border-line";
 const HEAD_CELL = "px-4 text-caption font-normal text-ink-muted";
-const ROW = "h-12 border-b border-line last:border-b-0";
+const ROW = "group h-12 border-b border-line last:border-b-0";
 const CELL = "px-4";
 
 function Columns() {
@@ -40,7 +40,7 @@ function Columns() {
     <colgroup>
       <col />
       <col className="w-[32%]" />
-      <col className="w-28" />
+      <col className="w-32" />
       <col className="w-32" />
       <col className="w-24" />
     </colgroup>
