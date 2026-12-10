@@ -1,6 +1,6 @@
 import type { Route } from "next";
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { FooterLink } from "./footer-link";
 
 /** The card surface shared by every auth screen (design decision 6). */
 export const AUTH_CARD_CLASS = "rounded-3xl bg-raised p-6 shadow-panel md:p-8";
@@ -40,18 +40,5 @@ export function AuthCard({
       </section>
       {footerLink ? <FooterLink {...footerLink} /> : null}
     </>
-  );
-}
-
-export function FooterLink({ href, label }: { href: Route; label: string }) {
-  return (
-    <p className="mt-5 text-center">
-      <Link
-        href={href}
-        className="rounded-sm font-semibold text-primary underline-offset-4 hover:underline"
-      >
-        {label}
-      </Link>
-    </p>
   );
 }

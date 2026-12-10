@@ -52,3 +52,25 @@ export const registerSchema = z
 
 export type RegisterValues = z.input<typeof registerSchema>;
 export type RegisterOutput = z.output<typeof registerSchema>;
+
+/** Forgot password (PRD 11.3). */
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().pipe(z.email(AUTH_MESSAGES.email)),
+});
+
+export type ForgotPasswordValues = z.input<typeof forgotPasswordSchema>;
+export type ForgotPasswordOutput = z.output<typeof forgotPasswordSchema>;
+
+/** Reset password (PRD 11.4): the same password and confirm rules as register. */
+export const resetPasswordSchema = z
+  .object({
+    password,
+    confirmPassword: z.string(),
+  })
+  .refine((values) => values.confirmPassword === values.password, {
+    message: AUTH_MESSAGES.passwordMismatch,
+    path: ["confirmPassword"],
+  });
+
+export type ResetPasswordValues = z.input<typeof resetPasswordSchema>;
+export type ResetPasswordOutput = z.output<typeof resetPasswordSchema>;
