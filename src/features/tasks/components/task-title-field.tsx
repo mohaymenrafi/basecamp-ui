@@ -6,10 +6,8 @@ import { useFieldSizing } from "@/lib/use-field-sizing";
 import { cn } from "@/lib/utils";
 import type { DrawerTask } from "../queries";
 import { TASK_SAVE_ERROR, useUpdateTask } from "../mutations";
+import { TITLE_MAX_LENGTH, taskTitleSchema } from "../schemas";
 import { useDrawerTask, useTaskDrawer } from "./task-drawer-context";
-
-/** The API title limit (PRD 11.10 field limits). */
-const TITLE_MAX_LENGTH = 250;
 
 /**
  * Marks an element whose Escape cancels an edit: the drawer ignores that
@@ -21,7 +19,7 @@ export const DRAWER_EDITING_ATTRIBUTE = "data-drawer-editing";
  * Shared by the button and the textarea, so switching modes moves nothing
  * (design decision 4). The negative margin keeps the text on the content edge.
  */
-const TITLE_BOX =
+export const TITLE_BOX =
   "-mx-1.5 block w-[calc(100%+0.75rem)] rounded-md px-1.5 py-1 text-left text-title font-semibold text-ink wrap-anywhere";
 
 function selectTitle(task: DrawerTask): string {
@@ -29,9 +27,8 @@ function selectTitle(task: DrawerTask): string {
 }
 
 function validate(title: string): string | null {
-  if (!title) return "Enter a title.";
-  if (title.length > TITLE_MAX_LENGTH) return "Use 250 characters or fewer.";
-  return null;
+  const result = taskTitleSchema.safeParse(title);
+  return result.success ? null : (result.error.issues[0]?.message ?? null);
 }
 
 /**

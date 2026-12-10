@@ -1,5 +1,6 @@
 import {
   createTask,
+  deleteTask,
   getTask,
   listTasks,
   updateTask,
@@ -62,4 +63,12 @@ export async function createTaskRequest(
 ): Promise<Task> {
   const result = await createTask({ path: { projectId }, body: input });
   return unwrap(result).task;
+}
+
+/** `DELETE /projects/:projectId/tasks/:taskId`. It also deletes the subtasks. */
+export async function deleteTaskRequest(
+  projectId: ID,
+  taskId: ID,
+): Promise<void> {
+  await deleteTask({ path: { projectId, taskId } });
 }

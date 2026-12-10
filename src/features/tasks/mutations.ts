@@ -6,6 +6,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { authKeys } from "@/features/auth/queries";
+import { isApiError } from "@/lib/api-error";
 import { notify } from "@/lib/notify";
 import {
   isForbidden,
@@ -20,15 +21,19 @@ import type {
   TaskStatus,
 } from "@/types/api";
 import {
+  type CreateTaskInput,
   createTaskRequest,
+  deleteTaskRequest,
   updateTaskRequest,
   type UpdateTaskInput,
 } from "./api";
 import {
   getTaskSnapshot,
+  insertCreatedTask,
   insertTask,
   patchTaskInCaches,
   removeTask,
+  removeTaskDetail,
   replaceTask,
   restoreTaskSnapshot,
   tempTaskId,
@@ -40,6 +45,12 @@ export const TASK_MOVE_ERROR = "The task did not move. Try again.";
 
 /** A failed title or assignee change in the drawer (PRD 17.3). */
 export const TASK_SAVE_ERROR = "The change was not saved. Try again.";
+
+/** The 404 toast (FR-TASK-09). */
+export const TASK_MISSING_MESSAGE = "This task does not exist or was deleted.";
+
+/** The delete toast (FR-TASK-06). */
+export const TASK_DELETED_MESSAGE = "Task deleted.";
 
 export interface UpdateTaskVariables {
   taskId: ID;
@@ -201,4 +212,75 @@ export async function saveTaskDescription(
     if (isForbidden(error)) showMutationError(queryClient, error, projectId);
     throw error;
   }
+}
+
+/**
+ * Create from the drawer (FR-TASK-07, design decision 2). Not optimistic: the
+ * button shows a spinner instead of a pending card. On success the task goes
+ * on the board with a zero `subtaskCount` and the list queries refetch. The
+ * form shows the errors itself (`applyCreateTaskError`).
+ */
+export function useCreateTaskWithDetails(projectId: ID) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: CreateTaskInput) => createTaskRequest(projectId, input),
+    meta: { handlesErrors: true, projectId },
+    onSuccess: (task) => {
+      insertCreatedTask(queryClient, projectId, task);
+      void queryClient.invalidateQueries({
+        queryKey: taskKeys.lists(projectId),
+      });
+    },
+  });
+}
+
+/** Takes a deleted (or already gone) task out of every cache. */
+function dropTask(queryClient: QueryClient, projectId: ID, taskId: ID): void {
+  removeTask(queryClient, projectId, taskId);
+  removeTaskDetail(queryClient, projectId, taskId);
+  void queryClient.invalidateQueries({ queryKey: taskKeys.lists(projectId) });
+}
+
+/**
+ * Delete a task (FR-TASK-06, PRD 14.3, design decision 3). Not optimistic:
+ * the card leaves once the server confirms. The caller closes the drawer.
+ * A 404 means the task is gone already: it leaves the caches too, with the
+ * 404 copy. Other errors follow the global rules (a 403 refreshes the role).
+ */
+export function useDeleteTask(projectId: ID) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (taskId: ID) => deleteTaskRequest(projectId, taskId),
+    meta: { handlesErrors: true, projectId },
+    onSuccess: async (_data, taskId) => {
+      // A detail fetch in flight must not write the task back.
+      await queryClient.cancelQueries({
+        queryKey: taskKeys.detail(projectId, taskId),
+        exact: true,
+      });
+      dropTask(queryClient, projectId, taskId);
+      notify.success(TASK_DELETED_MESSAGE);
+    },
+    onError: (error, taskId) => {
+      if (isApiError(error) && error.status === 404) {
+        dropTask(queryClient, projectId, taskId);
+        notify.error(TASK_MISSING_MESSAGE);
+        return;
+      }
+      if (
+        isApiError(error) &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        error.status !== 403 &&
+        error.status !== 429
+      ) {
+        // A 4xx the global rules leave silent.
+        notify.error(error.message);
+        return;
+      }
+      showMutationError(queryClient, error, projectId);
+    },
+  });
 }

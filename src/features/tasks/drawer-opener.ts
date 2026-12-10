@@ -9,6 +9,12 @@ import { taskParam } from "./search-params";
 export const TASK_CARD_ATTRIBUTE = "data-task-id";
 
 /**
+ * Marks the element that takes focus after a close when neither the opener
+ * nor the task's card is there any more, for example after a delete.
+ */
+export const DRAWER_FOCUS_FALLBACK_ATTRIBUTE = "data-drawer-focus-fallback";
+
+/**
  * The element that opened the drawer. Cards are not Radix triggers, so the
  * drawer gives focus back by hand when it closes (design decision 1).
  */
@@ -22,8 +28,9 @@ export function takeDrawerOpener(): HTMLElement | null {
 }
 
 /**
- * Opens a task in the drawer and remembers the focused element. A new
- * history entry, so Back closes the drawer (design decision 1).
+ * Opens a task in the drawer, or create mode with `NEW_TASK`, and remembers
+ * the focused element. A new history entry, so Back closes the drawer
+ * (design decision 1).
  */
 export function useOpenTask(): (taskId: ID) => void {
   const [, setTask] = useQueryState("task", taskParam);
