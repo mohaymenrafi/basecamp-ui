@@ -134,7 +134,10 @@ function SelectItem({
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      {/* Children (an icon and a label) sit inside this span, so it needs its own gap. */}
+      <SelectPrimitive.ItemText asChild>
+        <span className="flex min-w-0 items-center gap-2">{children}</span>
+      </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="ml-auto">
         <CheckIcon className="size-4 text-ink" />
       </SelectPrimitive.ItemIndicator>
