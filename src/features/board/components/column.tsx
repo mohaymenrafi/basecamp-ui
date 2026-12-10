@@ -59,6 +59,7 @@ export const Column = memo(function Column({
         <DraggableTaskCard
           key={task.id}
           task={task}
+          projectId={projectId}
           onOpen={onOpenTask}
           selected={task.id === openTaskId}
         />
