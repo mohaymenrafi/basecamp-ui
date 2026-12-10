@@ -21,6 +21,7 @@ import { membersOptions } from "@/features/members/queries";
 import { projectQueryOptions } from "@/features/projects/queries";
 import { BOARD_TASK_LIMIT } from "@/features/tasks/api";
 import { TaskDrawer } from "@/features/tasks/components/task-drawer";
+import { ViewSwitch } from "@/features/tasks/components/view-switch";
 import {
   DRAWER_FOCUS_FALLBACK_ATTRIBUTE,
   useOpenTask,
@@ -90,7 +91,11 @@ export function BoardPage() {
         {(project) => (
           <>
             <DocumentTitle page="Board" project={project.name} />
-            <PageHeader title={project.name} actions={<NewTaskButton />} />
+            <PageHeader
+              title={project.name}
+              switcher={<ViewSwitch projectId={projectId} current="board" />}
+              actions={<NewTaskButton />}
+            />
             <BoardFilters projectId={projectId} />
             <BoardArea>
               <QueryBoundary

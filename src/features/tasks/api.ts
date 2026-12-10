@@ -25,6 +25,20 @@ export async function fetchBoardTasks(
   return toPage(unwrap(result), "tasks");
 }
 
+/** The query a list view page sends (`toListQuery`). */
+export type ListTasksQuery = NonNullable<
+  Parameters<typeof listTasks>[0]["query"]
+>;
+
+/** One page of the list view (FR-LIST-01 to FR-LIST-03). */
+export async function fetchTaskListPage(
+  projectId: ID,
+  query: ListTasksQuery,
+): Promise<Page<TaskListItem>> {
+  const result = await listTasks({ path: { projectId }, query });
+  return toPage(unwrap(result), "tasks");
+}
+
 /**
  * `GET /projects/:projectId/tasks/:taskId`: the task with its `subtasks` and
  * `subtaskCount` (D-19).
