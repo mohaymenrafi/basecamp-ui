@@ -33,7 +33,7 @@ export function DrawerHeader({
         </SheetClose>
         {heading}
       </div>
-      {/* Copy link (`board-card-actions`). */}
+      {/* Copy link and any extras. */}
       <div className="flex items-center gap-1">{children}</div>
     </div>
   );
