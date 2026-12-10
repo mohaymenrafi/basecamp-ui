@@ -24,23 +24,34 @@ describe("list search params", () => {
 });
 
 describe("toListQuery", () => {
-  const base = { status: null, assignee: null, sort: "-updatedAt", page: 1 } as const;
+  const base = {
+    status: null,
+    assignee: null,
+    sort: "-updatedAt",
+    page: 1,
+  } as const;
 
   it("always sends sort and the page size, and no empty filters", () => {
-    expect(toListQuery(base, ME)).toEqual({ page: 1, limit: 20, sort: "-updatedAt" });
+    expect(toListQuery(base, ME)).toEqual({
+      page: 1,
+      limit: 20,
+      sort: "-updatedAt",
+    });
   });
 
   it("sends the current user's id for Me and keeps unassigned", () => {
     expect(toListQuery({ ...base, assignee: "me" }, ME).assignedTo).toBe(ME);
-    expect(toListQuery({ ...base, assignee: "unassigned" }, ME).assignedTo).toBe(
-      "unassigned",
-    );
+    expect(
+      toListQuery({ ...base, assignee: "unassigned" }, ME).assignedTo,
+    ).toBe("unassigned");
   });
 
   it("sends the status filter", () => {
-    expect(toListQuery({ ...base, status: "done", page: 2 }, ME)).toMatchObject({
-      status: "done",
-      page: 2,
-    });
+    expect(toListQuery({ ...base, status: "done", page: 2 }, ME)).toMatchObject(
+      {
+        status: "done",
+        page: 2,
+      },
+    );
   });
 });
