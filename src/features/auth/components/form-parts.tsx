@@ -10,6 +10,11 @@ import { cn } from "@/lib/utils";
 
 type InputProps = Omit<React.ComponentProps<typeof Input>, "size" | "id">;
 
+type PasswordInputProps = InputProps & {
+  /** `lg` (40 px) on the auth pages, `md` (36 px) in app forms. */
+  size?: "md" | "lg";
+};
+
 interface FieldProps {
   label: string;
   /** The field error message, if any. */
@@ -55,7 +60,12 @@ export function Field({ label, error, children }: FieldProps) {
  * A password input with a show/hide toggle inside it. A pointer press on the
  * toggle keeps focus and the caret in the input.
  */
-export function PasswordInput({ className, ref, ...props }: InputProps) {
+export function PasswordInput({
+  className,
+  ref,
+  size = "lg",
+  ...props
+}: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -82,7 +92,7 @@ export function PasswordInput({ className, ref, ...props }: InputProps) {
       <Input
         {...props}
         ref={setRefs}
-        size="lg"
+        size={size}
         type={visible ? "text" : "password"}
         className={cn("pr-10", className)}
       />
@@ -90,7 +100,10 @@ export function PasswordInput({ className, ref, ...props }: InputProps) {
         type="button"
         variant="ghost"
         size="icon-sm"
-        className="absolute top-1.5 right-1.5 text-ink-muted"
+        className={cn(
+          "absolute right-1.5 text-ink-muted",
+          size === "lg" ? "top-1.5" : "top-1 pointer-coarse:top-1.5",
+        )}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
         // Keep focus in the input when the toggle is pressed with a pointer.
