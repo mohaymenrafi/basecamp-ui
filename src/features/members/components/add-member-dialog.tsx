@@ -38,6 +38,9 @@ import {
 } from "../schemas";
 import { ROLE_LABEL } from "./role-badge";
 
+/** Marks "Add member", which takes focus when a removed row's button is gone. */
+export const ADD_MEMBER_FOCUS_ATTRIBUTE = "data-add-member";
+
 /**
  * "Add member" and its dialog (FR-MEM-03). The caller shows it only when
  * `can(role, "member.add")`. The trigger is a `DialogTrigger`, so Radix
@@ -49,7 +52,7 @@ export function AddMemberDialog({ projectId }: { projectId: ID }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button {...{ [ADD_MEMBER_FOCUS_ATTRIBUTE]: "" }}>
           <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
           Add member
         </Button>
