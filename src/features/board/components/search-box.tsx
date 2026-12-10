@@ -23,7 +23,7 @@ export function SearchBox() {
   const clear = () => void setQ(null);
 
   return (
-    <div className="relative w-60 shrink-0">
+    <div className="relative min-w-0 flex-1 md:w-60 md:flex-none">
       <SearchIcon
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-muted"

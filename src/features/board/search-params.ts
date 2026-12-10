@@ -1,5 +1,6 @@
-import { parseAsString } from "nuqs";
+import { parseAsString, parseAsStringLiteral } from "nuqs";
 import { taskParam } from "@/features/tasks/search-params";
+import { BOARD_STATUSES } from "./columns";
 
 /**
  * The board's URL state (PRD 9.1). `task` opens the task drawer. `q` and
@@ -19,3 +20,12 @@ export const boardFilterParams = {
   q: boardSearchParams.q,
   assignee: boardSearchParams.assignee,
 };
+
+/**
+ * The column a phone shows (`responsive-layout` design decision 2). It
+ * replaces the history entry, so switching tabs does not fill the back
+ * button. An unknown value falls back to Backlog.
+ */
+export const boardColumnParam = parseAsStringLiteral(BOARD_STATUSES)
+  .withDefault("backlog")
+  .withOptions({ history: "replace" });

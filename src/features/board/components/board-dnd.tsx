@@ -26,6 +26,7 @@ import { useUpdateTask } from "@/features/tasks/mutations";
 import type { ID, TaskListItem, TaskStatus } from "@/types/api";
 import { BOARD_STATUSES, STATUS_LABEL } from "../columns";
 import type { DragData } from "./draggable-card";
+import { TAB_DROP_PREFIX } from "./status-tabs";
 import { TaskCardOverlay } from "./task-card";
 
 /** Marks the board area, the one element that auto-scrolls (decision 1). */
@@ -33,6 +34,18 @@ export const BOARD_SCROLL_ATTRIBUTE = "data-board-scroll";
 
 function isStatus(id: UniqueIdentifier | undefined): id is TaskStatus {
   return BOARD_STATUSES.includes(id as TaskStatus);
+}
+
+/**
+ * The status a drop target stands for: a lane id is the status itself, and a
+ * phone status tab is `tab:<status>` (`responsive-layout` decision 2).
+ */
+function targetStatus(id: UniqueIdentifier | undefined): TaskStatus | null {
+  const raw =
+    typeof id === "string" && id.startsWith(TAB_DROP_PREFIX)
+      ? id.slice(TAB_DROP_PREFIX.length)
+      : id;
+  return isStatus(raw) ? raw : null;
 }
 
 function dragTask(data: { current?: unknown } | undefined): TaskListItem {
@@ -118,14 +131,18 @@ const screenReaderInstructions: ScreenReaderInstructions = {
 
 const announcements: Announcements = {
   onDragStart: ({ active }) => `Picked up ${dragTask(active.data).title}.`,
-  onDragOver: ({ active, over }) =>
-    isStatus(over?.id)
-      ? `${dragTask(active.data).title} is over ${STATUS_LABEL[over.id]}.`
-      : undefined,
-  onDragEnd: ({ active, over }) =>
-    isStatus(over?.id)
-      ? `${dragTask(active.data).title} moved to ${STATUS_LABEL[over.id]}.`
-      : "Move cancelled.",
+  onDragOver: ({ active, over }) => {
+    const status = targetStatus(over?.id);
+    return status
+      ? `${dragTask(active.data).title} is over ${STATUS_LABEL[status]}.`
+      : undefined;
+  },
+  onDragEnd: ({ active, over }) => {
+    const status = targetStatus(over?.id);
+    return status
+      ? `${dragTask(active.data).title} moved to ${STATUS_LABEL[status]}.`
+      : "Move cancelled.";
+  },
   onDragCancel: () => "Move cancelled.",
 };
 
@@ -225,9 +242,9 @@ export function BoardDnd({ projectId, children }: BoardDndProps) {
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     setActiveDrag(null);
     const task = dragTask(active.data);
-    const status = over?.id;
+    const status = targetStatus(over?.id);
     // A drop on its own lane sends nothing: there is no order (FR-BOARD-05).
-    if (!isStatus(status) || status === task.status) return;
+    if (!status || status === task.status) return;
     updateTask.mutate({ taskId: task.id, patch: { status } });
   };
 

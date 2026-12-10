@@ -7,6 +7,7 @@ import { can } from "@/lib/permissions";
 import type { Member } from "@/types/api";
 import { useRemoveMember } from "../mutations";
 import { ADD_MEMBER_FOCUS_ATTRIBUTE } from "./add-member-dialog";
+import { HOVER_REVEAL } from "@/lib/hover-reveal";
 import { targetContext, useMembersViewer } from "./members-viewer";
 
 /**
@@ -52,7 +53,7 @@ function RemoveMemberButton({ member }: { member: Member }) {
           size="sm"
           data-remove-member={member.user.id}
           aria-label={`Remove ${username}`}
-          className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+          className={HOVER_REVEAL}
         >
           <UserMinusIcon aria-hidden="true" data-icon="inline-start" />
           Remove

@@ -11,7 +11,7 @@ import { ChangePasswordForm } from "./change-password-form";
 import { ProfileSection } from "./profile-section";
 
 /** The same 640 px column as project settings (design decision 2). */
-const COLUMN = "flex max-w-160 flex-col gap-6 px-6 pb-6";
+const COLUMN = "flex max-w-160 flex-col gap-6 px-4 md:px-6 pb-6";
 
 /** The user's own profile and password change (PRD 11.14). */
 export function AccountPage() {
