@@ -6,6 +6,7 @@ import { ThemeScript } from "@/components/theme-script";
 import { env } from "@/lib/env";
 import { THEME_COLORS } from "@/lib/theme";
 import { WebVitals } from "@/lib/web-vitals";
+import { WebVitalsDebug } from "@/lib/web-vitals-debug";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -49,7 +50,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             builds only: on Vercel the script and endpoint are same-origin, so
             the CSP allows them. Development logs to the console instead. */}
         {process.env.NODE_ENV === "production" ? <SpeedInsights /> : null}
-        {process.env.NODE_ENV === "development" ? <WebVitals /> : null}
+        {process.env.NODE_ENV === "development" ? (
+          <>
+            <WebVitals />
+            <WebVitalsDebug />
+          </>
+        ) : null}
       </body>
     </html>
   );
