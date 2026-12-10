@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { Blaze } from "@/components/blaze";
 import {
+  INLINE_SELECT_TRIGGER,
   Select,
   SelectContent,
   SelectItem,
@@ -22,14 +23,6 @@ import { useDrawerTask, useTaskDrawer } from "./task-drawer-context";
 
 /** Radix Select items cannot have an empty value. */
 const UNASSIGNED = "unassigned";
-
-/**
- * Inline selects (design decision 6): no key shape at rest, `fill-hover` on
- * hover and `fill-selected` while open. The value and chevron mark them as
- * controls.
- */
-const INLINE_TRIGGER =
-  "h-7 w-auto max-w-full min-w-0 gap-1.5 bg-transparent px-2 shadow-none hover:bg-fill-hover data-[state=open]:bg-fill-selected data-[state=open]:shadow-none pointer-coarse:h-10 pointer-coarse:text-body";
 
 /** A 36 px row: a 96 px label column and the control. */
 function PropertyRow({
@@ -75,7 +68,10 @@ export function StatusPicker({
           if (next !== value) onChange(next as TaskStatus);
         }}
       >
-        <SelectTrigger aria-labelledby={labelId} className={INLINE_TRIGGER}>
+        <SelectTrigger
+          aria-labelledby={labelId}
+          className={INLINE_SELECT_TRIGGER}
+        >
           <SelectValue>
             <Blaze status={value} />
             <span className="truncate">{STATUS_LABEL[value]}</span>
@@ -159,7 +155,10 @@ export function AssigneePicker({
           if (member) onChange(toUserSummary(member));
         }}
       >
-        <SelectTrigger aria-labelledby={labelId} className={INLINE_TRIGGER}>
+        <SelectTrigger
+          aria-labelledby={labelId}
+          className={INLINE_SELECT_TRIGGER}
+        >
           {/* The current assignee shows even before the members load, or
               after they left the project. */}
           <SelectValue>

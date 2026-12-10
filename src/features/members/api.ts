@@ -1,6 +1,8 @@
 import {
   addMember as addMemberRequest,
   listMembers,
+  removeMember as removeMemberRequest,
+  updateMember as updateMemberRequest,
 } from "@/api/generated/sdk.gen";
 import { unwrap } from "@/lib/api-client";
 import type { ID, Member } from "@/types/api";
@@ -25,4 +27,20 @@ export async function addMember(
   input: AddMemberInput,
 ): Promise<{ id: ID }> {
   return unwrap(await addMemberRequest({ path: { projectId }, body: input }));
+}
+
+/** Change a role (PRD 13.4). `userId` is `member.user.id` (FR-MEM-08). */
+export async function updateMemberRole(
+  projectId: ID,
+  userId: ID,
+  role: AddableRole,
+): Promise<void> {
+  unwrap(
+    await updateMemberRequest({ path: { projectId, userId }, body: { role } }),
+  );
+}
+
+/** Remove a member (PRD 13.4). `userId` is `member.user.id` (FR-MEM-08). */
+export async function removeMember(projectId: ID, userId: ID): Promise<void> {
+  unwrap(await removeMemberRequest({ path: { projectId, userId } }));
 }
