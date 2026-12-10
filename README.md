@@ -25,6 +25,15 @@ The app expects the API from the `project-camp` repo at `http://localhost:8000`.
 | `pnpm check:contrast`                | WCAG contrast check of the design tokens  |
 | `pnpm api:pull`, `pnpm api:generate` | Pull the API spec and regenerate the SDK  |
 
+## Demo account
+
+"Try the demo" on the login screen logs in as the seeded demo user `alice`. Its password
+(`Password123!`) is public on purpose, so anyone can try the app without signing up. The
+button shows only when `NEXT_PUBLIC_DEMO_USERNAME` and `NEXT_PUBLIC_DEMO_PASSWORD` are set.
+
+Visitors share the demo data and can change it. To restore it, rerun the backend seed
+(`pnpm seed:docker` in `project-camp`). The seed touches only `@seed.test` users.
+
 ## Incidents
 
 One line per production incident: date, cause, fix.

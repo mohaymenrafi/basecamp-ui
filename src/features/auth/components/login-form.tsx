@@ -1,6 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +10,7 @@ import { applyLoginError } from "../form-errors";
 import { isEmailNotVerified, useLogin } from "../mutations";
 import { loginSchema, type LoginOutput, type LoginValues } from "../schemas";
 import { AuthCard } from "./auth-card";
+import { DemoLoginButton } from "./demo-login-button";
 import { Field, FormError, PasswordInput } from "./form-parts";
 
 export function LoginForm() {
@@ -18,12 +21,19 @@ export function LoginForm() {
   });
   const { errors } = form.formState;
   const login = useLogin();
+  // Which button started the running login, so only that one shows a spinner.
+  const [source, setSource] = useState<"form" | "demo">("form");
 
   // Stay busy while the app navigates away after success or an unverified email.
   const busy =
     login.isPending || login.isSuccess || isEmailNotVerified(login.error);
 
-  const onSubmit = form.handleSubmit((values) => {
+  function startLogin(
+    values: { identifier: string; password: string },
+    from: "form" | "demo",
+  ) {
+    setSource(from);
+    form.clearErrors("root");
     // Read at submit time, not with `useSearchParams`: the page stays static
     // and the form is in the prerendered HTML (design decision 1).
     const redirect = new URLSearchParams(window.location.search).get(
@@ -33,7 +43,9 @@ export function LoginForm() {
       { ...values, redirect },
       { onError: (error) => applyLoginError(form, error) },
     );
-  });
+  }
+
+  const onSubmit = form.handleSubmit((values) => startLogin(values, "form"));
 
   return (
     <AuthCard
@@ -57,7 +69,21 @@ export function LoginForm() {
               />
             )}
           </Field>
-          <Field label="Password" error={errors.password?.message}>
+          <Field
+            label="Password"
+            error={errors.password?.message}
+            labelAside={
+              <Link
+                href="/forgot-password"
+                // Keep focus in the field: a blur would show its error and
+                // shift the layout under the pointer before the click lands.
+                onPointerDown={(event) => event.preventDefault()}
+                className="rounded-sm text-small text-primary underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            }
+          >
             {(control) => (
               <PasswordInput
                 {...control}
@@ -69,9 +95,20 @@ export function LoginForm() {
         </div>
         <div className="mt-6">
           <FormError message={errors.root?.server?.message} />
-          <Button type="submit" size="lg" className="w-full" loading={busy}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={busy && source === "form"}
+            disabled={busy}
+          >
             Log in
           </Button>
+          <DemoLoginButton
+            onLogin={(credentials) => startLogin(credentials, "demo")}
+            loading={busy && source === "demo"}
+            disabled={busy}
+          />
         </div>
       </form>
     </AuthCard>
