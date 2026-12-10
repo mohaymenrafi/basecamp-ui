@@ -95,16 +95,18 @@ mobile throttling (4× CPU slowdown, 150 ms round trip, 1.6 Mbps), median of 3 r
 The method, the desktop numbers and the raw data are in
 [`docs/perf/lab-2026-12-10.md`](docs/perf/lab-2026-12-10.md).
 
-| Route       | LCP      | CLS   | Interaction           | JS transferred |
-| ----------- | -------- | ----- | --------------------- | -------------- |
-| `/login`    | 432 ms   | 0     |                       | 404 KB         |
-| `/projects` | 2,328 ms | 0.029 |                       | 501 KB         |
-| Board       | 2,396 ms | 0.125 | Open a task: 48 ms    | 513 KB         |
+| Route       | LCP      | CLS | Interaction        | JS transferred |
+| ----------- | -------- | --- | ------------------ | -------------- |
+| `/login`    | 432 ms   | 0   |                    | 404 KB         |
+| `/projects` | 2,332 ms | 0   |                    | 502 KB         |
+| Board       | 2,356 ms | 0   | Open a task: 40 ms | 514 KB         |
 
-LCP and the interaction are in the "good" range. Layout shift is not there yet: 0.125
-on the mobile board and 0.287 on `/projects` at desktop size, most likely where the
-loaded content replaces a skeleton of a different size. That is the next fix. Field
-data from Speed Insights and before/after studies of each optimization will follow.
+All three are in Google's "good" range. The first run found layout shift of 0.287 on
+`/projects` at desktop size and 0.125 on the mobile board: the sidebar's "New project"
+row jumped down when the project list loaded. Holding it back until the list arrives
+brought both to 0.006 and 0
+([PR 28](https://github.com/mohaymenrafi/basecamp-ui/pull/28)). Field data from Speed
+Insights and before/after studies of the other optimizations will follow.
 
 To look into a slow page, run `pnpm dev`, add `?vitals=debug` to any URL and open the
 console. It logs the LCP element, the INP target with its input delay, processing time

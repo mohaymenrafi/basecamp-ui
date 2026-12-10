@@ -1,0 +1,180 @@
+{
+  "mobile": {
+    "login": {
+      "lcp": 432,
+      "cls": 0,
+      "ttfb": 151,
+      "jsKB": 404,
+      "runs": [
+        {
+          "lcp": 516,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 404
+        },
+        {
+          "lcp": 424,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 404
+        },
+        {
+          "lcp": 432,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 404
+        }
+      ]
+    },
+    "projects": {
+      "lcp": 2332,
+      "cls": 0,
+      "ttfb": 151,
+      "jsKB": 502,
+      "runs": [
+        {
+          "lcp": 2396,
+          "cls": 0,
+          "ttfb": 152,
+          "js": 502
+        },
+        {
+          "lcp": 2332,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 502
+        },
+        {
+          "lcp": 2332,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 502
+        }
+      ]
+    },
+    "board": {
+      "lcp": 2356,
+      "cls": 0,
+      "ttfb": 151,
+      "jsKB": 514,
+      "runs": [
+        {
+          "lcp": 2364,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 514
+        },
+        {
+          "lcp": 2356,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 514
+        },
+        {
+          "lcp": 2348,
+          "cls": 0,
+          "ttfb": 151,
+          "js": 514
+        }
+      ]
+    },
+    "drawerOpenInteraction": {
+      "median": 40,
+      "runs": [
+        96,
+        40,
+        40
+      ]
+    }
+  },
+  "desktop": {
+    "login": {
+      "lcp": 24,
+      "cls": 0,
+      "ttfb": 5,
+      "jsKB": 404,
+      "runs": [
+        {
+          "lcp": 20,
+          "cls": 0,
+          "ttfb": 2,
+          "js": 404
+        },
+        {
+          "lcp": 24,
+          "cls": 0,
+          "ttfb": 5,
+          "js": 404
+        },
+        {
+          "lcp": 24,
+          "cls": 0,
+          "ttfb": 5,
+          "js": 404
+        }
+      ]
+    },
+    "projects": {
+      "lcp": 80,
+      "cls": 0.006,
+      "ttfb": 5,
+      "jsKB": 502,
+      "runs": [
+        {
+          "lcp": 80,
+          "cls": 0.006,
+          "ttfb": 5,
+          "js": 502
+        },
+        {
+          "lcp": 80,
+          "cls": 0.006,
+          "ttfb": 5,
+          "js": 502
+        },
+        {
+          "lcp": 68,
+          "cls": 0.006,
+          "ttfb": 6,
+          "js": 502
+        }
+      ]
+    },
+    "board": {
+      "lcp": 88,
+      "cls": 0,
+      "ttfb": 6,
+      "jsKB": 514,
+      "runs": [
+        {
+          "lcp": 88,
+          "cls": 0,
+          "ttfb": 6,
+          "js": 514
+        },
+        {
+          "lcp": 80,
+          "cls": 0,
+          "ttfb": 5,
+          "js": 514
+        },
+        {
+          "lcp": 88,
+          "cls": 0,
+          "ttfb": 6,
+          "js": 514
+        }
+      ]
+    },
+    "drawerOpenInteraction": {
+      "median": 24,
+      "runs": [
+        24,
+        24,
+        40
+      ]
+    }
+  },
+  "measuredAt": "2026-12-10T16:07:17.333Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36"
+}
