@@ -160,7 +160,8 @@ function TaskList({ projectId }: { projectId: ID }) {
 
   // A page beyond the last goes to the last page (FR-LIST-03).
   useEffect(() => {
-    if (outOfRange) void setParams({ page: totalPages }, { history: "replace" });
+    if (outOfRange)
+      void setParams({ page: totalPages }, { history: "replace" });
   }, [outOfRange, totalPages, setParams]);
 
   // Filter and sort changes reset the page in the same URL update (FR-LIST-01).
@@ -183,7 +184,10 @@ function TaskList({ projectId }: { projectId: ID }) {
           value={assignee}
           onChange={(value) => setFilter({ assignee: value })}
         />
-        <SortSelect value={sort} onChange={(value) => setFilter({ sort: value })} />
+        <SortSelect
+          value={sort}
+          onChange={(value) => setFilter({ sort: value })}
+        />
       </div>
       <QueryBoundary
         query={listQuery}
@@ -202,7 +206,11 @@ function TaskList({ projectId }: { projectId: ID }) {
                     variant="outline"
                     size="md"
                     onClick={() =>
-                      void setParams({ status: null, assignee: null, page: null })
+                      void setParams({
+                        status: null,
+                        assignee: null,
+                        page: null,
+                      })
                     }
                   >
                     Clear filters
@@ -458,7 +466,10 @@ function TaskTableSkeleton() {
         <Head />
         <tbody>
           {Array.from({ length: 8 }, (_, index) => (
-            <tr key={index} className="h-12 border-b border-line last:border-b-0">
+            <tr
+              key={index}
+              className="h-12 border-b border-line last:border-b-0"
+            >
               <td className={CELL}>
                 <Skeleton className="h-4 w-56" />
               </td>

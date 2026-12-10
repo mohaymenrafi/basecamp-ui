@@ -119,8 +119,14 @@ describe("list view pages", () => {
 
   function setup() {
     const queryClient = new QueryClient();
-    queryClient.setQueryData(listKey({ page: 1 }), boardPage([existing, other]));
-    queryClient.setQueryData(listKey({ status: "todo", page: 1 }), boardPage([existing]));
+    queryClient.setQueryData(
+      listKey({ page: 1 }),
+      boardPage([existing, other]),
+    );
+    queryClient.setQueryData(
+      listKey({ status: "todo", page: 1 }),
+      boardPage([existing]),
+    );
     return queryClient;
   }
 
@@ -135,7 +141,9 @@ describe("list view pages", () => {
     patchTaskInCaches(queryClient, PROJECT, "t1", { status: "done" });
 
     expect(list(queryClient, { page: 1 })?.items[0]?.status).toBe("done");
-    expect(list(queryClient, { status: "todo", page: 1 })?.items[0]?.status).toBe("done");
+    expect(
+      list(queryClient, { status: "todo", page: 1 })?.items[0]?.status,
+    ).toBe("done");
     expect(list(queryClient, { page: 1 })?.items[1]).toBe(before?.items[1]);
   });
 
@@ -144,7 +152,9 @@ describe("list view pages", () => {
 
     removeTask(queryClient, PROJECT, "t1");
 
-    expect(list(queryClient, { page: 1 })?.items.map((task) => task.id)).toEqual(["t3"]);
+    expect(
+      list(queryClient, { page: 1 })?.items.map((task) => task.id),
+    ).toEqual(["t3"]);
     expect(list(queryClient, { page: 1 })?.pagination.total).toBe(1);
     expect(list(queryClient, { status: "todo", page: 1 })?.items).toEqual([]);
   });

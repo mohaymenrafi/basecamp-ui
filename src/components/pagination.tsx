@@ -39,7 +39,10 @@ export function Pagination({
         <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
         Previous
       </Button>
-      <span className="text-small text-ink-muted tabular-nums" aria-live="polite">
+      <span
+        className="text-small text-ink-muted tabular-nums"
+        aria-live="polite"
+      >
         Page {page} of {Math.max(1, totalPages)}
       </span>
       <Button

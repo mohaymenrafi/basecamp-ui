@@ -1,9 +1,8 @@
+import { createParser, parseAsInteger, parseAsStringLiteral } from "nuqs";
 import {
-  createParser,
-  parseAsInteger,
-  parseAsStringLiteral,
-} from "nuqs";
-import { ASSIGNEE_ME, ASSIGNEE_UNASSIGNED } from "@/features/board/filter-tasks";
+  ASSIGNEE_ME,
+  ASSIGNEE_UNASSIGNED,
+} from "@/features/board/filter-tasks";
 import type { TaskStatus } from "@/types/api";
 import { taskParam } from "./search-params";
 
@@ -15,7 +14,12 @@ export const LIST_STATUSES = [
 ] as const satisfies readonly TaskStatus[];
 
 /** The sort options and their API values (FR-LIST-02). */
-export const LIST_SORTS = ["-updatedAt", "-createdAt", "createdAt", "title"] as const;
+export const LIST_SORTS = [
+  "-updatedAt",
+  "-createdAt",
+  "createdAt",
+  "title",
+] as const;
 export type ListSort = (typeof LIST_SORTS)[number];
 
 export const SORT_LABEL: Record<ListSort, string> = {
@@ -57,7 +61,9 @@ export const pageParser = createParser({
  */
 export const listSearchParams = {
   task: taskParam,
-  status: parseAsStringLiteral(LIST_STATUSES).withOptions({ history: "replace" }),
+  status: parseAsStringLiteral(LIST_STATUSES).withOptions({
+    history: "replace",
+  }),
   assignee: assigneeParser.withOptions({ history: "replace" }),
   sort: parseAsStringLiteral(LIST_SORTS)
     .withDefault("-updatedAt")
@@ -81,8 +87,7 @@ export function toListQuery(
   { status, assignee, sort, page }: ListParams,
   meId: string | undefined,
 ) {
-  const assignedTo =
-    assignee === ASSIGNEE_ME ? meId : (assignee ?? undefined);
+  const assignedTo = assignee === ASSIGNEE_ME ? meId : (assignee ?? undefined);
   return {
     page,
     limit: LIST_PAGE_SIZE,

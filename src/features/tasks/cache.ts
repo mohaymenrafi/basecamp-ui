@@ -65,7 +65,6 @@ function updateTaskPages(
   updateLists(queryClient, projectId, update);
 }
 
-
 function mapTask(
   page: BoardPage,
   taskId: ID,
