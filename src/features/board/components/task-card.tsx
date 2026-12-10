@@ -9,6 +9,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { TASK_CARD_ATTRIBUTE } from "@/features/tasks/drawer-opener";
 import { cn } from "@/lib/utils";
 import type { ID, TaskListItem } from "@/types/api";
+import { SubtaskProgress } from "./subtask-progress";
 
 /** Fixed sizes, shared with the skeleton (PERF-30). */
 export const TASK_CARD_CLASS = "min-h-19 rounded-lg px-3 py-2.5";
@@ -112,7 +113,7 @@ function TaskCardContent({ task }: { task: TaskListItem }) {
         {task.title}
       </p>
       <div className="mt-auto flex items-center gap-2">
-        {/* Subtask progress goes here (`subtasks`). */}
+        <SubtaskProgress count={task.subtaskCount} />
         <span className="sr-only">
           {assignee
             ? `Assigned to ${assignee.fullname?.trim() || assignee.username}`

@@ -1,6 +1,13 @@
 import type { QueryClient } from "@tanstack/react-query";
-import type { ID, Page, Task, TaskDetail, TaskListItem } from "@/types/api";
-import { taskKeys } from "./queries";
+import type {
+  ID,
+  Page,
+  SubtaskCount,
+  Task,
+  TaskDetail,
+  TaskListItem,
+} from "@/types/api";
+import { type DrawerTask, taskKeys } from "./queries";
 
 /**
  * Cache helpers for the board list and the task detail (PRD 14.3, design
@@ -210,4 +217,49 @@ export function removeTaskDetail(
       queryCache.remove(query);
     }
   });
+}
+
+function shiftCount(
+  count: SubtaskCount,
+  deltaTotal: number,
+  deltaDone: number,
+): SubtaskCount {
+  const total = Math.max(0, count.total + deltaTotal);
+  return { total, done: Math.min(total, Math.max(0, count.done + deltaDone)) };
+}
+
+/**
+ * Moves a task's `subtaskCount` by the given deltas on the board item and in
+ * the detail, if cached (`subtasks` design decision 1). The card progress and
+ * the drawer header then agree without a refetch. Counts never go below 0,
+ * and `done` never goes above `total`.
+ */
+export function adjustSubtaskCount(
+  queryClient: QueryClient,
+  projectId: ID,
+  taskId: ID,
+  deltaTotal: number,
+  deltaDone: number,
+): void {
+  if (deltaTotal === 0 && deltaDone === 0) return;
+  updateBoard(queryClient, projectId, (page) =>
+    mapTask(page, taskId, (task) => ({
+      ...task,
+      subtaskCount: shiftCount(task.subtaskCount, deltaTotal, deltaDone),
+    })),
+  );
+  queryClient.setQueryData<DrawerTask>(
+    taskKeys.detail(projectId, taskId),
+    (detail) =>
+      detail
+        ? {
+            ...detail,
+            subtaskCount: shiftCount(
+              detail.subtaskCount,
+              deltaTotal,
+              deltaDone,
+            ),
+          }
+        : detail,
+  );
 }
