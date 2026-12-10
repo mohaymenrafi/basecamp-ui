@@ -9,7 +9,11 @@ type SettingsSectionProps = {
   children: React.ReactNode;
 };
 
-/** A settings block (design decision 3): title, one sentence, then the content. */
+/**
+ * A block on the settings and account pages (project-settings design decision
+ * 3): a `surface` block with a `line` border, a title, one sentence, then the
+ * content.
+ */
 export function SettingsSection({
   title,
   description,

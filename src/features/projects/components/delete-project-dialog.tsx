@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Project } from "@/types/api";
 import { useDeleteProject } from "../mutations";
-import { SettingsSection } from "./settings-section";
+import { SettingsSection } from "@/components/layout/settings-section";
 
 /**
  * True only for the exact project name: no trimming and no case folding

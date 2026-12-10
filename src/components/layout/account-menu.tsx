@@ -18,7 +18,6 @@ import { useLogout } from "@/features/auth/mutations";
 import { meQueryOptions } from "@/features/auth/queries";
 import { cn } from "@/lib/utils";
 
-// `/account` gets its page in `account-page`.
 const ACCOUNT = "/account" as Route;
 
 const OPEN_KEYS = new Set(["Enter", " ", "ArrowDown", "ArrowUp"]);
