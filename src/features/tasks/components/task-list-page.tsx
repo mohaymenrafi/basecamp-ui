@@ -50,7 +50,7 @@ import {
 } from "../list-search-params";
 import { listTasksOptions } from "../queries";
 import { NEW_TASK, taskParam } from "../search-params";
-import { TaskDrawer } from "./task-drawer";
+import { LazyTaskDrawer, preloadTaskDrawer } from "./lazy-task-drawer";
 import { ViewSwitch } from "./view-switch";
 
 /** Radix Select items cannot have an empty value, so All has a word. */
@@ -104,21 +104,7 @@ export function TaskListPage() {
             actions={<NewTaskButton />}
           />
           <TaskList projectId={projectId} />
-          <TaskDrawer projectId={projectId} role={project.myRole}>
-            <TaskDrawer.Create />
-            <TaskDrawer.View>
-              <TaskDrawer.Header />
-              <TaskDrawer.Body>
-                <TaskDrawer.Title />
-                <TaskDrawer.Fields />
-                <TaskDrawer.Description />
-                <TaskDrawer.Subtasks />
-              </TaskDrawer.Body>
-              <TaskDrawer.Footer>
-                <TaskDrawer.Delete />
-              </TaskDrawer.Footer>
-            </TaskDrawer.View>
-          </TaskDrawer>
+          <LazyTaskDrawer projectId={projectId} role={project.myRole} />
         </>
       )}
     </QueryBoundary>
@@ -415,6 +401,9 @@ function TaskRow({
         <a
           href={`?task=${task.id}`}
           {...{ [TASK_CARD_ATTRIBUTE]: task.id }}
+          onPointerEnter={preloadTaskDrawer}
+          onPointerDown={preloadTaskDrawer}
+          onFocus={preloadTaskDrawer}
           onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey) return;
             event.preventDefault();
