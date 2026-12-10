@@ -26,6 +26,7 @@ import {
 } from "../drawer-opener";
 import { TASK_MISSING_MESSAGE } from "../mutations";
 import { NEW_TASK, taskParam } from "../search-params";
+import { CopyTaskLinkButton } from "./copy-task-link-button";
 import { DeleteTaskButton } from "./delete-task-button";
 import {
   DRAWER_AUTOFOCUS_ATTRIBUTE,
@@ -218,8 +219,14 @@ function View({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The view header: close on the left, "Copy link" and any extras on the right. */
 function Header({ children }: { children?: React.ReactNode }) {
-  return <DrawerHeader>{children}</DrawerHeader>;
+  return (
+    <DrawerHeader>
+      <CopyTaskLinkButton />
+      {children}
+    </DrawerHeader>
+  );
 }
 
 function hasTask(): true {
