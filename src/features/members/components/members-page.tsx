@@ -1,0 +1,99 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useParams } from "next/navigation";
+import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
+import { PROJECT_NOT_FOUND_TITLE } from "@/components/feedback/not-found-state";
+import { QueryBoundary } from "@/components/feedback/query-boundary";
+import { DocumentTitle } from "@/components/layout/document-title";
+import { PageHeader } from "@/components/layout/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
+import { meQueryOptions } from "@/features/auth/queries";
+import { projectQueryOptions } from "@/features/projects/queries";
+import { can } from "@/lib/permissions";
+import { useHydrated } from "@/lib/use-hydrated";
+import type { CurrentUser, ID } from "@/types/api";
+import { membersOptions } from "../queries";
+import { selectSortedMembers } from "../sort";
+import { AddMemberDialog } from "./add-member-dialog";
+import { MembersTable, MembersTableSkeleton } from "./members-table";
+
+function selectUserId(user: CurrentUser): ID {
+  return user.id;
+}
+
+/**
+ * The members of a project (PRD 11.12). The project and members queries start
+ * together, so there is no waterfall. A 403 on the project shows the not
+ * found state (PRD 12.1 rule 5).
+ */
+export function MembersPage() {
+  const { projectId } = useParams<{ projectId: string }>();
+  const projectQuery = useQuery(projectQueryOptions(projectId));
+  const membersQuery = useQuery({
+    ...membersOptions(projectId),
+    select: selectSortedMembers,
+  });
+  const { data: currentUserId } = useQuery({
+    ...meQueryOptions,
+    select: selectUserId,
+  });
+  const hydrated = useHydrated();
+
+  if (!hydrated) {
+    // The markup the server sent while every query was pending.
+    return (
+      <DelayedSkeleton>
+        <MembersPageSkeleton />
+      </DelayedSkeleton>
+    );
+  }
+
+  return (
+    <QueryBoundary
+      query={projectQuery}
+      skeleton={<MembersPageSkeleton />}
+      notFoundTitle={PROJECT_NOT_FOUND_TITLE}
+      forbidden="not-found"
+    >
+      {(project) => (
+        <>
+          <DocumentTitle page="Members" project={project.name} />
+          <PageHeader
+            title="Members"
+            actions={
+              can(project.myRole, "member.add") ? (
+                <AddMemberDialog projectId={projectId} />
+              ) : null
+            }
+          />
+          <div className="px-6 pb-6">
+            <QueryBoundary
+              query={membersQuery}
+              skeleton={<MembersTableSkeleton />}
+              notFoundTitle={PROJECT_NOT_FOUND_TITLE}
+              forbidden="not-found"
+            >
+              {(members) => (
+                <MembersTable members={members} currentUserId={currentUserId} />
+              )}
+            </QueryBoundary>
+          </div>
+        </>
+      )}
+    </QueryBoundary>
+  );
+}
+
+function MembersPageSkeleton() {
+  return (
+    <>
+      <div className="flex min-h-14 items-center px-6 pt-5 pb-3">
+        <Skeleton className="h-6 w-32" />
+      </div>
+      <div className="px-6 pb-6">
+        <MembersTableSkeleton />
+      </div>
+    </>
+  );
+}
