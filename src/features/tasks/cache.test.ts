@@ -1,7 +1,14 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type { Page, Task, TaskDetail, TaskListItem } from "@/types/api";
-import { insertCreatedTask, removeTask, removeTaskDetail } from "./cache";
+import {
+  getTaskSnapshot,
+  insertCreatedTask,
+  patchTaskInCaches,
+  removeTask,
+  removeTaskDetail,
+  restoreTaskSnapshot,
+} from "./cache";
 import { taskKeys } from "./queries";
 
 const PROJECT = "p1";
@@ -103,5 +110,54 @@ describe("removeTaskDetail", () => {
       }),
     ).toBeUndefined();
     expect(queryFn).not.toHaveBeenCalled();
+  });
+});
+
+describe("list view pages", () => {
+  const listKey = (params: object) => [...taskKeys.lists(PROJECT), params];
+  const other: TaskListItem = { ...existing, id: "t3", title: "Other" };
+
+  function setup() {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(listKey({ page: 1 }), boardPage([existing, other]));
+    queryClient.setQueryData(listKey({ status: "todo", page: 1 }), boardPage([existing]));
+    return queryClient;
+  }
+
+  function list(queryClient: QueryClient, params: object) {
+    return queryClient.getQueryData<Page<TaskListItem>>(listKey(params));
+  }
+
+  it("patches the task on every cached list page and keeps other rows by reference", () => {
+    const queryClient = setup();
+    const before = list(queryClient, { page: 1 });
+
+    patchTaskInCaches(queryClient, PROJECT, "t1", { status: "done" });
+
+    expect(list(queryClient, { page: 1 })?.items[0]?.status).toBe("done");
+    expect(list(queryClient, { status: "todo", page: 1 })?.items[0]?.status).toBe("done");
+    expect(list(queryClient, { page: 1 })?.items[1]).toBe(before?.items[1]);
+  });
+
+  it("removes the task from list pages and lowers their totals", () => {
+    const queryClient = setup();
+
+    removeTask(queryClient, PROJECT, "t1");
+
+    expect(list(queryClient, { page: 1 })?.items.map((task) => task.id)).toEqual(["t3"]);
+    expect(list(queryClient, { page: 1 })?.pagination.total).toBe(1);
+    expect(list(queryClient, { status: "todo", page: 1 })?.items).toEqual([]);
+  });
+
+  it("snapshots from a list page when the board is not loaded, and restores it", () => {
+    const queryClient = setup();
+    const snapshot = getTaskSnapshot(queryClient, PROJECT, "t1");
+    expect(snapshot.board).toBe(existing);
+
+    patchTaskInCaches(queryClient, PROJECT, "t1", { title: "Changed" });
+    restoreTaskSnapshot(queryClient, PROJECT, "t1", snapshot);
+
+    expect(list(queryClient, { page: 1 })?.items[0]).toStrictEqual(existing);
+    expect(board(queryClient)).toBeUndefined();
   });
 });

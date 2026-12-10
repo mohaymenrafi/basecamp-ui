@@ -105,6 +105,7 @@ export function useUpdateTask(projectId: ID) {
           queryKey: taskKeys.detail(projectId, taskId),
           exact: true,
         }),
+        queryClient.cancelQueries({ queryKey: taskKeys.lists(projectId) }),
       ]);
       const snapshot = getTaskSnapshot(queryClient, projectId, taskId);
       patchTaskInCaches(queryClient, projectId, taskId, {
@@ -128,6 +129,11 @@ export function useUpdateTask(projectId: ID) {
     onSuccess: (task, { taskId }) => {
       // The response holds the full task: merge it, no board refetch.
       replaceTask(queryClient, projectId, taskId, task);
+      // A list page is filtered and sorted on the server, so the row may now
+      // belong on another page (`task-list-view` design decision 3).
+      void queryClient.invalidateQueries({
+        queryKey: taskKeys.lists(projectId),
+      });
     },
   });
 }
