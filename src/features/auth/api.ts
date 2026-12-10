@@ -1,9 +1,11 @@
 import {
+  forgotPassword as forgotPasswordRequest,
   getCurrentUser,
   loginUser,
   logoutUser,
   registerUser,
   resendEmailVerification,
+  resetPassword as resetPasswordRequest,
   verifyEmail as verifyEmailRequest,
 } from "@/api/generated/sdk.gen";
 import { unwrap } from "@/lib/api-client";
@@ -48,6 +50,22 @@ export async function logout(): Promise<void> {
 /** Verifies an email with the token from the link (PRD 11.5). */
 export async function verifyEmail(token: string): Promise<void> {
   await verifyEmailRequest({ path: { verificationToken: token } });
+}
+
+/** Asks for a password reset link (PRD 11.3). */
+export async function forgotPassword(email: string): Promise<void> {
+  await forgotPasswordRequest({ body: { email } });
+}
+
+/** Sets a new password with the token from the reset link (PRD 11.4). */
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<void> {
+  await resetPasswordRequest({
+    path: { resetToken: token },
+    body: { newPassword },
+  });
 }
 
 /**

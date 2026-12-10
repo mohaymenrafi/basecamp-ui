@@ -19,6 +19,8 @@ interface FieldProps {
   label: string;
   /** The field error message, if any. */
   error?: string;
+  /** Content at the right end of the label row, such as a link. */
+  labelAside?: React.ReactNode;
   /** Renders the control. It gets the id and ARIA props to spread. */
   children: (control: {
     id: string;
@@ -28,13 +30,20 @@ interface FieldProps {
 }
 
 /** Label above the control and the error under it, linked by `aria-describedby` (NFR-09). */
-export function Field({ label, error, children }: FieldProps) {
+export function Field({ label, error, labelAside, children }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
 
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      {labelAside ? (
+        <div className="flex items-baseline justify-between gap-3">
+          <Label htmlFor={id}>{label}</Label>
+          {labelAside}
+        </div>
+      ) : (
+        <Label htmlFor={id}>{label}</Label>
+      )}
       {children({
         id,
         "aria-invalid": error ? true : undefined,
