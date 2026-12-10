@@ -5,7 +5,7 @@ import { PlusIcon, SearchXIcon } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useQueryStates } from "nuqs";
+import { useQueryState, useQueryStates } from "nuqs";
 import { useDeferredValue, useMemo } from "react";
 import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
@@ -28,21 +28,24 @@ import {
 import { boardTasksOptions } from "@/features/tasks/queries";
 import { NEW_TASK } from "@/features/tasks/search-params";
 import { useHydrated } from "@/lib/use-hydrated";
+import { MOBILE_QUERY, useMediaQuery } from "@/lib/use-media-query";
 import { cn } from "@/lib/utils";
 import type { CurrentUser, ID } from "@/types/api";
 import {
   BOARD_STATUSES,
   type BoardSummary,
   selectBoardSummary,
+  statusCountsSelector,
   visibleCountSelector,
 } from "../columns";
 import { isFiltering, type TaskFilters } from "../filter-tasks";
-import { boardFilterParams } from "../search-params";
+import { boardColumnParam, boardFilterParams } from "../search-params";
 import { BOARD_SCROLL_ATTRIBUTE, BoardDnd } from "./board-dnd";
 import { BoardFilters } from "./board-filters";
 import { BoardSkeleton } from "./board-skeleton";
 import { Column } from "./column";
 import { LANE_GRID } from "./lane";
+import { StatusTabs, statusTabPanelId } from "./status-tabs";
 
 /** Fills the rest of a flex column. */
 const FILL = "flex min-h-0 flex-1 flex-col";
@@ -130,7 +133,7 @@ function BoardArea({ children }: { children: React.ReactNode }) {
   return (
     <div
       {...{ [BOARD_SCROLL_ATTRIBUTE]: "" }}
-      className="flex min-h-0 flex-1 scrollbar-thin flex-col overflow-x-auto overflow-y-hidden px-6 pb-6"
+      className="flex min-h-0 flex-1 scrollbar-thin flex-col overflow-x-auto overflow-y-hidden px-4 pb-4 md:px-6 md:pb-6"
     >
       {children}
     </div>
@@ -173,6 +176,8 @@ function Board({
     select: countSelect,
   });
   const noMatch = filtering && !summary.empty && visibleCount === 0;
+  // Phones show one column behind status tabs (FR-BOARD-12).
+  const mobile = useMediaQuery(MOBILE_QUERY);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -207,20 +212,84 @@ function Board({
         // Dimmed while the deferred filter catches up, with no transition:
         // it lasts a frame or two (design decision 4).
         <BoardDnd projectId={projectId}>
-          <div className={cn(LANE_GRID, stale && "opacity-70")}>
-            {BOARD_STATUSES.map((status) => (
-              <Column
-                key={status}
-                projectId={projectId}
-                status={status}
-                emptyProject={summary.empty}
-                filters={filters}
-                onOpenTask={openTask}
-              />
-            ))}
-          </div>
+          {mobile ? (
+            <PhoneBoard
+              projectId={projectId}
+              emptyProject={summary.empty}
+              filters={filters}
+              onOpenTask={openTask}
+              stale={stale}
+            />
+          ) : (
+            <div className={cn(LANE_GRID, stale && "opacity-70")}>
+              {BOARD_STATUSES.map((status) => (
+                <Column
+                  key={status}
+                  projectId={projectId}
+                  status={status}
+                  emptyProject={summary.empty}
+                  filters={filters}
+                  onOpenTask={openTask}
+                />
+              ))}
+            </div>
+          )}
         </BoardDnd>
       )}
+    </div>
+  );
+}
+
+/**
+ * The board under 768 px (`responsive-layout` design decision 2): status tabs
+ * with counts, then the selected column at full width. The `col` param keeps
+ * the tab across reloads and shared links.
+ */
+function PhoneBoard({
+  projectId,
+  emptyProject,
+  filters,
+  onOpenTask,
+  stale,
+}: {
+  projectId: ID;
+  emptyProject: boolean;
+  filters: TaskFilters;
+  onOpenTask: (taskId: ID) => void;
+  stale: boolean;
+}) {
+  const [active, setActive] = useQueryState("col", boardColumnParam);
+  const countsSelect = useMemo(() => statusCountsSelector(filters), [filters]);
+  const { data: counts } = useQuery({
+    ...boardTasksOptions(projectId),
+    select: countsSelect,
+  });
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <StatusTabs
+        active={active}
+        counts={counts}
+        onChange={(status) => void setActive(status)}
+      />
+      <div
+        role="tabpanel"
+        id={statusTabPanelId(active)}
+        aria-labelledby={`board-tab-${active}`}
+        className={cn(
+          "grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)]",
+          stale && "opacity-70",
+        )}
+      >
+        <Column
+          key={active}
+          projectId={projectId}
+          status={active}
+          emptyProject={emptyProject}
+          filters={filters}
+          onOpenTask={onOpenTask}
+        />
+      </div>
     </div>
   );
 }
@@ -247,10 +316,10 @@ function NewTaskButton() {
 function BoardPageSkeleton() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-14 items-center px-6 pt-5 pb-3">
+      <div className="flex min-h-14 items-center px-4 pt-5 pb-3 md:px-6">
         <Skeleton className="h-6 w-48" />
       </div>
-      <div className="flex items-center gap-2 px-6 pb-3">
+      <div className="flex items-center gap-2 px-4 pb-3 md:px-6">
         <Skeleton className="h-8 w-60 pointer-coarse:h-10" />
         <Skeleton className="h-8 w-36 pointer-coarse:h-10" />
       </div>

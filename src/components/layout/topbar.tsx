@@ -3,10 +3,13 @@
  * inside one never moves the others (PERF-31).
  */
 
-/** 112 px. `realtime-connection` fills it with the live status. */
+/**
+ * 112 px. `realtime-connection` fills it with the live status. Hidden under
+ * 768 px, where the topbar has no room for it.
+ */
 export function StatusSlot({ children }: { children?: React.ReactNode }) {
   return (
-    <div data-slot="status" className="flex w-28 shrink-0 justify-end">
+    <div data-slot="status" className="hidden w-28 shrink-0 justify-end md:flex">
       {children}
     </div>
   );

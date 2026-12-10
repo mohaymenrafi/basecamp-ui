@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex min-h-14 items-center gap-4 px-6 pt-5 pb-3",
+        "flex min-h-14 items-center gap-4 px-4 pt-5 pb-3 md:px-6",
         className,
       )}
     >

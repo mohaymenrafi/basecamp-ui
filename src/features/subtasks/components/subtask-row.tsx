@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { DRAWER_EDITING_ATTRIBUTE } from "@/features/tasks/components/task-title-field";
 import { TITLE_MAX_LENGTH } from "@/features/tasks/schemas";
 import { useFieldSizing } from "@/lib/use-field-sizing";
+import { HOVER_REVEAL } from "@/lib/hover-reveal";
 import { cn } from "@/lib/utils";
 import type { ID } from "@/types/api";
 import type { CachedSubtask } from "../cache";
@@ -94,7 +95,10 @@ export const SubtaskRow = memo(function SubtaskRow({
             aria-label={`Delete subtask ${title}`}
             {...{ [DELETE_BUTTON_ATTRIBUTE]: "" }}
             onClick={() => onDelete(subtask)}
-            className="text-ink-muted opacity-0 [transition:opacity_120ms_ease,background-color_120ms_ease] group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
+            className={cn(
+              "text-ink-muted [transition:opacity_120ms_ease,background-color_120ms_ease]",
+              HOVER_REVEAL,
+            )}
           >
             <XIcon aria-hidden="true" />
           </Button>

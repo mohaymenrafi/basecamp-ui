@@ -90,3 +90,28 @@ export function visibleCountSelector(
 function selectLoadedCount(page: Page<TaskListItem>): number {
   return page.items.length;
 }
+
+export type StatusCounts = Record<TaskStatus, number>;
+
+/**
+ * Tasks per status that pass the filters, for the phone status tabs. Counts
+ * are plain numbers, so structural sharing keeps the result (and the tabs)
+ * unchanged unless a count changes.
+ */
+export function statusCountsSelector(
+  filters: TaskFilters,
+): (page: Page<TaskListItem>) => StatusCounts {
+  const match = isFiltering(filters) ? createTaskMatcher(filters) : null;
+  return (page) => {
+    const counts: StatusCounts = {
+      backlog: 0,
+      todo: 0,
+      "in-progress": 0,
+      done: 0,
+    };
+    for (const task of page.items) {
+      if (!match || match(task)) counts[task.status] += 1;
+    }
+    return counts;
+  };
+}
