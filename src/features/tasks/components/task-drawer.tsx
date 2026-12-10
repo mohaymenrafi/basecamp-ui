@@ -1,24 +1,38 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { XIcon } from "lucide-react";
 import { useQueryState } from "nuqs";
-import { useEffect, useRef, useState } from "react";
-import { ErrorState } from "@/components/feedback/error-state";
-import { Button } from "@/components/ui/button";
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { ErrorState } from "@/components/feedback/error-state";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isApiError } from "@/lib/api-error";
 import { notify } from "@/lib/notify";
-import type { ID } from "@/types/api";
+import { can } from "@/lib/permissions";
+import type { ID, ProjectRole } from "@/types/api";
 import { removeTask } from "../cache";
-import { TASK_CARD_ATTRIBUTE, takeDrawerOpener } from "../drawer-opener";
-import { taskParam } from "../search-params";
+import {
+  DRAWER_FOCUS_FALLBACK_ATTRIBUTE,
+  TASK_CARD_ATTRIBUTE,
+  takeDrawerOpener,
+} from "../drawer-opener";
+import { TASK_MISSING_MESSAGE } from "../mutations";
+import { NEW_TASK, taskParam } from "../search-params";
+import { DeleteTaskButton } from "./delete-task-button";
+import {
+  DRAWER_AUTOFOCUS_ATTRIBUTE,
+  DRAWER_BODY,
+  DrawerFooter,
+  DrawerHeader,
+} from "./drawer-layout";
+import { TaskCreateForm } from "./task-create-form";
 import { TaskDescriptionField } from "./task-description-field";
 import {
   TaskDrawerContext,
@@ -32,54 +46,87 @@ import {
 } from "./task-properties";
 import { DRAWER_EDITING_ATTRIBUTE, TaskTitleField } from "./task-title-field";
 
-/** The 404 toast (FR-TASK-09). */
-export const TASK_MISSING_MESSAGE = "This task does not exist or was deleted.";
-
 type TaskDrawerProps = {
   projectId: ID;
-  /** `can(role, "task.update")`. */
-  canEdit: boolean;
-  /** The drawer parts, in order. */
+  /** The user's role in the project; the parts derive their permissions. */
+  role: ProjectRole | undefined;
+  /** The drawer parts: `.Create` and `.View`. */
   children: React.ReactNode;
 };
 
-/** The focus target after a close: the opener, else the task's card. */
-function returnFocus(taskId: ID | null): void {
+interface DrawerShell {
+  projectId: ID;
+  role: ProjectRole | undefined;
+  /** The `task` value on screen: a task id, `NEW_TASK`, or null. */
+  shownId: string | null;
+  /** Moves focus to the drawer panel, for example after a mode switch. */
+  focusPanel: () => void;
+}
+
+const DrawerShellContext = createContext<DrawerShell | null>(null);
+
+function useDrawerShell(): DrawerShell {
+  const value = use(DrawerShellContext);
+  if (!value) throw new Error("A drawer part is outside <TaskDrawer>.");
+  return value;
+}
+
+/**
+ * The focus target after a close: the opener, else the task's card, else the
+ * fallback (a deleted task has no card).
+ */
+function returnFocus(taskId: string | null): void {
   const opener = takeDrawerOpener();
   if (opener?.isConnected) {
     opener.focus();
     return;
   }
-  if (!taskId) return;
-  document
-    .querySelector<HTMLElement>(
-      `[${TASK_CARD_ATTRIBUTE}="${CSS.escape(taskId)}"]`,
-    )
-    ?.focus();
+  const card =
+    taskId && taskId !== NEW_TASK
+      ? document.querySelector<HTMLElement>(
+          `[${TASK_CARD_ATTRIBUTE}="${CSS.escape(taskId)}"]`,
+        )
+      : null;
+  (
+    card ??
+    document.querySelector<HTMLElement>(`[${DRAWER_FOCUS_FALLBACK_ATTRIBUTE}]`)
+  )?.focus();
 }
 
 /**
  * The task drawer (PRD 11.10). `?task=<id>` opens it, so a task link can be
  * shared; closing removes the param and gives focus back to the opener
- * (FR-TASK-08, design decision 1). The board mounts it; the list view reuses
- * it. Parts go in as children (design decision 3):
+ * (FR-TASK-08, design decision 1). `?task=new` opens create mode
+ * (FR-TASK-07). The board mounts it; the list view reuses it. Parts go in as
+ * children (design decision 3):
  *
  * ```tsx
- * <TaskDrawer projectId={id} canEdit={canEdit}>
- *   <TaskDrawer.Header />
- *   <TaskDrawer.Body>
- *     <TaskDrawer.Title />
- *     <TaskDrawer.Fields />
- *     <TaskDrawer.Description />
- *   </TaskDrawer.Body>
+ * <TaskDrawer projectId={id} role={project.myRole}>
+ *   <TaskDrawer.Create />
+ *   <TaskDrawer.View>
+ *     <TaskDrawer.Header />
+ *     <TaskDrawer.Body>
+ *       <TaskDrawer.Title />
+ *       <TaskDrawer.Fields />
+ *       <TaskDrawer.Description />
+ *     </TaskDrawer.Body>
+ *     <TaskDrawer.Footer>
+ *       <TaskDrawer.Delete />
+ *     </TaskDrawer.Footer>
+ *   </TaskDrawer.View>
  * </TaskDrawer>
  * ```
  */
-export function TaskDrawer({ projectId, canEdit, children }: TaskDrawerProps) {
+export function TaskDrawer({ projectId, role, children }: TaskDrawerProps) {
   const [taskId, setTask] = useQueryState("task", taskParam);
   // The last task shown, so the content stays during the close animation.
   const [shownId, setShownId] = useState(taskId);
   if (taskId !== null && taskId !== shownId) setShownId(taskId);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const focusPanel = useCallback(() => {
+    // After the next paint: the new mode's content is in the DOM then.
+    requestAnimationFrame(() => panelRef.current?.focus());
+  }, []);
 
   return (
     <Sheet
@@ -89,14 +136,20 @@ export function TaskDrawer({ projectId, canEdit, children }: TaskDrawerProps) {
       }}
     >
       <SheetContent
+        ref={panelRef}
         side="right"
         showCloseButton={false}
         aria-describedby={undefined}
         onOpenAutoFocus={(event) => {
           // Focus the drawer itself, not the first field: opening must not
-          // start an edit or pop a select.
+          // start an edit or pop a select. Create mode marks its title field.
           event.preventDefault();
-          (event.currentTarget as HTMLElement | null)?.focus();
+          const panel = event.currentTarget as HTMLElement | null;
+          (
+            panel?.querySelector<HTMLElement>(
+              `[${DRAWER_AUTOFOCUS_ATTRIBUTE}]`,
+            ) ?? panel
+          )?.focus();
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -114,39 +167,57 @@ export function TaskDrawer({ projectId, canEdit, children }: TaskDrawerProps) {
         }}
         className="outline-none"
       >
-        {shownId ? (
-          <TaskDrawerContext
-            value={{ projectId, taskId: shownId, canEdit }}
-            // Remount per task: a pending description save of the old task
-            // flushes, and no field state carries over.
-            key={shownId}
-          >
-            {children}
-          </TaskDrawerContext>
-        ) : null}
+        <DrawerShellContext value={{ projectId, role, shownId, focusPanel }}>
+          {children}
+        </DrawerShellContext>
       </SheetContent>
     </Sheet>
   );
 }
 
-/** The sticky 52 px header: close on the left, task actions on the right. */
-function Header({ children }: { children?: React.ReactNode }) {
+/** Create mode (FR-TASK-07): shows only for `?task=new`. */
+function Create() {
+  const { projectId, shownId, focusPanel } = useDrawerShell();
+  const [, setTask] = useQueryState("task", taskParam);
+  if (shownId !== NEW_TASK) return null;
+
   return (
-    <div className="sticky top-0 z-10 flex h-13 shrink-0 items-center justify-between gap-2 border-b border-line bg-raised px-3">
-      <SheetClose asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Close"
-          className="text-ink-muted hover:text-ink"
-        >
-          <XIcon aria-hidden="true" />
-        </Button>
-      </SheetClose>
-      {/* Copy link (`board-card-actions`) and "more" (`task-drawer-create-delete`). */}
-      <div className="flex items-center gap-1">{children}</div>
-    </div>
+    <TaskCreateForm
+      projectId={projectId}
+      onCreated={(taskId) => {
+        // Replace: Back from the new task closes the drawer, it does not
+        // reopen an empty form (design decision 2).
+        void setTask(taskId, { history: "replace" });
+        focusPanel();
+      }}
+    />
   );
+}
+
+/** View mode: the parts of one task, for `?task=<id>`. */
+function View({ children }: { children: React.ReactNode }) {
+  const { projectId, role, shownId } = useDrawerShell();
+  if (!shownId || shownId === NEW_TASK) return null;
+
+  return (
+    <TaskDrawerContext
+      value={{
+        projectId,
+        taskId: shownId,
+        role,
+        canEdit: can(role, "task.update"),
+      }}
+      // Remount per task: a pending description save of the old task
+      // flushes, and no field state carries over.
+      key={shownId}
+    >
+      {children}
+    </TaskDrawerContext>
+  );
+}
+
+function Header({ children }: { children?: React.ReactNode }) {
+  return <DrawerHeader>{children}</DrawerHeader>;
 }
 
 function hasTask(): true {
@@ -197,11 +268,7 @@ function Body({ children }: { children: React.ReactNode }) {
     content = <BodySkeleton />;
   }
 
-  return (
-    <div className="flex min-h-0 flex-1 scrollbar-thin flex-col gap-5 overflow-y-auto overscroll-contain px-6 pt-5 pb-8">
-      {content}
-    </div>
-  );
+  return <div className={DRAWER_BODY}>{content}</div>;
 }
 
 /** The title as the dialog's heading, editable in place. */
@@ -244,8 +311,12 @@ function BodySkeleton() {
   );
 }
 
+TaskDrawer.Create = Create;
+TaskDrawer.View = View;
 TaskDrawer.Header = Header;
 TaskDrawer.Body = Body;
 TaskDrawer.Title = Title;
 TaskDrawer.Fields = Fields;
 TaskDrawer.Description = TaskDescriptionField;
+TaskDrawer.Footer = DrawerFooter;
+TaskDrawer.Delete = DeleteTaskButton;

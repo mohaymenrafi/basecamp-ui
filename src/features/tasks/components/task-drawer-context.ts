@@ -2,12 +2,14 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, use } from "react";
-import type { ID } from "@/types/api";
+import type { ID, ProjectRole } from "@/types/api";
 import { type DrawerTask, taskDetailOptions } from "../queries";
 
 export interface TaskDrawerContextValue {
   projectId: ID;
   taskId: ID;
+  /** The user's role in the project; parts check their own actions. */
+  role: ProjectRole | undefined;
   /** `can(role, "task.update")`. */
   canEdit: boolean;
 }

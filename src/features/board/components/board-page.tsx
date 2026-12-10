@@ -21,9 +21,12 @@ import { membersOptions } from "@/features/members/queries";
 import { projectQueryOptions } from "@/features/projects/queries";
 import { BOARD_TASK_LIMIT } from "@/features/tasks/api";
 import { TaskDrawer } from "@/features/tasks/components/task-drawer";
-import { useOpenTask } from "@/features/tasks/drawer-opener";
+import {
+  DRAWER_FOCUS_FALLBACK_ATTRIBUTE,
+  useOpenTask,
+} from "@/features/tasks/drawer-opener";
 import { boardTasksOptions } from "@/features/tasks/queries";
-import { can } from "@/lib/permissions";
+import { NEW_TASK } from "@/features/tasks/search-params";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import type { CurrentUser, ID } from "@/types/api";
@@ -97,16 +100,19 @@ export function BoardPage() {
                 {(summary) => <Board projectId={projectId} summary={summary} />}
               </QueryBoundary>
             </BoardArea>
-            <TaskDrawer
-              projectId={projectId}
-              canEdit={can(project.myRole, "task.update")}
-            >
-              <TaskDrawer.Header />
-              <TaskDrawer.Body>
-                <TaskDrawer.Title />
-                <TaskDrawer.Fields />
-                <TaskDrawer.Description />
-              </TaskDrawer.Body>
+            <TaskDrawer projectId={projectId} role={project.myRole}>
+              <TaskDrawer.Create />
+              <TaskDrawer.View>
+                <TaskDrawer.Header />
+                <TaskDrawer.Body>
+                  <TaskDrawer.Title />
+                  <TaskDrawer.Fields />
+                  <TaskDrawer.Description />
+                </TaskDrawer.Body>
+                <TaskDrawer.Footer>
+                  <TaskDrawer.Delete />
+                </TaskDrawer.Footer>
+              </TaskDrawer.View>
             </TaskDrawer>
           </>
         )}
@@ -218,10 +224,18 @@ function Board({
   );
 }
 
-/** Wired in `task-drawer-create-delete`. */
+/**
+ * Opens the drawer in create mode (FR-TASK-07). It also takes focus back
+ * after a delete, when the task's card is gone.
+ */
 function NewTaskButton() {
+  const openTask = useOpenTask();
   return (
-    <Button size="md">
+    <Button
+      size="md"
+      onClick={() => openTask(NEW_TASK)}
+      {...{ [DRAWER_FOCUS_FALLBACK_ATTRIBUTE]: "" }}
+    >
       <PlusIcon aria-hidden="true" />
       New task
     </Button>
