@@ -43,4 +43,4 @@ The `theme-color` of the page SHALL match the canvas of the active theme, includ
 
 #### Scenario: Forced dark on a light system
 - **WHEN** the system uses light appearance and the user selects Dark
-- **THEN** the mobile browser chrome turns #0D1417
+- **THEN** the mobile browser chrome turns #141412

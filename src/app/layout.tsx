@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { preconnect } from "react-dom";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { PreviewBanner } from "@/components/layout/preview-banner";
+import { ThemeScript } from "@/components/theme-script";
 import { env } from "@/lib/env";
+import { THEME_COLORS } from "@/lib/theme";
 import { WebVitals } from "@/lib/web-vitals";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -18,11 +20,12 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-// The canvas colors, so mobile browser chrome blends with the page.
+// The canvas colors, so mobile browser chrome blends with the page. A forced
+// Light or Dark choice overrides both metas (`src/lib/theme.ts`).
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ECEBE7" },
-    { media: "(prefers-color-scheme: dark)", color: "#1A1A18" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
   ],
 };
 
@@ -32,7 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   });
 
   return (
-    <html lang="en" className="h-full">
+    // The theme script adds `dark` and `color-scheme` before React hydrates.
+    <html lang="en" className="h-full" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+      </head>
       {/* A 100dvh flex column: page areas below the banner fill the rest with
           `flex-1 min-h-0`, so the banner never adds a page scrollbar (design system 7.2). */}
       <body className="flex h-dvh flex-col">
