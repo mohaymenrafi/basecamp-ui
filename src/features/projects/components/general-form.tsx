@@ -17,7 +17,7 @@ import {
   PROJECT_MESSAGES,
   updateProjectSchema,
 } from "../schemas";
-import { SettingsSection } from "./settings-section";
+import { SettingsSection } from "@/components/layout/settings-section";
 
 /**
  * Name and Description (PRD 11.13, design decision 1). "Save changes" stays
