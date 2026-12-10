@@ -108,6 +108,7 @@ export function BoardPage() {
                   <TaskDrawer.Title />
                   <TaskDrawer.Fields />
                   <TaskDrawer.Description />
+                  <TaskDrawer.Subtasks />
                 </TaskDrawer.Body>
                 <TaskDrawer.Footer>
                   <TaskDrawer.Delete />
