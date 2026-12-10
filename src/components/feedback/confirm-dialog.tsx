@@ -28,6 +28,15 @@ type ConfirmDialogProps = {
    * focus another element when the confirmed action removed the trigger.
    */
   onCloseAutoFocus?: (event: Event) => void;
+  /** Extra content under the description, for example a typed confirmation. */
+  children?: React.ReactNode;
+  /** Keeps the red button disabled, for example until the typed text matches. */
+  actionDisabled?: boolean;
+  /**
+   * The element that takes focus on open instead of Cancel. Only for a dialog
+   * whose action stays disabled until the user types, so Enter cannot confirm.
+   */
+  initialFocus?: React.RefObject<HTMLElement | null>;
 };
 
 /**
@@ -44,20 +53,33 @@ export function ConfirmDialog({
   open,
   onOpenChange,
   onCloseAutoFocus,
+  children,
+  actionDisabled,
+  initialFocus,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {trigger ? (
         <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
       ) : null}
-      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
+      <AlertDialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        onOpenAutoFocus={(event) => {
+          if (!initialFocus) return;
+          event.preventDefault();
+          initialFocus.current?.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
-          <AlertDialogCancel autoFocus>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>
+          <AlertDialogCancel autoFocus={!initialFocus}>
+            Cancel
+          </AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm} disabled={actionDisabled}>
             {actionLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

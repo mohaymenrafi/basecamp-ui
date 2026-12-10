@@ -1,7 +1,9 @@
 import {
   createProject as createProjectRequest,
+  deleteProject as deleteProjectRequest,
   getProject,
   listProjects,
+  updateProject as updateProjectRequest,
 } from "@/api/generated/sdk.gen";
 import { toPage, unwrap } from "@/lib/api-client";
 import type {
@@ -42,4 +44,29 @@ export async function createProject(
   input: CreateProjectInput,
 ): Promise<{ id: ID; name: string }> {
   return unwrap(await createProjectRequest({ body: input }));
+}
+
+export interface UpdateProjectInput {
+  name: string;
+  /** An empty string clears the description. */
+  description: string;
+}
+
+/**
+ * Renames or describes a project (PRD 13.4). The response is `{ project }`
+ * with no role (BE-13), so the caller keeps the cached `myRole`.
+ */
+export async function updateProject(
+  projectId: ID,
+  input: UpdateProjectInput,
+): Promise<Omit<Project, "myRole">> {
+  const { project } = unwrap(
+    await updateProjectRequest({ path: { projectId }, body: input }),
+  );
+  return project;
+}
+
+/** Deletes a project with its tasks, subtasks, notes and members (BE-14). */
+export async function deleteProject(projectId: ID): Promise<void> {
+  unwrap(await deleteProjectRequest({ path: { projectId } }));
 }
