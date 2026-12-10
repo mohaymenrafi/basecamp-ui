@@ -17,10 +17,12 @@ import {
   SidebarLink,
   SidebarSection,
 } from "@/components/layout/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { identityFor } from "@/lib/identity";
 import { can } from "@/lib/permissions";
-import type { ID } from "@/types/api";
+import { useHydrated } from "@/lib/use-hydrated";
+import type { ID, ProjectListItem } from "@/types/api";
 import { projectsQueryOptions } from "../queries";
 import { useProjectRole } from "../use-project-role";
 import { useOpenCreateProject } from "./create-project-dialog";
@@ -47,22 +49,41 @@ export function ProjectSidebar() {
 
 function SidebarSections() {
   const { projectId } = useParams<{ projectId?: string }>();
+  // The same query as the project grid, so the request is shared.
+  const { data, isPending } = useQuery(projectsQueryOptions);
+  // The page's own queries can fill the cache before this streamed boundary
+  // hydrates, so hydration renders the server's loading rows too.
+  const hydrated = useHydrated();
+
+  // While the list loads, nothing sits below it: "New project" and the
+  // project links appear with the list instead of jumping down (CLS).
+  if (!hydrated || isPending) {
+    return (
+      <SidebarSection label="Projects">
+        {Array.from({ length: 4 }, (_, index) => (
+          <li key={index} className="flex h-8 items-center gap-2.5 px-2.5">
+            <Skeleton className="size-2.5 rounded-full" />
+            <Skeleton className="h-3.5 w-32" />
+          </li>
+        ))}
+      </SidebarSection>
+    );
+  }
+
   return (
     <>
-      <ProjectsSection />
+      <ProjectsSection projects={data?.items ?? []} />
       {projectId ? <ProjectLinksSection projectId={projectId} /> : null}
     </>
   );
 }
 
-function ProjectsSection() {
-  // The same query as the project grid, so the request is shared.
-  const { data } = useQuery(projectsQueryOptions);
+function ProjectsSection({ projects }: { projects: ProjectListItem[] }) {
   const openCreateProject = useOpenCreateProject();
 
   return (
     <SidebarSection label="Projects">
-      {data?.items.map((project) => (
+      {projects.map((project) => (
         <SidebarLink
           key={project.id}
           href={projectPath(project.id, "board")}
