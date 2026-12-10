@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { AppShell } from "@/components/layout/app-shell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { StatusSlot, ThemeSlot } from "@/components/layout/topbar";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { EmailNotVerifiedListener } from "@/features/auth/components/email-not-verified-listener";
@@ -30,7 +31,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             </AppShell.Sidebar>
             <AppShell.Topbar>
               <StatusSlot />
-              <ThemeSlot />
+              <ThemeSlot>
+                <ThemeToggle />
+              </ThemeSlot>
               <AccountMenu />
             </AppShell.Topbar>
             <AppShell.Main>{children}</AppShell.Main>
