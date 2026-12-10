@@ -34,6 +34,31 @@ export function AssigneeFilter({ projectId }: { projectId: ID }) {
     "assignee",
     boardSearchParams.assignee,
   );
+  return (
+    <AssigneeSelect
+      projectId={projectId}
+      value={assignee}
+      onChange={(value) => void setAssignee(value)}
+    />
+  );
+}
+
+interface AssigneeSelectProps {
+  projectId: ID;
+  /** `me`, `unassigned`, a member's user id, or `null` for All. */
+  value: string | null;
+  onChange: (value: string | null) => void;
+}
+
+/**
+ * The assignee select itself, controlled, so the board and the list view each
+ * keep the value in their own URL state.
+ */
+export function AssigneeSelect({
+  projectId,
+  value: assignee,
+  onChange,
+}: AssigneeSelectProps) {
   const { data: members = [] } = useQuery(membersOptions(projectId));
   const selected =
     assignee === null || assignee === ASSIGNEE_ME
@@ -68,7 +93,7 @@ export function AssigneeFilter({ projectId }: { projectId: ID }) {
   return (
     <Select
       value={assignee ?? ALL}
-      onValueChange={(value) => void setAssignee(value === ALL ? null : value)}
+      onValueChange={(value) => onChange(value === ALL ? null : value)}
     >
       <SelectTrigger
         size="md"

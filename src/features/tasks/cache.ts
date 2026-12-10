@@ -7,12 +7,13 @@ import type {
   TaskDetail,
   TaskListItem,
 } from "@/types/api";
-import { type DrawerTask, taskKeys } from "./queries";
+import { type DrawerTask, findBoardTask, taskKeys } from "./queries";
 
 /**
- * Cache helpers for the board list and the task detail (PRD 14.3, design
- * decision 3). Each one changes only the task it names and keeps every other
- * item by reference, so structural sharing re-renders only that task's column.
+ * Cache helpers for the board list, the list view pages and the task detail
+ * (PRD 14.3, design decision 3). Each one changes only the task it names and
+ * keeps every other item by reference, so structural sharing re-renders only
+ * that task's column or row.
  */
 
 type BoardPage = Page<TaskListItem>;
@@ -39,6 +40,31 @@ function updateBoard(
   );
 }
 
+/**
+ * Applies `update` to every cached list view page of the project, whatever
+ * its filters (`task-list-view` design decision 3).
+ */
+function updateLists(
+  queryClient: QueryClient,
+  projectId: ID,
+  update: (page: BoardPage) => BoardPage,
+): void {
+  queryClient.setQueriesData<BoardPage>(
+    { queryKey: taskKeys.lists(projectId) },
+    (page) => (page ? update(page) : page),
+  );
+}
+
+/** The board and every list page: where a task item can be cached. */
+function updateTaskPages(
+  queryClient: QueryClient,
+  projectId: ID,
+  update: (page: BoardPage) => BoardPage,
+): void {
+  updateBoard(queryClient, projectId, update);
+  updateLists(queryClient, projectId, update);
+}
+
 function mapTask(
   page: BoardPage,
   taskId: ID,
@@ -53,7 +79,10 @@ function mapTask(
   return found ? { ...page, items } : page;
 }
 
-/** The board item and the detail of one task, as cached now. */
+/**
+ * The list item (from the board, or else a list page) and the detail of one
+ * task, as cached now.
+ */
 export interface TaskSnapshot {
   board: TaskListItem | undefined;
   detail: TaskDetail | undefined;
@@ -65,9 +94,7 @@ export function getTaskSnapshot(
   taskId: ID,
 ): TaskSnapshot {
   return {
-    board: queryClient
-      .getQueryData<BoardPage>(taskKeys.board(projectId))
-      ?.items.find((task) => task.id === taskId),
+    board: findBoardTask(queryClient, projectId, taskId),
     detail: queryClient.getQueryData<TaskDetail>(
       taskKeys.detail(projectId, taskId),
     ),
@@ -86,7 +113,7 @@ export function restoreTaskSnapshot(
 ): void {
   const { board, detail } = snapshot;
   if (board)
-    updateBoard(queryClient, projectId, (page) =>
+    updateTaskPages(queryClient, projectId, (page) =>
       mapTask(page, taskId, () => board),
     );
   if (detail) {
@@ -97,14 +124,14 @@ export function restoreTaskSnapshot(
   }
 }
 
-/** Applies a partial change to the board item and the detail, if cached. */
+/** Applies a partial change to the list items and the detail, if cached. */
 export function patchTaskInCaches(
   queryClient: QueryClient,
   projectId: ID,
   taskId: ID,
   patch: Partial<Task>,
 ): void {
-  updateBoard(queryClient, projectId, (page) =>
+  updateTaskPages(queryClient, projectId, (page) =>
     mapTask(page, taskId, (task) => ({ ...task, ...patch })),
   );
   queryClient.setQueryData<TaskDetail>(
@@ -136,7 +163,7 @@ export function replaceTask(
   taskId: ID,
   serverTask: Task,
 ): void {
-  updateBoard(queryClient, projectId, (page) =>
+  updateTaskPages(queryClient, projectId, (page) =>
     mapTask(page, taskId, (task) => ({ ...task, ...serverTask })),
   );
   queryClient.setQueryData<TaskDetail>(
@@ -145,13 +172,13 @@ export function replaceTask(
   );
 }
 
-/** Takes a task off the board and out of the total. */
+/** Takes a task off the board and the list pages, and out of their totals. */
 export function removeTask(
   queryClient: QueryClient,
   projectId: ID,
   taskId: ID,
 ): void {
-  updateBoard(queryClient, projectId, (page) => {
+  updateTaskPages(queryClient, projectId, (page) => {
     const items = page.items.filter((task) => task.id !== taskId);
     if (items.length === page.items.length) return page;
     return {
@@ -242,7 +269,7 @@ export function adjustSubtaskCount(
   deltaDone: number,
 ): void {
   if (deltaTotal === 0 && deltaDone === 0) return;
-  updateBoard(queryClient, projectId, (page) =>
+  updateTaskPages(queryClient, projectId, (page) =>
     mapTask(page, taskId, (task) => ({
       ...task,
       subtaskCount: shiftCount(task.subtaskCount, deltaTotal, deltaDone),
