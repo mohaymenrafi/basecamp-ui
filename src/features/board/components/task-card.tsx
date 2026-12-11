@@ -6,6 +6,7 @@ import type {
 } from "@dnd-kit/core";
 import { memo } from "react";
 import { UserAvatar } from "@/components/user-avatar";
+import { preloadTaskDrawer } from "@/features/tasks/components/lazy-task-drawer";
 import { TASK_CARD_ATTRIBUTE } from "@/features/tasks/drawer-opener";
 import { cn } from "@/lib/utils";
 import type { ID, TaskListItem } from "@/types/api";
@@ -71,6 +72,10 @@ export const TaskCard = memo(function TaskCard({
       data-selected={selected || undefined}
       data-pending={pending || undefined}
       data-dragging={dragging || undefined}
+      // Preload the drawer code before the click (PERF-23). Touch has no
+      // hover, so pointer down covers it.
+      onPointerEnter={pending ? undefined : preloadTaskDrawer}
+      onPointerDownCapture={pending ? undefined : preloadTaskDrawer}
       {...(pending ? undefined : dragListeners)}
       className={cn(
         CARD_SURFACE,
@@ -102,6 +107,7 @@ export const TaskCard = memo(function TaskCard({
             aria-current={selected ? "true" : undefined}
             tabIndex={pending ? -1 : undefined}
             {...{ [TASK_CARD_ATTRIBUTE]: task.id }}
+            onFocus={pending ? undefined : preloadTaskDrawer}
             onClick={(event) => {
               if (pending) {
                 event.preventDefault();

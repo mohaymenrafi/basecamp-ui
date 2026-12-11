@@ -20,6 +20,7 @@ import {
 } from "@/components/layout/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { usePrefetchBoard } from "@/features/board/prefetch";
 import { identityFor } from "@/lib/identity";
 import { can } from "@/lib/permissions";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -85,19 +86,27 @@ function ProjectsSection({ projects }: { projects: ProjectListItem[] }) {
   return (
     <SidebarSection label="Projects">
       {projects.map((project) => (
-        <SidebarLink
-          key={project.id}
-          href={projectPath(project.id, "board")}
-          icon={<Blaze identity={identityFor(project.id)} />}
-          matchPrefix={projectPath(project.id)}
-        >
-          {project.name}
-        </SidebarLink>
+        <ProjectRow key={project.id} project={project} />
       ))}
       <SidebarAction icon={PlusIcon} onClick={openCreateProject}>
         New project
       </SidebarAction>
     </SidebarSection>
+  );
+}
+
+/** A project's row. Hover or focus prefetches its board data (PERF-17). */
+function ProjectRow({ project }: { project: ProjectListItem }) {
+  const prefetch = usePrefetchBoard(project.id);
+  return (
+    <SidebarLink
+      href={projectPath(project.id, "board")}
+      icon={<Blaze identity={identityFor(project.id)} />}
+      matchPrefix={projectPath(project.id)}
+      onIntent={prefetch}
+    >
+      {project.name}
+    </SidebarLink>
   );
 }
 

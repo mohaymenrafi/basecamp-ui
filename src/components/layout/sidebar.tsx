@@ -74,6 +74,8 @@ interface SidebarLinkProps {
    * Default: an exact match.
    */
   matchPrefix?: boolean | string;
+  /** Runs on pointer enter and focus, for example to prefetch the page's data. */
+  onIntent?: () => void;
 }
 
 /**
@@ -87,6 +89,7 @@ export function SidebarLink({
   icon: Icon,
   children,
   matchPrefix = false,
+  onIntent,
 }: SidebarLinkProps) {
   const pathname = usePathname();
   const prefix = typeof matchPrefix === "string" ? matchPrefix : href;
@@ -103,6 +106,8 @@ export function SidebarLink({
           <Link
             href={href}
             aria-current={active ? "page" : undefined}
+            onPointerEnter={onIntent}
+            onFocus={onIntent}
             className={cn(
               ROW,
               "aria-[current=page]:bg-raised aria-[current=page]:shadow-key",
