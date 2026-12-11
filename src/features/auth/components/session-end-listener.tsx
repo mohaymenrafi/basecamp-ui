@@ -8,6 +8,7 @@ import { notify } from "@/lib/notify";
 import { loginPathForCurrentPage } from "../login-path";
 import { runLogoutCleanups } from "../mutations";
 import { authKeys } from "../queries";
+import { setSessionHint } from "../session-hint";
 
 export const SESSION_ENDED_MESSAGE = "Your session ended. Log in again.";
 
@@ -32,6 +33,7 @@ export function SessionEndListener() {
         ending.current = true;
 
         const loginPath = loginPathForCurrentPage();
+        setSessionHint(false);
         runLogoutCleanups();
         queryClient.clear();
         router.replace(loginPath);

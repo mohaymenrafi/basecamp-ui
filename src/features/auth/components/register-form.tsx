@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useResetOnHide } from "@/lib/use-reset-on-hide";
 import { applyRegisterError } from "../form-errors";
 import { useRegister } from "../mutations";
 import {
@@ -42,6 +43,12 @@ export function RegisterForm() {
   // Stay busy while the app navigates to the verify email screen.
   const busy = registerUser.isPending || registerUser.isSuccess;
 
+  // Back on this page after a navigation: no submit state, fresh fields.
+  const formKey = useResetOnHide(() => {
+    registerUser.reset();
+    form.reset();
+  });
+
   const onSubmit = form.handleSubmit(({ email, username, password }) => {
     registerUser.mutate(
       { email, username, password },
@@ -54,7 +61,7 @@ export function RegisterForm() {
       title="Create your account"
       footerLink={{ href: "/login", label: "Log in" }}
     >
-      <form noValidate onSubmit={onSubmit}>
+      <form key={formKey} noValidate onSubmit={onSubmit}>
         <div className="flex flex-col gap-4">
           <Field label="Email" error={errors.email?.message}>
             {(control) => (

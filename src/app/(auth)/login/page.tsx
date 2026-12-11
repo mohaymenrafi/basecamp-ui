@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PublicOnlyRedirect } from "@/features/auth/components/public-only-redirect";
+import { PublicOnly } from "@/features/auth/components/public-only";
 import { LoginForm } from "@/features/auth/components/login-form";
 
 export const metadata: Metadata = {
@@ -8,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <>
-      <PublicOnlyRedirect />
+    <PublicOnly>
       <LoginForm />
-    </>
+    </PublicOnly>
   );
 }

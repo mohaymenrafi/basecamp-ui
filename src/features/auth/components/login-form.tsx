@@ -6,11 +6,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useResetOnHide } from "@/lib/use-reset-on-hide";
 import { applyLoginError } from "../form-errors";
 import { isEmailNotVerified, useLogin } from "../mutations";
 import { loginSchema, type LoginOutput, type LoginValues } from "../schemas";
 import { AuthCard } from "./auth-card";
-import { DemoLoginButton } from "./demo-login-button";
+import { DemoCredentialsHint, DemoLoginButton } from "./demo-login-button";
 import { Field, FormError, PasswordInput } from "./form-parts";
 
 export function LoginForm() {
@@ -47,12 +48,26 @@ export function LoginForm() {
 
   const onSubmit = form.handleSubmit((values) => startLogin(values, "form"));
 
+  // Back on this page after a navigation: no login state, fresh fields.
+  const formKey = useResetOnHide(() => {
+    login.reset();
+    form.reset();
+    setSource("form");
+  });
+
+  function fillDemo(values: { identifier: string; password: string }) {
+    form.clearErrors();
+    form.setValue("identifier", values.identifier, { shouldDirty: true });
+    form.setValue("password", values.password, { shouldDirty: true });
+  }
+
   return (
     <AuthCard
       title="Log in"
       footerLink={{ href: "/register", label: "Create an account" }}
     >
-      <form noValidate onSubmit={onSubmit}>
+      <form key={formKey} noValidate onSubmit={onSubmit}>
+        <DemoCredentialsHint onFill={fillDemo} disabled={busy} />
         <div className="flex flex-col gap-4">
           <Field label="Email or username" error={errors.identifier?.message}>
             {(control) => (

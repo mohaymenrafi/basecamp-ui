@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlertIcon, EyeIcon, EyeOffIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,13 +29,62 @@ interface FieldProps {
   }) => React.ReactNode;
 }
 
+/**
+ * When a field error shows. The forms validate on blur (`mode: "onTouched"`),
+ * and this keeps that from nagging:
+ *
+ * - A field left without any typing shows no error until the form is
+ *   submitted. Tabbing or clicking through empty fields flags nothing.
+ * - While the user types in the field, its error hides. The form checks it
+ *   again when focus leaves the field or on Enter.
+ */
+function useErrorVisibility() {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const [typed, setTyped] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const form = wrapperRef.current?.closest("form");
+    if (!form) {
+      setSubmitted(true);
+      return;
+    }
+    // Capture: runs before the form's own handler sets the errors.
+    const onSubmit = () => {
+      setSubmitted(true);
+      setEditing(false);
+    };
+    form.addEventListener("submit", onSubmit, true);
+    return () => form.removeEventListener("submit", onSubmit, true);
+  }, []);
+
+  const handlers = {
+    onInput: () => {
+      setTyped(true);
+      setEditing(true);
+    },
+    onBlur: (event: React.FocusEvent<HTMLDivElement>) => {
+      // Focus moving inside the field (to the password toggle) is no exit.
+      if (!event.currentTarget.contains(event.relatedTarget)) setEditing(false);
+    },
+    onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key === "Enter") setEditing(false);
+    },
+  };
+
+  return { wrapperRef, handlers, visible: (typed || submitted) && !editing };
+}
+
 /** Label above the control and the error under it, linked by `aria-describedby` (NFR-09). */
 export function Field({ label, error, labelAside, children }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
+  const { wrapperRef, handlers, visible } = useErrorVisibility();
+  const shownError = visible ? error : undefined;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div ref={wrapperRef} className="flex flex-col gap-1.5" {...handlers}>
       {labelAside ? (
         <div className="flex items-baseline justify-between gap-3">
           <Label htmlFor={id}>{label}</Label>
@@ -46,10 +95,10 @@ export function Field({ label, error, labelAside, children }: FieldProps) {
       )}
       {children({
         id,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": error ? errorId : undefined,
+        "aria-invalid": shownError ? true : undefined,
+        "aria-describedby": shownError ? errorId : undefined,
       })}
-      {error ? (
+      {shownError ? (
         <p
           id={errorId}
           className="flex items-start gap-1.5 text-small text-danger"
@@ -58,7 +107,7 @@ export function Field({ label, error, labelAside, children }: FieldProps) {
             aria-hidden="true"
             className="mt-0.5 size-3.5 shrink-0"
           />
-          <span>{error}</span>
+          <span>{shownError}</span>
         </p>
       ) : null}
     </div>
