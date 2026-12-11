@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   KanbanSquareIcon,
   ListIcon,
+  NotebookPenIcon,
   PlusIcon,
   SettingsIcon,
   UsersIcon,
@@ -100,7 +101,7 @@ function ProjectsSection({ projects }: { projects: ProjectListItem[] }) {
   );
 }
 
-/** Board, List and Members for everyone; Settings only for `project.update`. */
+/** Board, List, Notes and Members for everyone; Settings only for `project.update`. */
 function ProjectLinksSection({ projectId }: { projectId: ID }) {
   const role = useProjectRole(projectId);
 
@@ -114,6 +115,12 @@ function ProjectLinksSection({ projectId }: { projectId: ID }) {
       </SidebarLink>
       <SidebarLink href={projectPath(projectId, "tasks")} icon={ListIcon}>
         List
+      </SidebarLink>
+      <SidebarLink
+        href={projectPath(projectId, "notes")}
+        icon={NotebookPenIcon}
+      >
+        Notes
       </SidebarLink>
       <SidebarLink href={projectPath(projectId, "members")} icon={UsersIcon}>
         Members
