@@ -155,7 +155,6 @@ format check, the contrast check and a build, then gets a preview deploy. A push
 
 ## More
 
-- Product requirements: [`PRD-frontend.md`](PRD-frontend.md)
 - Design system: [`docs/design-system.md`](docs/design-system.md)
 - Change proposals and specs: [`openspec/`](openspec)
 - Lab measurement notes: [`docs/perf/`](docs/perf)
