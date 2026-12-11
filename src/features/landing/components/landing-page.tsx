@@ -22,6 +22,10 @@ const PORTFOLIO = "https://mhrafi.dev";
 
 const GUTTER = "mx-auto w-full max-w-6xl px-4 md:px-6";
 
+// The hero's one load sequence: each part fades and rises 60 ms after the one
+// before it (design system 9.2). Reduced motion keeps the fade only.
+const RISE = "animate-rise motion-reduce:[--rise-distance:0px]";
+
 const LANES = [
   { status: "backlog", label: "Backlog" },
   { status: "todo", label: "To do" },
@@ -75,22 +79,40 @@ export function LandingPage() {
         >
           <h1
             id="landing-title"
-            className="max-w-[18ch] text-display font-semibold text-balance text-ink md:text-hero"
+            className={cn(
+              RISE,
+              "max-w-[18ch] text-display font-semibold text-balance text-ink md:text-hero",
+            )}
           >
             A calm Kanban board for small teams.
           </h1>
-          <p className="mt-4 max-w-xl text-heading text-pretty text-ink-muted">
+          <p
+            className={cn(
+              RISE,
+              "mt-4 max-w-xl text-heading text-pretty text-ink-muted [animation-delay:60ms]",
+            )}
+          >
             Create a project, invite your team, and move tasks from backlog to
             done. Every member has a role, so everyone sees what they can
             change.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div
+            className={cn(
+              RISE,
+              "mt-8 flex flex-wrap items-center gap-3 [animation-delay:120ms]",
+            )}
+          >
             <LandingDemoButton variant="default" size="lg" />
             <Button asChild variant="ghost" size="lg">
               <Link href="/register">Create an account</Link>
             </Button>
           </div>
-          <p className="mt-3 text-caption text-ink-muted">
+          <p
+            className={cn(
+              RISE,
+              "mt-3 text-caption text-ink-muted [animation-delay:180ms]",
+            )}
+          >
             The demo logs you in as Alice, with sample projects and tasks.
           </p>
           <ThemedShot
@@ -99,7 +121,10 @@ export function LandingPage() {
             dark={boardDark}
             alt="The board of the Website Redesign project: four lanes from Backlog to Done, each with a task card showing its subtask progress and assignee."
             sizes="(min-width: 1152px) 1104px, 100vw"
-            className="mt-10 md:mt-14"
+            className={cn(
+              RISE,
+              "mt-10 [--rise-distance:24px] [animation-delay:240ms] md:mt-14",
+            )}
           />
         </section>
 
@@ -149,7 +174,7 @@ export function LandingPage() {
 
           <section
             aria-labelledby="landing-build"
-            className="rounded-3xl bg-surface p-6 shadow-panel md:p-10"
+            className="reveal-on-scroll rounded-3xl bg-surface p-6 shadow-panel md:p-10"
           >
             <h2
               id="landing-build"
@@ -222,7 +247,12 @@ function Feature({
       aria-labelledby={id}
       className="grid items-center gap-6 lg:grid-cols-12 lg:gap-12"
     >
-      <div className={cn("lg:col-span-5", reverse && "lg:order-2")}>
+      <div
+        className={cn(
+          "reveal-on-scroll lg:col-span-5",
+          reverse && "lg:order-2",
+        )}
+      >
         <h2
           id={id}
           className="text-title font-semibold text-balance text-ink md:text-display"
@@ -239,7 +269,10 @@ function Feature({
         dark={dark}
         alt={alt}
         sizes="(min-width: 1152px) 616px, (min-width: 1024px) 55vw, 100vw"
-        className={cn("lg:col-span-7", reverse && "lg:order-1")}
+        className={cn(
+          "reveal-on-scroll lg:col-span-7",
+          reverse && "lg:order-1",
+        )}
       />
     </section>
   );

@@ -8,7 +8,7 @@
 
 **Goals:** a static, fast `/` that explains the product in one screen and starts the demo in one click; real screenshots in both themes with no layout shift; the Braun Instrument look, quiet and precise.
 
-**Non-Goals:** marketing analytics, a pricing or contact section, animation beyond the design system's press and hover, a real-time block before BE-18, SEO work beyond the existing metadata.
+**Non-Goals:** marketing analytics, a pricing or contact section, motion beyond decision 7, a real-time block before BE-18, SEO work beyond the existing metadata.
 
 ## Decisions
 
@@ -62,10 +62,20 @@ The design system's largest size is `display` (28/34), meant for auth headings. 
 - Footer: "Built by Mohaymen Rafi." with a link "mhrafi.dev".
 - Error toast: the API error message, else "We could not start the demo. Try again."
 
+### 7. Motion: one load sequence and a scroll reveal
+
+Added after review. The page is a first-visit surface, so it may have one orchestrated moment (emil-design-eng: rare views can carry delight).
+
+- **Hero entrance**, once per load: the headline, the paragraph, the buttons, the note and the board fade in and rise (`animate-rise`: 600 ms, `--ease-out`, 12 px; the board 24 px), each 60 ms after the one before. Only opacity and transform change, so nothing shifts and input works at once.
+- **Scroll reveal** on the feature text, the feature screens and the build panel (`reveal-on-scroll`): the same keyframes, driven by `animation-timeline: view()` over `cover 0%` to `cover 25%`. The range is a share of the viewport plus the element, so short text blocks do not snap in. It needs no script and stays a Server Component. Browsers without scroll timelines (Firefox today) show the blocks at rest (`@supports`).
+- **Reduced motion:** `--rise-distance` is 0, so only the fade is left (design system 9.3 rule 5).
+- No hover motion on the screens: they are not interactive.
+- Measured in headless Chrome with a cold cache: LCP equals FCP (about 40 ms on desktop; about 550 ms with 4x CPU throttling and slow 4G), and CLS is 0 with and without reduced motion.
+
 ## Skills
 
 - `frontend-design` and `impeccable`: one clear hierarchy, product screens carry the page, no decoration.
-- `emil-design-eng`: keys press 1 px over 120 ms (already in `Button`); no entrance animation on load, because it would delay LCP and add nothing.
+- `emil-design-eng`: keys press 1 px over 120 ms (already in `Button`). The page is seen rarely, often once, so it may have one load sequence (decision 7). Use a strong ease-out for entering, never start from nothing (12 to 24 px and a fade, never `scale(0)`), use short staggers, and never block input.
 - `vercel-react-best-practices`: Server Components by default; the client island imports only the mutation; no barrel imports.
 - `web-design-guidelines`: one `h1`, `h2` per block, landmarks (`header`, `main`, `footer`), link text that says where it goes, external links with `rel="noreferrer"`.
 
