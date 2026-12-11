@@ -272,12 +272,39 @@
       opacity: 1;
     }
   }
+  /* The landing page entrance and scroll reveal (design system 9.2). It ends
+     on the element's own opacity and transform. `--rise-distance` is 0 under
+     reduced motion, so only the fade is left. */
+  --animate-rise: rise 600ms var(--ease-out) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--rise-distance, 12px));
+    }
+  }
   @keyframes shimmer {
     from {
       transform: translateX(-100%);
     }
     to {
       transform: translateX(100%);
+    }
+  }
+}
+
+/* Landing blocks fade and rise as they scroll into view. Scroll-driven, so it
+   needs no script; browsers without `animation-timeline` show them at rest.
+   The `animation` shorthand resets the timeline, so the timeline comes after. */
+@utility reveal-on-scroll {
+  @supports (animation-timeline: view()) {
+    --rise-distance: 24px;
+    animation: rise linear both;
+    animation-timing-function: var(--ease-out);
+    animation-timeline: view();
+    /* A share of viewport + element, so short text blocks do not snap in. */
+    animation-range: cover 0% cover 25%;
+    @media (prefers-reduced-motion: reduce) {
+      --rise-distance: 0px;
     }
   }
 }
