@@ -18,6 +18,8 @@ type ConfirmDialogProps = {
   description: React.ReactNode;
   /** The red button's label, a verb, for example "Delete task". */
   actionLabel: string;
+  /** The safe button's label. Defaults to "Cancel". */
+  cancelLabel?: string;
   onConfirm: () => void;
   /** The control that opens the dialog. Omit it to control `open` yourself. */
   trigger?: React.ReactNode;
@@ -48,6 +50,7 @@ export function ConfirmDialog({
   title,
   description,
   actionLabel,
+  cancelLabel = "Cancel",
   onConfirm,
   trigger,
   open,
@@ -77,7 +80,7 @@ export function ConfirmDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel autoFocus={!initialFocus}>
-            Cancel
+            {cancelLabel}
           </AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} disabled={actionDisabled}>
             {actionLabel}
