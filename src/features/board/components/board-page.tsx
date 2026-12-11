@@ -20,7 +20,7 @@ import { meQueryOptions } from "@/features/auth/queries";
 import { membersOptions } from "@/features/members/queries";
 import { projectQueryOptions } from "@/features/projects/queries";
 import { BOARD_TASK_LIMIT } from "@/features/tasks/api";
-import { TaskDrawer } from "@/features/tasks/components/task-drawer";
+import { LazyTaskDrawer } from "@/features/tasks/components/lazy-task-drawer";
 import { ViewSwitch } from "@/features/tasks/components/view-switch";
 import {
   DRAWER_FOCUS_FALLBACK_ATTRIBUTE,
@@ -108,21 +108,7 @@ export function BoardPage() {
                 {(summary) => <Board projectId={projectId} summary={summary} />}
               </QueryBoundary>
             </BoardArea>
-            <TaskDrawer projectId={projectId} role={project.myRole}>
-              <TaskDrawer.Create />
-              <TaskDrawer.View>
-                <TaskDrawer.Header />
-                <TaskDrawer.Body>
-                  <TaskDrawer.Title />
-                  <TaskDrawer.Fields />
-                  <TaskDrawer.Description />
-                  <TaskDrawer.Subtasks />
-                </TaskDrawer.Body>
-                <TaskDrawer.Footer>
-                  <TaskDrawer.Delete />
-                </TaskDrawer.Footer>
-              </TaskDrawer.View>
-            </TaskDrawer>
+            <LazyTaskDrawer projectId={projectId} role={project.myRole} />
           </>
         )}
       </QueryBoundary>

@@ -2,6 +2,7 @@ import { UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { Blaze } from "@/components/blaze";
 import { Badge } from "@/components/ui/badge";
+import { usePrefetchBoard } from "@/features/board/prefetch";
 import { formatRelative } from "@/lib/format";
 import { identityFor } from "@/lib/identity";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,8 @@ export const PROJECT_CARD_HEIGHT = "h-34";
  * named by the project name; the other details describe it.
  */
 export function ProjectCard({ project }: { project: ProjectListItem }) {
+  // Hover or focus prefetches the board data (PERF-17).
+  const prefetch = usePrefetchBoard(project.id);
   const nameId = `project-${project.id}-name`;
   const detailsId = `project-${project.id}-details`;
 
@@ -34,6 +37,8 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
       href={projectBoardPath(project.id)}
       aria-labelledby={nameId}
       aria-describedby={detailsId}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
       className={cn(
         "flex flex-col gap-1 rounded-2xl bg-raised p-4 shadow-card",
         PROJECT_CARD_HEIGHT,
