@@ -68,8 +68,8 @@ export function DemoCredentialsHint({
         ))}
       </ul>
       <p className="mt-2 border-t border-line pt-2 text-ink-muted">
-        Open a second window as bob or carol to watch the Website Redesign
-        board update live.
+        Open a second window as bob or carol to watch the Website Redesign board
+        update live.
       </p>
     </div>
   );
