@@ -1,6 +1,6 @@
 # Project Camp design system: "Braun Instrument"
 
-Version 2.0 (2026-12-09). It replaces "Trailhead" (PRD D-23).
+Version 2.1 (2026-12-11). It replaces "Trailhead" (PRD D-23).
 
 How to use this document:
 
@@ -176,6 +176,7 @@ downloaded, so text renders at once with no layout shift.
 | `heading` | 16 / 24 | −0.005em | Section, dialog and empty-state titles |
 | `title` | 20 / 28 | −0.012em | Page titles, drawer task title |
 | `display` | 28 / 34 | −0.02em | Auth headings, brand headline |
+| `hero` | 40 / 46 | −0.025em | The landing page headline from 768 px (below it, `display`) |
 
 Hierarchy comes from size and color (`ink` versus `ink-muted`), never from a
 third weight.
@@ -346,6 +347,8 @@ Exact values are in `globals.css` (`--elevation-*`).
 | Teammate glow | 2 s total | `--ease-out` | Opacity of a `::after` ring | Static ring for 2 s |
 | Live lamp, first connect | 2 s, once | `ease-in-out` | One breath: opacity 1 → 0.4 → 1 | None |
 | Skeleton shimmer | 1.6 s loop | `linear` | `transform` of a gradient | Static |
+| Landing hero entrance (once per load) | 600 ms, 60 ms stagger | `--ease-out` | Opacity, `translateY(12px → 0)` (24 px for the board) | Opacity |
+| Landing scroll reveal | Scroll-linked: `cover 0%` to `cover 25%` of the view | `--ease-out` | Opacity, `translateY(24px → 0)` | Opacity |
 | Keyboard actions, filters, tabs, route changes | 0 | | Nothing | |
 
 ### 9.3 Rules
@@ -522,5 +525,6 @@ typographic rules in 5.3.
 
 | Version | Date | Change |
 |---|---|---|
+| 2.1 | 2026-12-11 | `hero` type size, the landing entrance and the scroll reveal (`landing-page`). |
 | 2.0 | 2026-12-09 | "Braun Instrument" replaces "Trailhead" (PRD D-23): warm grey housing, white panels, light keys and wells, graphite primary key, green signal lamp, system font, redrawn logomark, round lamps instead of blazes. |
 | 1.x | 2026-11 | "Trailhead" (retired). |
