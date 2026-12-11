@@ -2,7 +2,7 @@
 
 A project management app for small teams: projects, members with roles, a Kanban
 board with drag and drop, a paginated task list, and tasks with subtasks. It is the
-web client for the [Project Camp API](https://github.com/mohaymenrafi/basecamp).
+web client for the [Project Camp API](https://github.com/mohaymenrafi/basecamp-api).
 
 **[Try the demo →](https://camp.mhrafi.dev/login)** Press "Try the demo" on the login
 page. No sign-up needed.
@@ -114,7 +114,7 @@ this code.
 ## Running locally
 
 You need Node.js 22 or later, pnpm, and the API from the
-[`basecamp`](https://github.com/mohaymenrafi/basecamp) repo running on
+[`basecamp-api`](https://github.com/mohaymenrafi/basecamp-api) repo running on
 `http://localhost:8000` (its README has a Docker setup and a seed script).
 
 ```bash
@@ -167,10 +167,14 @@ format check, the contrast check and a build, then gets a preview deploy. A push
 button shows only when `NEXT_PUBLIC_DEMO_USERNAME` and `NEXT_PUBLIC_DEMO_PASSWORD` are set.
 
 Visitors share the demo data and can change it. To restore it, rerun the backend seed
-(`pnpm seed:docker` in `project-camp`). The seed touches only `@seed.test` users.
+(`pnpm seed:docker` in `basecamp-api`). The seed touches only `@seed.test` users.
 
 ## Incidents
 
 One line per production incident: date, cause, fix.
 
 None so far.
+
+## License
+
+[MIT](LICENSE)

@@ -29,7 +29,7 @@
 ## Implementation notes
 
 - Repo side is done: `.github/workflows/ci.yml` (`check`, `deploy-preview`, `deploy-production`), `.env.ci`, `vercel.json`, the preview banner, `docs/deploy.md` and the README "Incidents" section.
-- `check` does not run `pnpm test --run`: tests are paused by owner decision (CLAUDE.md). The step is commented out, ready to turn back on. It also runs `pnpm format:check`.
+- `check` does not run `pnpm test --run`: tests were paused by owner decision at the time. The step is commented out, ready to turn back on. It also runs `pnpm format:check`.
 - The Vercel CLI is pinned (`vercel@65.12.1`) and run with `pnpm dlx`.
 - 3.1 was checked with a local dev server and `NEXT_PUBLIC_APP_ENV=preview`: the banner shows (32 px), there is no page scrollbar at 1280 × 720, and the `local` build HTML has no banner. Check once more on the first real preview deploy.
 - The README boilerplate from create-next-app was replaced with a short project README that holds the "Incidents" section.

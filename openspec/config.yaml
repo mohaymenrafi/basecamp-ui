@@ -6,10 +6,10 @@ context: |
   Playwright, smoke test, Lighthouse CI, component (RTL), MSW or visual tests. Write a unit
   test only for logic where a bug is likely and costly (API client, permissions, cache helpers,
   safe redirects, server-error mapping). Skip other test tasks and mark them "(skipped: not a
-  needed unit test)". Verify with pnpm lint, typecheck, build and test. See CLAUDE.md.
+  needed unit test)". Verify with pnpm lint, typecheck, build and test.
 
   Product: Project Camp Web, the browser client for the Project Camp API (Express + MongoDB,
-  sibling repo ../project-camp). Users create projects, add members with roles, and manage
+  sibling repo ../basecamp-api). Users create projects, add members with roles, and manage
   tasks and subtasks on a Kanban board with real-time updates.
 
   Source of truth: PRD-frontend.md (v1.4.4) in the repo root for behavior and copy, and

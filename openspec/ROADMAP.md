@@ -6,8 +6,8 @@ Backend status is from PRD section 21, re-checked on 2026-12-09 against the back
 
 ## Local setup
 
-1. Run the backend in Docker from `../project-camp`: `docker compose up -d --build`, then `pnpm seed:docker`. Demo user: `alice` / `Password123!`. Mail goes to Mailpit at http://localhost:8025. The access token lasts 15 minutes in Docker, so the refresh flow runs in normal use.
-2. The API allows `http://localhost:3000`. To run the web app on 3001, the local, uncommitted `docker-compose.override.yml` in `../project-camp` adds 3001 to `CORS_ORIGIN` and points `FRONTEND_URL` at it.
+1. Run the backend in Docker from `../basecamp-api`: `docker compose up -d --build`, then `pnpm seed:docker`. Demo user: `alice` / `Password123!`. Mail goes to Mailpit at http://localhost:8025. The access token lasts 15 minutes in Docker, so the refresh flow runs in normal use.
+2. The API allows `http://localhost:3000`. To run the web app on 3001, the local, uncommitted `docker-compose.override.yml` in `../basecamp-api` adds 3001 to `CORS_ORIGIN` and points `FRONTEND_URL` at it.
 3. Tests: unit tests only, where needed (PRD 19, D-21). Verify with `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, and a manual check in the browser.
 
 ## Redesign first (2026-12-09)

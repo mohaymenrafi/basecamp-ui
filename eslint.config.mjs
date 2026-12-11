@@ -40,7 +40,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated contract output (PRD 13.5): never edited by hand.
     "src/api/generated/**",
-    // Other agent sessions' git worktrees.
+    // Local tooling, not in the repo.
     ".claude/**",
   ]),
 ]);

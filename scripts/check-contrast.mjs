@@ -16,8 +16,7 @@ const css = readFileSync(file, "utf8");
 // Body of the first `<selector> {` block that declares custom properties.
 function blockBody(selector) {
   const re = new RegExp(`(^|[\\s,}])${selector.replace(".", "\\.")}\\s*\\{`, "g");
-  let match;
-  while ((match = re.exec(css))) {
+  while (re.exec(css)) {
     let depth = 1;
     let i = re.lastIndex;
     const start = i;
