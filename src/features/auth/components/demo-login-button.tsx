@@ -12,6 +12,46 @@ export const demoCredentials =
     ? { identifier: DEMO_USERNAME, password: DEMO_PASSWORD }
     : null;
 
+interface DemoCredentialsHintProps {
+  /** Puts the demo credentials into the form fields. */
+  onFill: (credentials: { identifier: string; password: string }) => void;
+  disabled: boolean;
+}
+
+/**
+ * The public demo account, shown above the login fields so a visitor who lands
+ * on `/login` directly can see it. "Fill in" puts it into the fields. Hidden
+ * when the demo vars are missing.
+ */
+export function DemoCredentialsHint({
+  onFill,
+  disabled,
+}: DemoCredentialsHintProps) {
+  if (!demoCredentials) return null;
+  const credentials = demoCredentials;
+
+  return (
+    <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-small">
+        <dt className="text-ink-muted">Demo user</dt>
+        <dd className="font-medium text-ink">{credentials.identifier}</dd>
+        <dt className="text-ink-muted">Password</dt>
+        <dd className="font-medium text-ink">{credentials.password}</dd>
+      </dl>
+      <Button
+        type="button"
+        size="sm"
+        variant="secondary"
+        disabled={disabled}
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={() => onFill(credentials)}
+      >
+        Fill in
+      </Button>
+    </div>
+  );
+}
+
 interface DemoLoginButtonProps {
   /** Starts the demo login with the same mutation as the form. */
   onLogin: (credentials: { identifier: string; password: string }) => void;
