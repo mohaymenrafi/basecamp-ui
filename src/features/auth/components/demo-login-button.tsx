@@ -12,6 +12,16 @@ export const demoCredentials =
     ? { identifier: DEMO_USERNAME, password: DEMO_PASSWORD }
     : null;
 
+/**
+ * The demo user's teammates in the API seed. They share its password, and
+ * both are on Alice's "Website Redesign" project, so a second window logged
+ * in as one of them shows the live updates (PRD 20.2).
+ */
+const DEMO_TEAMMATES = [
+  { identifier: "bob", role: "Admin" },
+  { identifier: "carol", role: "Member" },
+] as const;
+
 interface DemoCredentialsHintProps {
   /** Puts the demo credentials into the form fields. */
   onFill: (credentials: { identifier: string; password: string }) => void;
@@ -19,36 +29,77 @@ interface DemoCredentialsHintProps {
 }
 
 /**
- * The public demo account, shown above the login fields so a visitor who lands
- * on `/login` directly can see it. "Fill in" puts it into the fields. Hidden
- * when the demo vars are missing.
+ * The public demo accounts, shown above the login fields so a visitor who
+ * lands on `/login` directly can see them. The main demo user comes first;
+ * its teammates follow for a second window. "Fill in" puts an account into
+ * the fields. Hidden when the demo vars are missing.
  */
 export function DemoCredentialsHint({
   onFill,
   disabled,
 }: DemoCredentialsHintProps) {
   if (!demoCredentials) return null;
-  const credentials = demoCredentials;
+  const { identifier: main, password } = demoCredentials;
+  const accounts = [{ identifier: main, role: "Owner" }, ...DEMO_TEAMMATES];
 
   return (
-    <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-small">
-        <dt className="text-ink-muted">Demo user</dt>
-        <dd className="font-medium text-ink">{credentials.identifier}</dd>
-        <dt className="text-ink-muted">Password</dt>
-        <dd className="font-medium text-ink">{credentials.password}</dd>
-      </dl>
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        disabled={disabled}
-        onPointerDown={(event) => event.preventDefault()}
-        onClick={() => onFill(credentials)}
-      >
-        Fill in
-      </Button>
+    <div className="mb-5 rounded-lg border border-line px-3 py-2.5 text-small">
+      <p className="text-ink-muted">
+        Demo accounts · password{" "}
+        <span className="font-medium text-ink">{password}</span>
+      </p>
+      <ul className="mt-2 flex flex-col gap-1.5">
+        {accounts.map(({ identifier, role }) => (
+          <li
+            key={identifier}
+            className="flex items-center justify-between gap-3"
+          >
+            <span>
+              <span className="font-medium text-ink">{identifier}</span>{" "}
+              <span className="text-ink-muted">· {role}</span>
+            </span>
+            <FillButton
+              label="Fill in"
+              ariaLabel={`Fill in ${identifier}`}
+              disabled={disabled}
+              onFill={() => onFill({ identifier, password })}
+            />
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 border-t border-line pt-2 text-ink-muted">
+        Open a second window as bob or carol to watch the Website Redesign
+        board update live.
+      </p>
     </div>
+  );
+}
+
+function FillButton({
+  label,
+  ariaLabel,
+  disabled,
+  onFill,
+}: {
+  label: string;
+  ariaLabel?: string;
+  disabled: boolean;
+  onFill: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant="secondary"
+      aria-label={ariaLabel}
+      disabled={disabled}
+      // Keep focus in the field: a blur would show its error and shift the
+      // layout under the pointer before the click lands.
+      onPointerDown={(event) => event.preventDefault()}
+      onClick={onFill}
+    >
+      {label}
+    </Button>
   );
 }
 
