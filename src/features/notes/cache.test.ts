@@ -39,9 +39,9 @@ describe("changedNoteFields", () => {
   });
 
   it("sends only the changed field", () => {
-    expect(changedNoteFields(saved, { ...saved, content: "Ship it now" })).toEqual(
-      { content: "Ship it now" },
-    );
+    expect(
+      changedNoteFields(saved, { ...saved, content: "Ship it now" }),
+    ).toEqual({ content: "Ship it now" });
     expect(changedNoteFields(saved, { ...saved, title: "Plan B" })).toEqual({
       title: "Plan B",
     });
@@ -67,7 +67,9 @@ describe("writeSavedNote", () => {
 
     writeSavedNote(queryClient, "p1", saved);
 
-    expect(queryClient.getQueryData(noteKeys.detail("p1", "n1"))).toEqual(saved);
+    expect(queryClient.getQueryData(noteKeys.detail("p1", "n1"))).toEqual(
+      saved,
+    );
     const first = queryClient.getQueryData<Page<NoteListItem>>(
       noteKeys.list("p1", { page: 1 }),
     );

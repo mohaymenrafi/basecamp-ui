@@ -200,7 +200,9 @@ function NoteView({
           <>
             <SheetTitle className="sr-only">Note</SheetTitle>
             <ErrorState
-              message={isApiError(query.error) ? query.error.message : undefined}
+              message={
+                isApiError(query.error) ? query.error.message : undefined
+              }
               onRetry={() => void query.refetch()}
               retrying={query.isFetching}
               className="py-12"
@@ -304,7 +306,7 @@ function NoteForm({
             }}
             className={cn(
               TITLE_BOX,
-              "field-sizing-content resize-none overflow-hidden bg-transparent transition-colors duration-120 ease-[ease] hover:bg-fill-hover focus-visible:bg-transparent focus-visible:shadow-[inset_0_0_0_1px_var(--ring),0_0_0_3px_color-mix(in_oklab,var(--ring)_20%,transparent)] focus-visible:outline-none read-only:hover:bg-transparent",
+              "field-sizing-content resize-none overflow-hidden bg-transparent transition-colors duration-120 ease-[ease] hover:bg-fill-hover read-only:hover:bg-transparent focus-visible:bg-transparent focus-visible:shadow-[inset_0_0_0_1px_var(--ring),0_0_0_3px_color-mix(in_oklab,var(--ring)_20%,transparent)] focus-visible:outline-none",
               "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)]",
             )}
           />

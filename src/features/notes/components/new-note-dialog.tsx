@@ -95,7 +95,11 @@ function NewNoteForm({
               control={form.control}
               name="content"
               render={({ field }) => (
-                <NoteContentField {...control} {...field} className="max-h-[50dvh]" />
+                <NoteContentField
+                  {...control}
+                  {...field}
+                  className="max-h-[50dvh]"
+                />
               )}
             />
           )}
