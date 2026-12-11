@@ -50,7 +50,7 @@ The board branches started before this date are merged (#10, #11, #12). The toke
 | 24 | `project-settings` | M5 P1 features | BE-10 (soft: the UI checks 1000 on `PATCH`) |
 | 25 | `account-page` | M5 P1 features | — |
 | 26 | `auth-recovery-demo` | M5 P1 features | — (demo user `alice` from `pnpm seed:docker`) |
-| 26a | `landing-page` (to propose) | M5 P1 features | — (PRD 11.18; needs real screenshots, so after the board and drawer) |
+| 26a | `landing-page` | M5 P1 features | — (PRD 11.18; needs real screenshots, so after the board and drawer) |
 | 27 | `realtime-p1-events` | M5 P1 features | **BE-18 (required)** |
 | 28 | `board-card-actions` | M5 P1 features | — |
 | 29 | `board-live-feedback` | M5 P1 features | **BE-18 (required)** |

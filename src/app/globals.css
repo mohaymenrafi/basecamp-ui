@@ -29,6 +29,9 @@
   --text-display: 1.75rem;
   --text-display--line-height: 2.125rem;
   --text-display--letter-spacing: -0.02em;
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 2.875rem;
+  --text-hero--letter-spacing: -0.025em;
 
   --radius-xs: 2px;
   --radius-sm: 5px;

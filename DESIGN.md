@@ -27,6 +27,12 @@ typography:
     fontWeight: 600
     lineHeight: "2.125rem"
     letterSpacing: "-0.02em"
+  hero:
+    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 600
+    lineHeight: "2.875rem"
+    letterSpacing: "-0.025em"
   title:
     fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, Segoe UI, system-ui, sans-serif"
     fontSize: "1.25rem"
@@ -186,6 +192,7 @@ and it feels at home on a Mac.
 
 ### Hierarchy
 
+- **Hero** (600, 40/46, −0.025em): the landing headline, from 768 px.
 - **Display** (600, 28/34, −0.02em): auth headings.
 - **Title** (600, 20/28, −0.012em): page titles.
 - **Heading** (600, 16/24): section and dialog titles.
