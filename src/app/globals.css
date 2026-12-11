@@ -239,6 +239,9 @@
     color-scheme: light;
   }
   .dark { color-scheme: dark; }
+  /* A likely logged-in visitor on /login or /register: hide the form until the
+     session check answers (src/features/auth/session-hint.ts). */
+  [data-session-hint] [data-public-only] { visibility: hidden; }
   body {
     background: var(--canvas);
     color: var(--ink);

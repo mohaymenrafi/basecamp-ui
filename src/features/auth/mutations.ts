@@ -14,6 +14,7 @@ import {
   type RegisterInput,
 } from "./api";
 import { meQueryOptions } from "./queries";
+import { setSessionHint } from "./session-hint";
 
 /** `/verify-email`, with `?email=` only when the value is an email. */
 function verifyEmailPath(identifier: string): Route {
@@ -123,6 +124,7 @@ export function useLogout() {
   return useCallback(
     async ({ to = "/login" }: LogoutOptions = {}) => {
       await logout().catch(() => {});
+      setSessionHint(false);
       runLogoutCleanups();
       queryClient.clear();
       router.replace(to);
