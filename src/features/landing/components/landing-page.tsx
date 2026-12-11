@@ -17,7 +17,7 @@ import { LandingDemoButton } from "./landing-demo-button";
 import { ThemedShot } from "./themed-shot";
 
 const FRONTEND_REPO = "https://github.com/mohaymenrafi/basecamp-ui";
-const API_REPO = "https://github.com/mohaymenrafi/basecamp";
+const API_REPO = "https://github.com/mohaymenrafi/basecamp-api";
 const PORTFOLIO = "https://mhrafi.dev";
 
 const GUTTER = "mx-auto w-full max-w-6xl px-4 md:px-6";

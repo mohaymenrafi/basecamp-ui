@@ -6,13 +6,7 @@ import {
   updateProject as updateProjectRequest,
 } from "@/api/generated/sdk.gen";
 import { toPage, unwrap } from "@/lib/api-client";
-import type {
-  ID,
-  Page,
-  Project,
-  ProjectListItem,
-  ProjectRole,
-} from "@/types/api";
+import type { ID, Page, Project, ProjectListItem } from "@/types/api";
 
 /** The API maximum. Paging through more is P2 (PRD 11.6). */
 export const PROJECT_LIST_LIMIT = 100;

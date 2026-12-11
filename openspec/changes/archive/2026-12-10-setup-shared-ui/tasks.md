@@ -27,7 +27,7 @@
 
 ## Implementation notes
 
-- Tests are paused (CLAUDE.md), so no test files were added. Behavior was checked on a temporary dev page in light and dark: avatar sizes and hues, the unassigned slot, the placehold.co default (no `<img>`), blazes, notices, the delayed skeleton, all four states, and the confirm dialog (focus starts on Cancel, Enter cancels, focus returns to the trigger).
+- Tests were paused by owner decision at the time, so no test files were added. Behavior was checked on a temporary dev page in light and dark: avatar sizes and hues, the unassigned slot, the placehold.co default (no `<img>`), blazes, notices, the delayed skeleton, all four states, and the confirm dialog (focus starts on Cancel, Enter cancels, focus returns to the trigger).
 - `Spinner` already existed from `setup-foundation` and matches design decision 4 (no `motion-reduce` override, so it keeps turning).
 - `UserAvatar` uses `next/image` with `unoptimized` and a fixed size, so no `images.remotePatterns` entry is needed (the proposal listed one; design decision 4 says it is not needed). Revisit when avatar upload exists.
 - `ConfirmDialog` is built on a new restyled `src/components/ui/alert-dialog.tsx`. The avatar primitive now takes `Identity` from `src/lib/identity.ts`.

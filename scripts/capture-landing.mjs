@@ -3,7 +3,7 @@
 // 1280 × 800 and 2x, saved as WebP in src/features/landing/media/.
 //
 // Usage: pnpm build && pnpm start -p 3001, seed the API (`pnpm seed:docker`
-// in ../project-camp), then: node scripts/capture-landing.mjs
+// in ../basecamp-api), then: node scripts/capture-landing.mjs
 import { spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";

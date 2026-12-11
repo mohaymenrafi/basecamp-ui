@@ -19,12 +19,11 @@ domain." Preview URLs are cross-site for the API cookies, so login fails there.
 
 | Job                 | Runs on                      | Does                                                                         |
 | ------------------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| `check`             | Every PR and push to `main`  | Install (frozen lockfile), lint, typecheck, format check, contrast, build    |
+| `check`             | Every PR and push to `main`  | Install (frozen lockfile), lint, typecheck, format, unit tests, contrast, build |
 | `deploy-preview`    | PRs from this repo           | Preview deploy, then one PR comment with the URL (updated on each push)      |
 | `deploy-production` | Push to `main`               | Production deploy in the `production` GitHub environment, Sentry release     |
 
-A newer run on the same ref cancels the older one. Unit tests are paused by owner
-decision (see `CLAUDE.md`); the `pnpm test --run` step is commented out in `check`.
+A newer run on the same ref cancels the older one.
 
 ## One-time setup
 

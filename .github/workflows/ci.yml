@@ -31,8 +31,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm format:check
-      # Unit tests are paused by owner decision (CLAUDE.md). Add back:
-      # - run: pnpm test --run
+      - run: pnpm test --run
       - run: pnpm check:contrast
       - run: pnpm build
 
