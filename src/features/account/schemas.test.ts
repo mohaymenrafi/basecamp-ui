@@ -66,16 +66,17 @@ describe("changePasswordErrorTarget", () => {
   const apiError = (status: number) =>
     new ApiError({ status, message: "x", code: "X" });
 
+  it("shows the reason for a 403 in the form", () => {
+    expect(changePasswordErrorTarget(apiError(403))).toBe("form");
+  });
+
   it("sends a 400 to Current password", () => {
     expect(changePasswordErrorTarget(apiError(400))).toBe("wrong-current");
   });
 
-  it.each([0, 403, 429, 500, 503])(
-    "leaves %i to the global rules",
-    (status) => {
-      expect(changePasswordErrorTarget(apiError(status))).toBe("global");
-    },
-  );
+  it.each([0, 429, 500, 503])("leaves %i to the global rules", (status) => {
+    expect(changePasswordErrorTarget(apiError(status))).toBe("global");
+  });
 
   it("sends a 422 to the form", () => {
     expect(changePasswordErrorTarget(apiError(422))).toBe("form");

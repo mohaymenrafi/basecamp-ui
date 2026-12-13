@@ -59,7 +59,7 @@ function Columns() {
       <col className="w-[32%]" />
       <col className="w-32" />
       <col className="w-32" />
-      <col className="w-24" />
+      <col className="w-32" />
     </colgroup>
   );
 }

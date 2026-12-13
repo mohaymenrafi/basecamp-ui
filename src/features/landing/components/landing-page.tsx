@@ -44,7 +44,7 @@ const BUILD_NOTES = [
   },
   {
     title: "Measured Core Web Vitals",
-    body: "Real-user LCP, INP and CLS from every deploy, checked against budgets for each route.",
+    body: "Real-user LCP, INP and CLS are collected in production, route by route.",
   },
 ];
 
@@ -119,7 +119,7 @@ export function LandingPage() {
             eager
             light={boardLight}
             dark={boardDark}
-            alt="The board of the Website Redesign project: four lanes from Backlog to Done, each with a task card showing its subtask progress and assignee."
+            alt="The board of the Website Redesign project: four lanes from Backlog to Done, with task cards that show subtask progress and the assignee."
             sizes="(min-width: 1152px) 1104px, 100vw"
             className={cn(
               RISE,
@@ -161,7 +161,7 @@ export function LandingPage() {
             body="Open a task to edit its title and description, set the status and assignee, and tick off subtasks. The board stays in view behind it."
             light={drawerLight}
             dark={drawerDark}
-            alt="The task drawer for “Design homepage mockup”: status In progress, assignee Bob Smith, a description and three finished subtasks."
+            alt="The task drawer for “Design homepage mockup”: status In progress, assignee Bob Smith, a description and three subtasks, one of them done."
           />
           <Feature
             id="feature-members"

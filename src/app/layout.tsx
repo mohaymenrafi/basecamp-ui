@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://camp.mhrafi.dev"),
   title: "Project Camp",
   description:
-    "A Kanban board for small teams. Changes from teammates appear live.",
+    "A Kanban board for small teams: projects, tasks, notes and member roles.",
   openGraph: { type: "website", siteName: "Project Camp", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };

@@ -6,6 +6,7 @@ import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
 import { ForbiddenState } from "@/components/feedback/forbidden-state";
 import { PROJECT_NOT_FOUND_TITLE } from "@/components/feedback/not-found-state";
 import { QueryBoundary } from "@/components/feedback/query-boundary";
+import { PAGE_STATE_CLASS } from "@/components/feedback/state-layout";
 import { DocumentTitle } from "@/components/layout/document-title";
 import { PageHeader } from "@/components/layout/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,6 +40,7 @@ export function SettingsPage() {
     <QueryBoundary
       query={projectQuery}
       skeleton={<SettingsPageSkeleton />}
+      stateClassName={PAGE_STATE_CLASS}
       notFoundTitle={PROJECT_NOT_FOUND_TITLE}
       forbidden="not-found"
     >
@@ -56,7 +58,7 @@ export function SettingsPage() {
         ) : (
           <>
             <DocumentTitle page="Settings" project={project.name} />
-            <ForbiddenState />
+            <ForbiddenState className={PAGE_STATE_CLASS} />
           </>
         )
       }

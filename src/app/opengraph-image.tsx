@@ -9,8 +9,7 @@ import { BRAND_HEX, LOGO_TILE_RADIUS } from "@/components/brand/logo-paths";
 // the app uses cannot be bundled.
 // A generated image takes its alt text from this export: `opengraph-image.alt.txt`
 // only applies to static image files.
-export const alt =
-  "Project Camp: a Kanban board where changes from teammates appear live.";
+export const alt = "Project Camp: a Kanban board for small teams.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -216,7 +215,7 @@ export default function OpengraphImage() {
               textWrap: "balance",
             }}
           >
-            Your team moves the work. Everyone sees it at once.
+            Plan the work. Move it to done.
           </div>
           <div
             style={{
@@ -227,8 +226,8 @@ export default function OpengraphImage() {
               color: DARK.inkMuted,
             }}
           >
-            Plan tasks on one board. Changes from teammates appear live, with no
-            reload.
+            Projects, tasks, notes and member roles for small teams, on one
+            board.
           </div>
         </div>
         <MiniBoard />

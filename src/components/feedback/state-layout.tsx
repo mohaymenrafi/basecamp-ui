@@ -1,6 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * The page gutters for a state that replaces a whole page. States inside a
+ * padded section do not need it.
+ */
+export const PAGE_STATE_CLASS = "px-4 pt-5 md:px-6";
+
 type StateLayoutProps = {
   icon: LucideIcon;
   title: string;

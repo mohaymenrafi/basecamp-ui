@@ -59,6 +59,14 @@ export function scrubBreadcrumb(crumb: Breadcrumb): Breadcrumb {
 }
 
 /**
+ * Off in local development, and off for the example DSN from the Sentry docs:
+ * every event sent to it fails with a 400 in the visitor's console.
+ */
+const SENTRY_ENABLED =
+  env.NEXT_PUBLIC_APP_ENV !== "local" &&
+  !env.NEXT_PUBLIC_SENTRY_DSN.includes("examplePublicKey");
+
+/**
  * Shared `Sentry.init` options: errors and tracing only, no Session Replay
  * (PERF-41), 10 % of traces in production (NFR-20), tagged with the
  * environment (NFR-18). The release (git SHA) is injected at build by
@@ -67,7 +75,7 @@ export function scrubBreadcrumb(crumb: Breadcrumb): Breadcrumb {
 export const sentryOptions = {
   dsn: env.NEXT_PUBLIC_SENTRY_DSN,
   environment: env.NEXT_PUBLIC_APP_ENV,
-  enabled: env.NEXT_PUBLIC_APP_ENV !== "local",
+  enabled: SENTRY_ENABLED,
   tracesSampleRate: env.NEXT_PUBLIC_APP_ENV === "production" ? 0.1 : 1.0,
   sendDefaultPii: false,
   beforeSend: scrubEvent,

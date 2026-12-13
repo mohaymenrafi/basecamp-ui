@@ -14,8 +14,8 @@ export const demoCredentials =
 
 /**
  * The demo user's teammates in the API seed. They share its password, and
- * both are on Alice's "Website Redesign" project, so a second window logged
- * in as one of them shows the live updates (PRD 20.2).
+ * both are on Alice's "Website Redesign" project with a lower role, so a
+ * visitor can compare what each role is allowed to do (PRD 20.2).
  */
 const DEMO_TEAMMATES = [
   { identifier: "bob", role: "Admin" },
@@ -31,7 +31,7 @@ interface DemoCredentialsHintProps {
 /**
  * The public demo accounts, shown above the login fields so a visitor who
  * lands on `/login` directly can see them. The main demo user comes first;
- * its teammates follow for a second window. "Fill in" puts an account into
+ * its teammates follow, one per role. "Fill in" puts an account into
  * the fields. Hidden when the demo vars are missing.
  */
 export function DemoCredentialsHint({
@@ -68,8 +68,8 @@ export function DemoCredentialsHint({
         ))}
       </ul>
       <p className="mt-2 border-t border-line pt-2 text-ink-muted">
-        Open a second window as bob or carol to watch the Website Redesign board
-        update live.
+        Roles are for the Website Redesign project. Log in as bob or carol to
+        see what each one can do.
       </p>
     </div>
   );
