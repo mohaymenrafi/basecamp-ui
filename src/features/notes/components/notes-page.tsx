@@ -9,6 +9,7 @@ import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PROJECT_NOT_FOUND_TITLE } from "@/components/feedback/not-found-state";
 import { QueryBoundary } from "@/components/feedback/query-boundary";
+import { PAGE_STATE_CLASS } from "@/components/feedback/state-layout";
 import { DocumentTitle } from "@/components/layout/document-title";
 import { PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/pagination";
@@ -48,6 +49,7 @@ export function NotesPage() {
     <QueryBoundary
       query={projectQuery}
       skeleton={<NotesPageSkeleton />}
+      stateClassName={PAGE_STATE_CLASS}
       notFoundTitle={PROJECT_NOT_FOUND_TITLE}
       forbidden="not-found"
     >

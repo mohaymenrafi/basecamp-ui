@@ -35,15 +35,16 @@ export const EMPTY_CHANGE_PASSWORD: ChangePasswordValues = {
 /**
  * Where a change-password error goes:
  * - `wrong-current`: a 400, shown on Current password.
- * - `global`: network, 403, 429 and 5xx follow the global rules (PRD 17.1).
- * - `form`: any other 4xx (a 422) goes to the fields or the form error.
+ * - `global`: network, 429 and 5xx follow the global rules (PRD 17.1).
+ * - `form`: any other 4xx goes to the fields or the form error. A 422 has
+ *   fields; a 403 says why (the shared demo accounts keep their password).
  */
 export function changePasswordErrorTarget(
   error: unknown,
 ): "wrong-current" | "global" | "form" {
   const status = isApiError(error) ? error.status : 0;
   if (status === 400) return "wrong-current";
-  if (status === 0 || status === 403 || status === 429 || status >= 500) {
+  if (status === 0 || status === 429 || status >= 500) {
     return "global";
   }
   return "form";

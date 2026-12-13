@@ -45,7 +45,7 @@ errors in Sentry, field metrics in Vercel Speed Insights.
 ```mermaid
 flowchart LR
   U["Browser"] -->|"pages"| W["Next.js on Vercel<br/>camp.mhrafi.dev"]
-  U -->|"REST, cookies included"| A["Express API<br/>api.camp.mhrafi.dev"]
+  U -->|"REST, cookies included"| A["Express API<br/>basecamp-api.mhrafi.dev"]
   A --> DB[("MongoDB Atlas")]
   U -. "errors" .-> S["Sentry"]
 ```

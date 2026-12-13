@@ -10,6 +10,7 @@ import { DelayedSkeleton } from "@/components/feedback/delayed-skeleton";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PROJECT_NOT_FOUND_TITLE } from "@/components/feedback/not-found-state";
 import { QueryBoundary } from "@/components/feedback/query-boundary";
+import { PAGE_STATE_CLASS } from "@/components/feedback/state-layout";
 import { DocumentTitle } from "@/components/layout/document-title";
 import { PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/pagination";
@@ -92,6 +93,7 @@ export function TaskListPage() {
     <QueryBoundary
       query={projectQuery}
       skeleton={<ListPageSkeleton />}
+      stateClassName={PAGE_STATE_CLASS}
       notFoundTitle={PROJECT_NOT_FOUND_TITLE}
       forbidden="not-found"
     >
@@ -487,6 +489,10 @@ function ListPageSkeleton() {
     <div className="flex flex-col">
       <div className="flex min-h-14 items-center px-4 pt-5 pb-3 md:px-6">
         <Skeleton className="h-6 w-48" />
+      </div>
+      {/* The switcher and actions row, phones only (PageHeader). */}
+      <div className="px-4 pb-3 sm:hidden">
+        <Skeleton className="h-8 w-full pointer-coarse:h-10" />
       </div>
       <div className="flex flex-col gap-3 px-4 pb-6 md:px-6">
         <div className="flex items-center gap-2">

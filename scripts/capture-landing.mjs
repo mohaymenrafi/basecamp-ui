@@ -17,7 +17,7 @@ const sharp = createRequire(require.resolve("next/package.json"))("sharp");
 const OUT = "src/features/landing/media";
 const WEB = "http://localhost:3001";
 const API = "http://localhost:8000/api/v1";
-const PROJECT = "6b19161ad1c3e742fadc67ba"; // "Website Redesign" in the seed
+const PROJECT_NAME = "Website Redesign"; // Each seed run gives it a new id.
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9334;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -139,6 +139,11 @@ const status = await evaluate(`fetch("${API}/users/login", {
   body: JSON.stringify({ username: "alice", password: "Password123!" }),
 }).then((r) => r.status)`);
 if (status !== 200) throw new Error(`Login failed: ${status}`);
+const PROJECT = await evaluate(`fetch("${API}/projects?limit=100", {
+  credentials: "include",
+}).then((r) => r.json())
+  .then((r) => r.data.projects.find((p) => p.name === "${PROJECT_NAME}")?.id)`);
+if (!PROJECT) throw new Error(`Project not found: ${PROJECT_NAME}`);
 
 for (const scheme of ["light", "dark"]) {
   await send("Emulation.setEmulatedMedia", {

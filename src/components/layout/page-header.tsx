@@ -14,6 +14,9 @@ interface PageHeaderProps {
  * `shrink-0`: `<main>` is a flex column, and `min-h-14` replaces the automatic
  * minimum, so without it the row shrinks to 56 px once the content overflows,
  * and the title jumps up when a long list loads (CLS).
+ *
+ * On phones a header with a switcher uses two rows, so the title keeps the
+ * full width: the title first, then the switcher and the actions.
  */
 export function PageHeader({
   title,
@@ -25,11 +28,24 @@ export function PageHeader({
     <div
       className={cn(
         "flex min-h-14 shrink-0 items-center gap-4 px-4 pt-5 pb-3 md:px-6",
+        switcher && "max-sm:flex-wrap max-sm:gap-y-2",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <h1 className="truncate text-title font-semibold text-ink">{title}</h1>
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-3",
+          switcher && "max-sm:contents",
+        )}
+      >
+        <h1
+          className={cn(
+            "truncate text-title font-semibold text-ink",
+            switcher && "max-sm:basis-full",
+          )}
+        >
+          {title}
+        </h1>
         {switcher}
       </div>
       {actions ? (

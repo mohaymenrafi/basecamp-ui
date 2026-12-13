@@ -16,6 +16,8 @@ type QueryBoundaryProps<T> = {
   skeleton: React.ReactNode;
   /** Classes for the skeleton wrapper, for example to fill a flex column. */
   skeletonClassName?: string;
+  /** Classes for the error states: a page-level boundary adds the gutters. */
+  stateClassName?: string;
   /** The screen-specific 404 title. */
   notFoundTitle: string;
   /**
@@ -34,6 +36,7 @@ export function QueryBoundary<T>({
   query,
   skeleton,
   skeletonClassName,
+  stateClassName,
   notFoundTitle,
   forbidden = "forbidden",
   children,
@@ -59,17 +62,20 @@ export function QueryBoundary<T>({
     }
     if (status === 403) {
       return forbidden === "not-found" ? (
-        <NotFoundState title={notFoundTitle} />
+        <NotFoundState title={notFoundTitle} className={stateClassName} />
       ) : (
-        <ForbiddenState />
+        <ForbiddenState className={stateClassName} />
       );
     }
-    if (status === 404) return <NotFoundState title={notFoundTitle} />;
+    if (status === 404) {
+      return <NotFoundState title={notFoundTitle} className={stateClassName} />;
+    }
     return (
       <ErrorState
         message={query.error?.message}
         onRetry={() => void query.refetch()}
         retrying={query.isRefetching}
+        className={stateClassName}
       />
     );
   }
